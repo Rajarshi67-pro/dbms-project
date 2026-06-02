@@ -1,253 +1,285 @@
-# 🏭 InvenTrack Pro — Enterprise Inventory Management System
+# InvenTrack Pro — Enterprise Inventory & Supply Chain Management System
 
-<div align="center">
+[![CI/CD](https://github.com/Rajarshi67-pro/dbms-project/actions/workflows/ci.yml/badge.svg)](https://github.com/Rajarshi67-pro/dbms-project/actions)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript)
+![Node.js](https://img.shields.io/badge/Node.js-20-339933?logo=node.js)
+![Oracle](https://img.shields.io/badge/Oracle-Database-F80000?logo=oracle)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker)
 
-![Oracle APEX](https://img.shields.io/badge/Oracle_APEX-22.1+-red?style=for-the-badge&logo=oracle&logoColor=white)
-![PL/SQL](https://img.shields.io/badge/PL%2FSQL-Oracle_19c-red?style=for-the-badge&logo=oracle)
-![Python](https://img.shields.io/badge/Python-FastAPI-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![GitHub Pages](https://img.shields.io/badge/GitHub_Pages-Live-success?style=for-the-badge&logo=github)
-
-**Enterprise-grade, AI-powered inventory management built on Oracle APEX + PL/SQL**
-
-[🌐 Live Website](https://your-username.github.io/dbms-project/) · [📊 Dashboard Demo](https://your-username.github.io/dbms-project/dashboard.html) · [🗄️ Schema Browser](https://your-username.github.io/dbms-project/schema.html) · [⚙️ Install Guide](https://your-username.github.io/dbms-project/installation.html)
-
-</div>
+A production-ready, full-stack **Inventory & Supply Chain Management System** built with React 19, TypeScript, Vite, Tailwind CSS, Framer Motion, and Oracle Database.
 
 ---
 
-## 📋 Overview
+## ✨ Features
 
-**InvenTrack Pro** is a production-ready Enterprise Inventory Management System developed as a DBMS project using Oracle APEX with Oracle Database. It features AI-powered demand forecasting via a Python FastAPI microservice and covers the complete supply chain from procurement to sales.
-
-### ✨ Key Features
-
+### Core Modules
 | Module | Description |
 |--------|-------------|
-| 📦 **Product Management** | SKU/barcode tracking, QR codes, categories, images |
-| 🏭 **Warehouse Management** | Multi-warehouse, racks, bins, zones, transfers |
-| 🤝 **Supplier Management** | Ratings, performance, contracts, approval workflow |
-| 📋 **Purchase Orders** | Draft → Pending → Approved → Delivered workflow |
-| 🛒 **Sales & Orders** | Customer orders, invoicing, shipment tracking, returns |
-| ⚠️ **Alert System** | Low stock, overstock, expiry, delayed shipment alerts |
-| 🤖 **AI Forecasting** | XGBoost + ARIMA + Prophet demand prediction |
-| 📈 **Analytics** | Interactive reports, PDF/Excel/CSV export |
+| 🏭 **Warehouse Management** | Multi-warehouse, capacity tracking, utilization monitoring |
+| 📦 **Product Catalog** | Full CRUD, categories, SKUs, barcodes, QR codes |
+| 📊 **Inventory Management** | Stock In/Out/Transfer/Adjustment with real-time tracking |
+| 🏪 **Supplier Management** | Profiles, ratings, performance analytics, contracts |
+| 🛒 **Purchase Orders** | Full workflow: Draft → Approved → Ordered → Delivered |
+| 🚢 **Shipment Tracking** | Dispatch tracking, delivery status updates |
+| 🤖 **AI Forecasting** | XGBoost/ARIMA/Prophet demand prediction |
+| 📈 **Analytics & Reports** | PDF/Excel/CSV exports, interactive charts |
+| 🔔 **Notifications** | Real-time low stock, order, shipment alerts |
+| 👥 **User Management** | RBAC with Admin and Manager roles |
+| 📋 **Audit Logs** | Complete action trail for compliance |
+
+### Security
+- JWT Authentication + Refresh Token Rotation
+- Role-Based Access Control (RBAC)
+- Helmet.js security headers
+- Rate Limiting (100 req/15min)
+- bcrypt password hashing (12 rounds)
+- Input validation + SQL injection protection
 
 ---
 
-## 🏗️ Tech Stack
-
-### Application Layer
-- **Oracle APEX** 22.1+ — UI framework with Universal Theme
-- **Oracle REST Data Services (ORDS)** — REST API layer
-- **Dynamic Actions** — Client-side event handling
-- **Interactive Reports & Grids** — Data visualization
-
-### Database Layer
-- **Oracle Database** 19c+
-- **PL/SQL** — Stored procedures, triggers, functions, packages
-- **Views & Materialized Views** — Reporting layer
-- **23 Tables + 3 Triggers + 3 Views + 9 Sequences**
-
-### Forecasting Module
-- **Python FastAPI** — REST microservice
-- **XGBoost** — Primary forecasting model
-- **Prophet** — Seasonal trend forecasting
-- **ARIMA** — Time-series analysis
-- **Pandas + Scikit-Learn** — Data processing
-
----
-
-## 🗄️ Database Schema
-
-```
-23 Tables | 9 Sequences | 3 Triggers | 3 Views | 15 Foreign Keys
-```
-
-### Table Dependency Order
-```
-PRODUCT_CATEGORIES ─┐
-WAREHOUSES          ├──→ PRODUCTS ──→ STOCK_MOVEMENTS ──→ INVENTORY_ALERTS
-USERS               │              ──→ ORDER_ITEMS
-SUPPLIERS           ├──→ PURCHASE_ORDERS ──→ PURCHASE_ORDER_ITEMS
-                    └──→ ORDERS ──→ ORDER_ITEMS ──→ SHIPMENTS
-                                 ──→ AUDIT_LOGS
-                                 ──→ DEMAND_FORECASTS
-```
-
-### Key Database Objects
-
-| Object | Name | Purpose |
-|--------|------|---------|
-| Trigger | `TRG_STOCK_UPDATE` | Auto-updates `PRODUCTS.STOCK_QTY` on stock movement |
-| Trigger | `TRG_LOW_STOCK` | Auto-inserts alert when stock < reorder level |
-| Trigger | `TRG_AUDIT_PRODUCTS` | Logs all product changes to AUDIT_LOGS |
-| View | `INVENTORY_SUMMARY` | Products + warehouse + category joined view |
-| View | `SUPPLIER_PERFORMANCE_VIEW` | Supplier delivery rate analytics |
-| View | `SALES_ANALYTICS_VIEW` | Monthly revenue and order metrics |
-
----
-
-## 🚀 Quick Start
-
-### Prerequisites
-- Oracle Database 19c+
-- Oracle APEX 22.1+
-- Oracle REST Data Services (ORDS)
-- Python 3.9+ (for forecasting service)
-
-### Installation Steps
+## 🚀 Quick Start (Mock Server — No Oracle Required)
 
 ```bash
-# 1. Clone this repository
-git clone https://github.com/your-username/dbms-project.git
-cd dbms-project
+git clone https://github.com/Rajarshi67-pro/dbms-project.git
+cd "DBMS PROJECT/inventrack-app"
 
-# 2. Connect to Oracle Database
-sqlplus username/password@localhost:1521/ORCL
+# 1. Start mock API server
+cd mock-server && npm install && node server.js &
 
-# 3. Run schema scripts IN ORDER
-@sql/createSequences.sql
-@sql/createProductCategoriesTable.sql
-@sql/createWarehouseTable.sql
-@sql/createUsersTable.sql
-@sql/createSuppliersTable.sql
-@sql/createProductsTable.sql
-@sql/createPurchaseOrdersTable.sql
-@sql/createCusOrders.sql
-@sql/createPro_SupTable.sql
-@sql/createPurOrderItems.sql
-@sql/createOrderItems.sql
-@sql/createShipments.sql
-@sql/createStockMovements.sql
-@sql/createAuditLog.sql
-@sql/createInvAlerts.sql
-@sql/createDemandForTable.sql
-@sql/createMissingAlertSeq.sql
-@sql/createStockUpdateTrigger.sql
-@sql/createLowStockAlertTrigger.sql
-@sql/viewInventoryDashboard.sql
-@sql/SampleAdminUser.sql
-
-# OR use the master consolidated script:
-@sql/schema.sql
-@sql/sample_data.sql
-
-# 4. Start Python Forecasting Service
-cd forecasting-service
-pip install fastapi uvicorn pandas scikit-learn xgboost prophet
-uvicorn main:app --host 0.0.0.0 --port 8000
+# 2. Start frontend
+cd ../frontend && npm install && npm run dev
 ```
 
-See [⚙️ Full Installation Guide](installation.html) for Oracle APEX import steps.
+Open **http://localhost:3000**
+
+**Demo Credentials:**
+| Role | Email | Password |
+|------|-------|----------|
+| Administrator | admin@inventrack.com | Admin@123 |
+| Manager | manager@inventrack.com | Manager@123 |
 
 ---
 
-## 📁 Project Structure
+## 🔧 Environment Variables
 
+### Frontend (`inventrack-app/frontend/.env`)
+```env
+VITE_API_URL=http://localhost:5001/api/v1
 ```
-dbms-project/
-├── index.html              # Landing page
-├── dashboard.html          # Interactive admin dashboard
-├── modules.html            # Module showcase
-├── schema.html             # Database schema browser
-├── er-diagram.html         # ER diagram (interactive SVG)
-├── sql-scripts.html        # SQL script browser
-├── api-docs.html           # REST API documentation
-├── forecasting.html        # AI forecasting module
-├── installation.html       # Step-by-step install guide
-├── css/
-│   ├── main.css            # Global design system
-│   └── dashboard.css       # Dashboard layout styles
-├── js/
-│   ├── main.js             # Core JS (animations, navbar)
-│   ├── dashboard.js        # Chart.js charts + role switcher
-│   └── schema-browser.js   # Schema browser + SQL highlighter
-├── sql/
-│   ├── schema.sql          # ★ Master consolidated script
-│   ├── sample_data.sql     # Sample data inserts
-│   ├── createSequences.sql
-│   ├── createUsersTable.sql
-│   ├── createProductsTable.sql
-│   ├── createWarehouseTable.sql
-│   ├── createSuppliersTable.sql
-│   ├── ... (44 SQL files total)
-│   └── viewInventoryDashboard.sql
-└── docs/
-    └── installation_guide.md
+
+### Backend (`inventrack-app/backend/.env`)
+```env
+PORT=5000
+NODE_ENV=development
+
+# Oracle Database
+DB_HOST=localhost
+DB_PORT=1521
+DB_USER=inventrack
+DB_PASSWORD=InvenTrack@2025
+DB_SID=ORCL
+
+# JWT
+JWT_SECRET=your-super-secret-jwt-key-change-in-production
+JWT_REFRESH_SECRET=your-super-secret-refresh-key-change-in-production
+JWT_EXPIRES_IN=15m
+JWT_REFRESH_EXPIRES_IN=7d
+
+# Email (optional)
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=your@email.com
+SMTP_PASS=your-app-password
+
+# Oracle Analytics (optional)
+ORACLE_ANALYTICS_URL=https://your-oac-instance.analytics.ocp.oraclecloud.com
+ORACLE_CLIENT_ID=your-client-id
+ORACLE_CLIENT_SECRET=your-client-secret
 ```
 
 ---
 
-## 👥 User Roles (RBAC)
-
-| Role | Access Level |
-|------|-------------|
-| **Administrator** | Full system access — all modules, user management, audit logs |
-| **Warehouse Manager** | Warehouse ops, stock movements, transfers, alerts |
-| **Supplier** | View own POs, submit invoices, track deliveries |
-| **Inventory Executive** | Stock in/out, adjustments, alerts, basic reports |
-| **Customer** | Place orders, view own order history, track shipments |
-
----
-
-## 📊 Oracle APEX Pages (35 pages)
-
-Authentication • Admin Dashboard • User Management • Role Management • Product Dashboard • Product Reports • Categories • Warehouse Dashboard • Rack & Bin Management • Stock In • Stock Out • Adjustments • Inventory Alerts • Supplier Dashboard • Supplier Ratings • Purchase Orders • PO Approval • Goods Receiving • Customer Orders • Order Details • Shipments • Tracking • Returns • Demand Forecast • Forecast Reports • Sales Reports • Inventory Reports • Supplier Reports • Warehouse Reports • Purchase Reports • Analytics Dashboard • Audit Logs • System Config • Profile
-
----
-
-## 🤖 AI Forecasting
-
-The Python FastAPI microservice provides demand forecasting via:
+## 🏗️ Project Structure
 
 ```
-POST /forecast
+DBMS PROJECT/
+├── inventrack-app/
+│   ├── frontend/                # React 19 + TypeScript + Vite
+│   │   ├── src/
+│   │   │   ├── api/             # Axios API layer
+│   │   │   ├── components/      # Reusable components
+│   │   │   │   └── layout/      # Sidebar, Topbar, AppLayout
+│   │   │   ├── pages/           # 15 application pages
+│   │   │   ├── store/           # Zustand state management
+│   │   │   ├── hooks/           # React Query custom hooks
+│   │   │   └── types/           # TypeScript interfaces
+│   │   ├── tailwind.config.js   # Custom design tokens + dark mode
+│   │   └── package.json
+│   ├── backend/                 # Node.js + Express + TypeScript
+│   │   ├── src/
+│   │   │   ├── controllers/     # 10 route controllers
+│   │   │   ├── services/        # Business logic
+│   │   │   ├── entities/        # TypeORM Oracle entities
+│   │   │   ├── middleware/      # Auth, RBAC, validation
+│   │   │   └── routes/          # Express routes
+│   │   └── package.json
+│   ├── mock-server/             # In-memory API (no Oracle needed)
+│   │   └── server.js            # 44 REST endpoints
+│   ├── database/
+│   │   └── schema.sql           # Full Oracle schema
+│   ├── nginx/
+│   │   └── nginx.conf           # Reverse proxy config
+│   └── docker-compose.yml       # Full stack orchestration
+├── .github/
+│   └── workflows/
+│       └── ci.yml               # GitHub Actions CI/CD
+└── README.md
+```
+
+---
+
+## 🐳 Docker Deployment
+
+```bash
+cd "DBMS PROJECT/inventrack-app"
+cp backend/.env.example backend/.env
+# Edit backend/.env with your Oracle DB credentials
+
+docker-compose up -d
+```
+
+Services:
+- Frontend: http://localhost:3000
+- Backend: http://localhost:5000
+- Mock Server: http://localhost:5001
+- Nginx Proxy: http://localhost:80
+
+---
+
+## 📡 API Reference
+
+Base URL: `http://localhost:5001/api/v1` (mock) or `http://localhost:5000/api/v1` (production)
+
+All responses follow:
+```json
 {
-  "product_id": 1,
-  "months_ahead": 6,
-  "model": "xgboost"
+  "success": true,
+  "message": "...",
+  "data": {},
+  "timestamp": "2025-06-02T..."
 }
 ```
 
-Results are stored in `DEMAND_FORECASTS` table and displayed in Oracle APEX dashboards.
+### Authentication
+```
+POST /auth/login         — Login with email/password
+POST /auth/logout        — Invalidate tokens
+POST /auth/refresh       — Refresh access token
+GET  /auth/me            — Get current user
+PUT  /auth/me            — Update profile
+POST /auth/register      — Create user [ADMIN]
+```
 
----
+### Core Resources
+```
+GET/POST   /warehouses
+GET/PUT/DELETE /warehouses/:id
 
-## 📄 SQL Script Reference
+GET/POST   /products
+GET/PUT/DELETE /products/:id
+GET        /products/barcode?barcode=
+GET        /products/low-stock
 
-### Creation Order (CRITICAL)
-1. `createMissingAlertSeq.sql` → Sequences
-2. `createSequences.sql` → All sequences
-3. Base tables (no FK): categories, warehouses, users, suppliers
-4. Dependent tables (with FK): products, purchase orders, orders...
-5. Triggers: stock update, low stock alert
-6. Views: inventory summary, supplier performance, sales analytics
+POST       /inventory/stock-in
+POST       /inventory/stock-out
+POST       /inventory/transfer
+POST       /inventory/adjustment
+GET        /inventory/movements
 
----
+GET/POST   /suppliers
+GET/PUT/DELETE /suppliers/:id
+GET        /suppliers/:id/performance
 
-## 🌐 GitHub Pages Deployment
+GET/POST   /purchase-orders
+GET        /purchase-orders/:id
+PATCH      /purchase-orders/:id/status
 
-This project is hosted on GitHub Pages. To deploy your own:
+POST       /forecasting/forecast
+GET        /forecasting/oracle-analytics
 
-```bash
-# Push to GitHub
-git add .
-git commit -m "Initial commit: InvenTrack Pro"
-git push origin main
+POST       /reports/generate
 
-# Enable GitHub Pages:
-# Settings > Pages > Source: main branch / root folder
-# Your site: https://your-username.github.io/dbms-project/
+GET/PATCH/DELETE /notifications
+PATCH      /notifications/read-all
+
+GET/PUT    /users              [ADMIN]
+PATCH      /users/:id/toggle-active [ADMIN]
+
+GET        /dashboard/stats
+GET        /dashboard/inventory-trends
+GET        /dashboard/supplier-performance
+GET        /dashboard/warehouse-utilization
+GET        /dashboard/audit-logs           [ADMIN]
 ```
 
 ---
 
-## 📜 License
+## 🗃️ Database Schema
 
-This project is developed as an academic DBMS project. All Oracle APEX and SQL code is original work.
+The Oracle database includes 12 tables:
+- USERS, WAREHOUSES, PRODUCTS, SUPPLIERS
+- PURCHASE_ORDERS, PURCHASE_ORDER_ITEMS
+- STOCK_MOVEMENTS, INVENTORY_ALERTS
+- NOTIFICATIONS, AUDIT_LOGS
+- FORECASTING_DATA, SHIPMENTS
+
+Run: `sqlplus user/pass@ORCL @database/schema.sql`
 
 ---
 
-<div align="center">
-Made with ❤️ | Oracle APEX + PL/SQL + Python FastAPI | DBMS Project 2025
-</div>
+## 📱 UI Features
+
+- 🌑 **Dark Mode** (default) / ☀️ Light Mode toggle
+- 📱 Fully responsive (mobile, tablet, desktop)
+- ✨ Framer Motion page transitions and micro-animations
+- 🦴 Skeleton loading states everywhere
+- 🔔 Real-time toast notifications (Sonner)
+- 📊 Interactive Recharts (dark/light theme aware)
+- 🔍 Global search in all tables
+- 📄 Paginated data with sorting
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| Frontend Framework | React 19 |
+| Language | TypeScript |
+| Build Tool | Vite |
+| Styling | Tailwind CSS (dark mode via CSS vars) |
+| Animations | Framer Motion |
+| State Management | Zustand |
+| Server State | TanStack React Query v5 |
+| Forms | React Hook Form + Zod |
+| Charts | Recharts |
+| HTTP Client | Axios |
+| Icons | Lucide React |
+| Toasts | Sonner |
+| Backend | Node.js + Express |
+| Database | Oracle Database 19c+ |
+| ORM | TypeORM |
+| Auth | JWT + Refresh Tokens |
+| Deployment | Docker + Nginx |
+| CI/CD | GitHub Actions |
+
+---
+
+## 📄 License
+
+MIT License — Free to use for academic and commercial purposes.
+
+---
+
+Made with ❤️ for DBMS Project | Oracle APEX Enterprise IMS

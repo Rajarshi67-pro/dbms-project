@@ -1,0 +1,98 @@
+name: InvenTrack Pro CI/CD
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  # ─── Frontend CI ───────────────────────────────────────────────
+  frontend:
+    name: Frontend Build & Lint
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: inventrack-app/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: inventrack-app/frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript check
+        run: npm run typecheck
+
+      - name: Build production bundle
+        run: npm run build
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: inventrack-app/frontend/dist
+          retention-days: 7
+
+  # ─── Backend CI ────────────────────────────────────────────────
+  backend:
+    name: Backend Build & Lint
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: inventrack-app/backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: inventrack-app/backend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript check
+        run: npx tsc --noEmit
+
+  # ─── Mock Server CI ────────────────────────────────────────────
+  mock-server:
+    name: Mock Server Health Check
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: inventrack-app/mock-server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install express cors jsonwebtoken bcryptjs
+
+      - name: Start mock server & health check
+        run: |
+          node server.js &
+          sleep 3
+          curl -f http://localhost:5001/health || exit 1
+          echo "✅ Mock server health check passed"
+
+  # ─── Docker Build ──────────────────────────────────────────────
+  docker:
+    name: Docker Build Check
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    needs: [frontend, backend]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build frontend Docker image
+        run: docker build -t inventrack-frontend:${{ github.sha }} inventrack-app/frontend/
+
+      - name: Build backend Docker image
+        run: docker build -t inventrack-backend:${{ github.sha }} inventrack-app/backend/

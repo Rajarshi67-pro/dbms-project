@@ -1,0 +1,56 @@
+# ─── Node / npm ──────────────────────────────────────────────
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+package-lock.json
+
+# ─── Build outputs ────────────────────────────────────────────
+dist/
+build/
+out/
+.output/
+
+# ─── Environment files ────────────────────────────────────────
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# ─── IDE / OS ─────────────────────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ─── TypeScript ───────────────────────────────────────────────
+*.tsbuildinfo
+
+# ─── Logs ────────────────────────────────────────────────────
+logs/
+*.log
+/tmp/
+
+# ─── Docker ──────────────────────────────────────────────────
+.dockerignore
+
+# ─── Python ──────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+
+# ─── Coverage ────────────────────────────────────────────────
+coverage/
+.nyc_output/
+
+# ─── Vite cache ──────────────────────────────────────────────
+.vite/
