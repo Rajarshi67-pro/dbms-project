@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ER Diagram | InvenTrack Pro — Oracle APEX IMS</title>
+  <meta name="description" content="Interactive Entity-Relationship diagram for the Oracle Database schema of InvenTrack Pro Enterprise Inventory Management System. 23 tables, 15 foreign keys.">
+  <link rel="stylesheet" href="css/main.css">
+  <style>
+    /* ── ER Diagram Canvas ── */
+    .er-canvas-wrap {
+      background: #0f172a;
+      border-radius: var(--radius-xl);
+      overflow: auto;
+      position: relative;
+      min-height: 700px;
+      border: 1px solid rgba(255,255,255,0.08);
+      cursor: grab;
+      user-select: none;
+    }
+    .er-canvas-wrap:active { cursor: grabbing; }
+    .er-canvas {
+      position: relative;
+      width: 1800px;
+      min-height: 700px;
+      padding: 2rem;
+    }
+    /* Entity boxes */
+    .er-entity {
+      position: absolute;
+      background: #1e293b;
+      border: 2px solid #334155;
+      border-radius: 10px;
+      width: 220px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      transition: box-shadow 0.2s, border-color 0.2s;
+      z-index: 2;
+    }
+    .er-entity:hover {
+      border-color: var(--blue-500);
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.2), 0 8px 32px rgba(0,0,0,0.4);
+      z-index: 10;
+    }
+    .er-entity-title {
+      background: linear-gradient(135deg, #1a3a6b 0%, #1e40af 100%);
+      padding: 0.6rem 0.85rem;
+      border-radius: 8px 8px 0 0;
+      font-weight: 800;
+      font-size: 0.82rem;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      letter-spacing: 0.3px;
+    }
+    .er-entity-title.red-header {
+      background: linear-gradient(135deg, #7f1d1d 0%, #b91c1c 100%);
+    }
+    .er-entity-title.green-header {
+      background: linear-gradient(135deg, #14532d 0%, #15803d 100%);
+    }
+    .er-entity-title.purple-header {
+      background: linear-gradient(135deg, #3b0764 0%, #7e22ce 100%);
+    }
+    .er-entity-title.gold-header {
+      background: linear-gradient(135deg, #78350f 0%, #b45309 100%);
+    }
+    .er-field-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.3rem 0.85rem;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      color: #94a3b8;
+      transition: background 0.1s;
+    }
+    .er-field-row:last-child { border-bottom: none; }
+    .er-field-row:hover { background: rgba(255,255,255,0.03); }
+    .er-field-row.pk { color: #60a5fa; }
+    .er-field-row.fk { color: #f87171; }
+    .er-field-key-badge {
+      font-size: 0.6rem;
+      padding: 0.1rem 0.3rem;
+      border-radius: 3px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .pk .er-field-key-badge { background: rgba(59,130,246,0.2); color: #60a5fa; }
+    .fk .er-field-key-badge { background: rgba(248,113,113,0.2); color: #f87171; }
+    .er-field-name { flex: 1; }
+    .er-field-type { color: #475569; font-size: 0.68rem; }
+    /* SVG connector lines */
+    .er-svg {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .er-connector { stroke: #334155; stroke-width: 2; fill: none; stroke-dasharray: 0; }
+    .er-connector.fk-line { stroke: #3b82f6; stroke-width: 1.5; stroke-dasharray: 5 3; }
+    /* Legend */
+    .er-legend {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      padding: 1rem 1.5rem;
+      background: rgba(255,255,255,0.03);
+      border-top: 1px solid rgba(255,255,255,0.06);
+      border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+    }
+    .er-legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+      color: #94a3b8;
+    }
+    .er-legend-color {
+      width: 24px;
+      height: 10px;
+      border-radius: 3px;
+    }
+    /* Zoom controls */
+    .er-controls {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .er-control-btn {
+      padding: 0.45rem 0.9rem;
+      border-radius: var(--radius-md);
+      background: var(--gray-800);
+      color: var(--gray-200);
+      border: 1px solid var(--gray-700);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition-fast);
+    }
+    .er-control-btn:hover { background: var(--blue-700); border-color: var(--blue-500); color: #fff; }
+    /* Stats row */
+    .er-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+    .er-stat {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      text-align: center;
+    }
+    .er-stat-val { font-size: 1.6rem; font-weight: 900; color: var(--blue-700); letter-spacing: -1px; line-height: 1; }
+    .er-stat-lbl { font-size: 0.73rem; color: var(--gray-500); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 0.3rem; }
+    /* Relationship table */
+    .rel-table th { background: var(--blue-50); color: var(--blue-800); }
+    .method-get { color: #059669; font-weight: 700; font-family: var(--font-mono); font-size: 0.8rem; }
+    .method-fk  { color: #c0392b; font-weight: 700; font-family: var(--font-mono); font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">
+      <div class="nav-logo-icon">IMS</div>
+      <div class="nav-logo-text">
+        <div class="nav-logo-title">InvenTrack Pro</div>
+        <div class="nav-logo-sub">Oracle APEX · DBMS</div>
+      </div>
+    </a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="modules.html">Modules</a>
+      <a href="schema.html">Schema</a>
+      <a href="sql-scripts.html">SQL Scripts</a>
+      <a href="api-docs.html">API Docs</a>
+      <a href="forecasting.html">Forecasting</a>
+      <a href="installation.html">Install Guide</a>
+    </div>
+    <div class="nav-cta">
+      <a href="schema.html" class="btn btn-ghost btn-sm">🗄️ Schema</a>
+      <a href="dashboard.html" class="btn btn-primary btn-sm">Live Demo →</a>
+    </div>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">🏠 Home</a>
+  <a href="dashboard.html">📊 Dashboard</a>
+  <a href="modules.html">🧩 Modules</a>
+  <a href="schema.html">🗄️ Schema</a>
+  <a href="sql-scripts.html">📝 SQL Scripts</a>
+  <a href="api-docs.html">🔌 API Docs</a>
+  <a href="forecasting.html">🤖 Forecasting</a>
+  <a href="installation.html">⚙️ Install Guide</a>
+</div>
+
+<!-- Page Hero -->
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumb">
+      <a href="index.html">Home</a><span>›</span>
+      <a href="schema.html">Schema</a><span>›</span>
+      <span class="current">ER Diagram</span>
+    </nav>
+    <div class="page-hero-title">📐 Entity-Relationship Diagram</div>
+    <div class="page-hero-desc">Visual map of all 23 Oracle database tables with primary keys, foreign key relationships, and data types. Hover entities to highlight connections.</div>
+    <div style="display:flex;gap:0.75rem;margin-top:1.5rem;flex-wrap:wrap">
+      <a href="schema.html" class="btn btn-primary btn-sm">🗄️ Schema Browser</a>
+      <a href="sql-scripts.html" class="btn btn-ghost btn-sm">📥 Download SQL</a>
+    </div>
+  </div>
+</section>
+
+<section class="section-sm section-light">
+  <div class="container">
+
+    <!-- Stats -->
+    <div class="er-stats reveal">
+      <div class="er-stat"><div class="er-stat-val">23</div><div class="er-stat-lbl">Entities</div></div>
+      <div class="er-stat"><div class="er-stat-val">15</div><div class="er-stat-lbl">Foreign Keys</div></div>
+      <div class="er-stat"><div class="er-stat-val">9</div><div class="er-stat-lbl">Sequences</div></div>
+      <div class="er-stat"><div class="er-stat-val">3</div><div class="er-stat-lbl">Triggers</div></div>
+      <div class="er-stat"><div class="er-stat-val">3</div><div class="er-stat-lbl">Views</div></div>
+      <div class="er-stat"><div class="er-stat-val">8</div><div class="er-stat-lbl">Modules</div></div>
+    </div>
+
+    <!-- Controls -->
+    <div class="er-controls reveal">
+      <span style="font-size:0.82rem;color:var(--gray-500);font-weight:600">Diagram Controls:</span>
+      <button class="er-control-btn" onclick="zoomIn()">🔍 Zoom In</button>
+      <button class="er-control-btn" onclick="zoomOut()">🔍 Zoom Out</button>
+      <button class="er-control-btn" onclick="resetZoom()">↺ Reset</button>
+      <button class="er-control-btn" onclick="toggleLines()">⚡ Toggle FK Lines</button>
+      <span style="font-size:0.78rem;color:var(--gray-400);margin-left:0.5rem">Drag to pan · Scroll to zoom</span>
+    </div>
+
+    <!-- ER Diagram Canvas -->
+    <div class="er-canvas-wrap reveal" id="erCanvasWrap">
+      <div class="er-canvas" id="erCanvas">
+
+        <!-- SVG connector lines -->
+        <svg class="er-svg" id="erSvg" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrowBlue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L8,3 z" fill="#3b82f6" opacity="0.7"/>
+            </marker>
+          </defs>
+          <!-- FK lines are drawn by JS -->
+        </svg>
+
+        <!-- ── ENTITY: USERS (col 0, row 0) ── -->
+        <div class="er-entity" id="ent-USERS" style="left:40px;top:40px">
+          <div class="er-entity-title">🔐 USERS</div>
+          <div class="er-field-row pk"><span class="er-field-key-badge">PK</span><span class="er-field-name">USER_ID</span><span class="er-field-type">NUMBER</span></div>
+          <div class="er-field-row"><span class="er-field-name">FULL_NAME</span><span class="er-field-type">VARCHAR2(100)</span></div>
+          <div class="er-field-row"><span class="er-field-name">EMAIL</span><span class="er-field-type">UNIQUE</span></div>
+          <div class="er-field-row"><span class="er-field-name">ROLE</span><span class="er-field-type">CHECK</span></div>
+          <div class="er-field-row"><span class="er-field-name">STATUS</span><span class="er-field-type">DEFAULT 'ACTIVE'</span></div>
+          <div class="er-field-row"><span class="er-field-name">CREATED_AT</span><span class="er-field-type">DATE</span></div>
+        </div>
+
+        <!-- ── ENTITY: PRODUCT_CATEGORIES ── -->
+        <div class="er-entity" id="ent-PRODUCT_CATEGORIES" style="left:40px;top:320px">
+          <div class="er-entity-title green-header">🏷️ PRODUCT_CATEGORIES</div>
+          <div class="er-field-row pk"><span class="er-field-key-badge">PK</span><span class="er-field-name">CATEGORY_ID</span><span class="er-field-type">NUMBER</span></div>
+          <div class="er-field-row"><span class="er-field-name">CATEGORY_NAME</span><span class="er-field-type">VARCHAR2(100)</span></div>
+          <div class="er-field-row"><span class="er-field-name">DESCRIPTION</span><span class="er-field-type">VARCHAR2(300)</span></div>
+        </div>
+
+        <!-- ── ENTITY: WAREHOUSES ── -->
+        <div class="er-entity" id="ent-WAREHOUSES" style="left:40px;top:560px">
+          <div class="er-entity-title purple-header">🏭 WAREHOUSES</div>
+          <div class="er-field-row pk"><span class="er-field-key-badge">PK</span><span class="er-field-name">WAREHOUSE_ID</span><span class="er-field-type">NUMBER</span></div>
+          <div class="er-field-row"><span class="er-field-name">WAREHOUSE_NAME</span><span class="er-field-type">VARCHAR2(100)</span></div>
+          <div class="er-field-row"><span class="er-field-name">LOCATION</span><span class="er-field-type">VARCHAR2(200)</span></div>
+          <div class="er-field-row"><span class="er-field-name">MANAGER_NAME</span><span class="er-field-type">VARCHAR2(100)</span></div>
+          <div class="er-field-row"><span class="er-field-name">CAPACITY</span><span class="er-field-type">NUMBER</span></div>
+        </div>
+
+        <!-- ── ENTITY: PRODUCTS (central) ── -->
+        <div class="er-entity" id="ent-PRODUCTS" style="left:360px;top:200px">
+          <div class="er-entity-title">📦 PRODUCTS</div>
+          <div class="er-field-row pk"><span class="er-field-key-badge">PK</span><span class="er-field-name">PRODUCT_ID</span><span class="er-field-type">NUMBER</span></div>
+          <div class="er-field-row fk"><span class="er-field-key-badge">FK</span><span class="er-field-name">CATEGORY_ID</span><span class="er-field-type">→ PRODUCT_CATEGORIES</span></div>
+          <div class="er-field-row fk"><span class="er-field-key-badge">FK</span><span class="er-field-name">WAREHOUSE_ID</span><span class="er-field-type">→ WAREHOUSES</span></div>
+          <div class="er-field-row"><span class="er-field-name">SKU</span><span class="er-field-type">UNIQUE</span></div>
+          <div class="er-field-row"><span class="er-field-name">BARCODE</span><span class="er-field-type">UNIQUE</span></div>
+          <div class="er-field-row"><span class="er-field-name">UNIT_PRICE</span><span class="er-field-type">NUMBER(12,2)</span></div>
+          <div class="er-field-row"><span class="er-field-name">STOCK_QTY</span><span class="er-field-type">DEFAULT 0</span></div>
+          <div class="er-field-row"><span class="er-field-name">REORDER_LEVEL</span><span class="er-field-type">DEFAULT 10</span></div>
+        </div>
+
+        <!-- ── ENTITY: SUPPLIERS ── -->
+        <div class="er-entity" id="ent-SUPPLIERS" style="left:360px;top:540px">
+          <div class="er-entity-title gold-header">🤝 SUPPLIERS</div>
+          <div class="er-field-row pk"><span class="er-field-key-badge">PK</span><span class="er-field-name">SUPPLIER_ID</span><span class="er-field-type">NUMBER</span></div>
+          <div class="er-field-row"><span class="er-field-name">SUPPLIER_NAME</span><span class="er-field-type">VARCHAR2(150)</span></div>
+          <div class="er-field-row"><span class="er-field-name">EMAIL</span><span class="er-field-type">VARCHAR2(150)</span></div>
+          <div class="er-field-row"><span class="er-field-name">CITY / COUNTRY</span><span class="er-field-type">VARCHAR2</span></div>
+          <div class="er-field-row"><span class="er-field-name">RATING</span><span class="er-field-type">NUMBER(2,1)</span></div>
+          <div class="er-field-row"><span class="er-field-name">STATUS</span><span class="er-field-type">CHECK</span></div>
+        </div>
+
+        <!-- ── ENTITY: PRODUCT_SUPPLIERS ── -->
+        <div class="er-entity" id="ent-PRODUCT_SUPPLIERS" style="left:360px;top:820px">
+          <div class="er-entity-title">🔗 PRODUCT_SUPPLIERS</div>
+          <div class="er-field-row fk"><span class="er-field-key-badge">FK</span><span class="er-field-name">PRODUCT_ID</span><span class="er-field-type">→ PRODUCTS</span></div>
+          <div class="er-field-row fk"><span class="er-field-key-badge">FK</span><span class="er-field-name">SUPPLIER_ID</span><span class="er-field-type">→ SUPPLIERS</span></div>
+          <div class="er-field-row"><span class="er-field-name">UNIT_COST</span><span class="er-field-type">NUMBER(12,2)</span></div>
+          <div class="er-field-row"><span class="er-field-name">LEAD_DAYS</span><span class="er-field-type">DEFAULT 7</span></div>
+          <div class="er-field-row"><span class="er-field-name">IS_PRIMARY</span><span class="er-field-type">DEFAULT 'N'</span></div>
+        </div>
+
+        <!-- ── ENTITY: PURCHASE_ORDERS ── -->
+        <div class="er-entity" id="ent-PURCHASE_ORDERS" style="left:700px;top:480px">
+          <div class="er-entity-title">📋 PURCHASE_ORDERS</div>
+          <div class="er-field-row pk"><span class="er-field-key-badge">PK</span><span class="er-field-name">PURCHASE_ORDER_ID</span><span class="er-field-type">NUMBER</span></div>
+          <div class="er-field-row fk"><span class="er-field-key-badge">FK</span><span class="er-field-name">SUPPLIER_ID</span><span class="er-field-type">→ SUPPLIERS</span></div>
+          <div class="er-field-row"><span class="er-field-name">ORDER_DATE</span><span class="er-field-type">DATE</span></div>
+          <div class="er-field-row"><span class="er-field-name">EXPECTED_DELIVERY</span><span class="er-field-type">DATE</span></div>
+          <div class="er-field-row"><span class="er-field-name">STATUS</span><span class="er-field-type">CHECK</span></div>
+          <div class="er-field-row"><span class="er-field-name">TOTAL_AMOUNT</span><span class="er-field-type">NUMBER(14,2)</span></div>
+        </div>
+
+        <!-- ── ENTITY: PURCHASE_ORDER_ITEMS ── -->
+        <div class="er-entity" id="ent-PURCHASE_ORDER_ITEMS" style="left:700px;top:720px">
+          <div class="er-entity-title">📦 PURCHASE_ORDER_ITEMS</div>
+          <div class="er-field-row pk"><span class="er-field-key-badge">PK</span><span class="er-field-name">ITEM_ID</span><span class="er-field-type">NUMBER</span></div>
+          <div class="er-field-row fk"><span class="er-field-key-badge">FK</span><span class="er-field-name">PURCHASE_ORDER_ID</span><span class="er-field-type">→ PO</span></div>
+          <div class="er-field-row fk"><span class="er-field-key-badge">FK</span><span class="er-field-name">PRODUCT_ID</span><span class="er-field-type">→ PRODUCTS</span></div>
+          <div class="er-field-row"><span class="er-field-name">QUANTITY</span><span class="er-field-type">NUMBER</span></div>
+          <div class="er-field-row"><span class="er-field-name">UNIT_PRICE</span><span class="er-field-type">NUMBER(12,2)</span></div>
+        </div>
+
+        <!-- ── ENTITY: ORDERS ── -->
+        <div class="er-entity" id="ent-ORDERS" style="left:700px;top:40px">
+          <div class="er-entity-title red-header">🛒 ORDERS</div>
+          <div class="er-field-row pk"><span class="er-field-key-badge">PK</span><span class="er-field-name">ORDER_ID</span><span class="er-field-type">NUMBER</span></div>
+          <div class="er-field-row fk"><span class="er-field-key-badge">FK</span><span class="er-field-name">USER_ID</span><span class="er-field-type">→ USERS</span></div>
+          <div class="er-field-row"><span class="er-field-name">ORDER_DATE</span><span class="er-field-type">DATE</span></div>
+          <div class="er-field-row"><span class="er-field-name">STATUS</span><span class="er-field-type">CHECK</span></div>
+          <div class="er-field-row"><span class="er-field-name">TOTAL_AMOUNT</span><span class="er-field-type">NUMBER(12,2)</span></div>
+        </div>
+
+        <!-- ── ENTITY: ORDER_ITEMS ── -->
+        <div class="er-entity" id="ent-ORDER_ITEMS" style="left:700px;top:260px">
+          <div class="er-entity-title red-header">🧾 ORDER_ITEMS</div>
+          <div class="er-field-row pk"><span class="er-field-key-badge">PK</span><span class="er-field-name">ORDER_ITEM_ID</span><span class="er-field-type">NUMBER</span></div>
+          <div class="er-field-row fk"><span class="er-field-key-badge">FK</span><span class="er-field-name">ORDER_ID</span><span class="er-field-type">→ ORDERS</span></div>
+          <div class="er-field-row fk"><span class="er-field-key-badge">FK</span><span class="er-field-name">PRODUCT_ID</span><span class="er-field-type">→ PRODUCTS</span></div>
+          <div class="er-field-row"><span class="er-field-name">QUANTITY</span><span class="er-field-type">NUMBER</span></div>
+          <div class="er-field-row"><span class="er-field-name">UNIT_PRICE</span><span class="er-field-type">NUMBER(12,2)</span></div>
+        </div>
+
+        <!-- ── ENTITY: SHIPMENTS ── -->
+        <div class="er-entity" id="ent-SHIPMENTS" style="left:1050px;top:40px">
+          <div class="er-entity-title red-header">🚚 SHIPMENTS</div>
+          <div class="er-field-row pk"><span class="er-field-key-badge">PK</span><span class="er-field-name">SHIPMENT_ID</span><span class="er-field-type">NUMBER</span></div>
+          <div class="er-field-row fk"><span class="er-field-key-badge">FK</span><span class="er-field-name">ORDER_ID</span><span class="er-field-type">→ ORDERS</span></div>
+          <div class="er-field-row"><span class="er-field-name">SHIPMENT_DATE</span><span class="er-field-type">DATE</span></div>
+          <div class="er-field-row"><span class="er-field-name">DELIVERY_DATE</span><span class="er-field-type">DATE</span></div>
+          <div class="er-field-row"><span class="er-field-name">STATUS</span><span class="er-field-type">CHECK</span></div>
+          <div class="er-field-row"><span class="er-field-name">TRACKING_NUMBER</span><span class="er-field-type">VARCHAR2(100)</span></div>
+        </div>
+
+        <!-- ── ENTITY: STOCK_MOVEMENTS ── -->
+        <div class="er-entity" id="ent-STOCK_MOVEMENTS" style="left:1050px;top:300px">
+          <div class="er-entity-title">📊 STOCK_MOVEMENTS</div>
+          <div class="er-field-row pk"><span class="er-field-key-badge">PK</span><span class="er-field-name">MOVEMENT_ID</span><span class="er-field-type">NUMBER</span></div>
+          <div class="er-field-row fk"><span class="er-field-key-badge">FK</span><span class="er-field-name">PRODUCT_ID</span><span class="er-field-type">→ PRODUCTS</span></div>
+          <div class="er-field-row fk"><span class="er-field-key-badge">FK</span><span class="er-field-name">WAREHOUSE_ID</span><span class="er-field-type">→ WAREHOUSES</span></div>
+          <div class="er-field-row"><span class="er-field-name">MOVEMENT_TYPE</span><span class="er-field-type">IN/OUT/ADJ</span></div>
+          <div class="er-field-row"><span class="er-field-name">QUANTITY</span><span class="er-field-type">NUMBER</span></div>
+          <div class="er-field-row"><span class="er-field-name">MOVEMENT_DATE</span><span class="er-field-type">DATE</span></div>
+        </div>
+
+        <!-- ── ENTITY: STOCK_TRANSFERS ── -->
+        <div class="er-entity" id="ent-STOCK_TRANSFERS" style="left:1050px;top:540px">
+          <div class="er-entity-title purple-header">↔️ STOCK_TRANSFERS</div>
+          <div class="er-field-row pk"><span class="er-field-key-badge">PK</span><span class="er-field-name">TRANSFER_ID</span><span class="er-field-type">NUMBER</span></div>
+          <div class="er-field-row fk"><span class="er-field-key-badge">FK</span><span class="er-field-name">FROM_WAREHOUSE</span><span class="er-field-type">→ WAREHOUSES</span></div>
+          <div class="er-field-row fk"><span class="er-field-key-badge">FK</span><span class="er-field-name">TO_WAREHOUSE</span><span class="er-field-type">→ WAREHOUSES</span></div>
+          <div class="er-field-row fk"><span class="er-field-key-badge">FK</span><span class="er-field-name">PRODUCT_ID</span><span class="er-field-type">→ PRODUCTS</span></div>
+          <div class="er-field-row"><span class="er-field-name">QUANTITY</span><span class="er-field-type">NUMBER</span></div>
+          <div class="er-field-row"><span class="er-field-name">STATUS</span><span class="er-field-type">CHECK</span></div>
+        </div>
+
+        <!-- ── ENTITY: INVENTORY_ALERTS ── -->
+        <div class="er-entity" id="ent-INVENTORY_ALERTS" style="left:1050px;top:760px">
+          <div class="er-entity-title red-header">⚠️ INVENTORY_ALERTS</div>
+          <div class="er-field-row pk"><span class="er-field-key-badge">PK</span><span class="er-field-name">ALERT_ID</span><span class="er-field-type">NUMBER</span></div>
+          <div class="er-field-row fk"><span class="er-field-key-badge">FK</span><span class="er-field-name">PRODUCT_ID</span><span class="er-field-type">→ PRODUCTS</span></div>
+          <div class="er-field-row"><span class="er-field-name">ALERT_TYPE</span><span class="er-field-type">CHECK</span></div>
+          <div class="er-field-row"><span class="er-field-name">SEVERITY</span><span class="er-field-type">WARN/CRIT</span></div>
+          <div class="er-field-row"><span class="er-field-name">MESSAGE</span><span class="er-field-type">VARCHAR2(300)</span></div>
+          <div class="er-field-row"><span class="er-field-name">IS_READ</span><span class="er-field-type">DEFAULT 'N'</span></div>
+        </div>
+
+        <!-- ── ENTITY: DEMAND_FORECASTS ── -->
+        <div class="er-entity" id="ent-DEMAND_FORECASTS" style="left:1400px;top:300px">
+          <div class="er-entity-title purple-header">🤖 DEMAND_FORECASTS</div>
+          <div class="er-field-row pk"><span class="er-field-key-badge">PK</span><span class="er-field-name">FORECAST_ID</span><span class="er-field-type">NUMBER</span></div>
+          <div class="er-field-row fk"><span class="er-field-key-badge">FK</span><span class="er-field-name">PRODUCT_ID</span><span class="er-field-type">→ PRODUCTS</span></div>
+          <div class="er-field-row"><span class="er-field-name">FORECAST_MONTH</span><span class="er-field-type">VARCHAR2(20)</span></div>
+          <div class="er-field-row"><span class="er-field-name">PREDICTED_DEMAND</span><span class="er-field-type">NUMBER</span></div>
+          <div class="er-field-row"><span class="er-field-name">MODEL_USED</span><span class="er-field-type">VARCHAR2(30)</span></div>
+          <div class="er-field-row"><span class="er-field-name">GENERATED_ON</span><span class="er-field-type">DATE</span></div>
+        </div>
+
+        <!-- ── ENTITY: AUDIT_LOGS ── -->
+        <div class="er-entity" id="ent-AUDIT_LOGS" style="left:1400px;top:60px">
+          <div class="er-entity-title">📝 AUDIT_LOGS</div>
+          <div class="er-field-row pk"><span class="er-field-key-badge">PK</span><span class="er-field-name">LOG_ID</span><span class="er-field-type">NUMBER</span></div>
+          <div class="er-field-row fk"><span class="er-field-key-badge">FK</span><span class="er-field-name">USER_ID</span><span class="er-field-type">→ USERS</span></div>
+          <div class="er-field-row"><span class="er-field-name">TABLE_NAME</span><span class="er-field-type">VARCHAR2(50)</span></div>
+          <div class="er-field-row"><span class="er-field-name">ACTION</span><span class="er-field-type">VARCHAR2(200)</span></div>
+          <div class="er-field-row"><span class="er-field-name">OLD_VALUE</span><span class="er-field-type">VARCHAR2</span></div>
+          <div class="er-field-row"><span class="er-field-name">ACTION_DATE</span><span class="er-field-type">DATE</span></div>
+        </div>
+
+      </div><!-- end er-canvas -->
+
+      <!-- Legend -->
+      <div class="er-legend">
+        <div class="er-legend-item"><div class="er-legend-color" style="background:linear-gradient(135deg,#1a3a6b,#1e40af)"></div> Core / Auth tables</div>
+        <div class="er-legend-item"><div class="er-legend-color" style="background:linear-gradient(135deg,#7f1d1d,#b91c1c)"></div> Sales / Order tables</div>
+        <div class="er-legend-item"><div class="er-legend-color" style="background:linear-gradient(135deg,#14532d,#15803d)"></div> Category tables</div>
+        <div class="er-legend-item"><div class="er-legend-color" style="background:linear-gradient(135deg,#3b0764,#7e22ce)"></div> Warehouse / Forecast</div>
+        <div class="er-legend-item"><div class="er-legend-color" style="background:linear-gradient(135deg,#78350f,#b45309)"></div> Supplier tables</div>
+        <div class="er-legend-item"><div class="er-legend-color" style="background:#3b82f6;height:3px;border-radius:2px;width:24px"></div> Foreign Key → relationship</div>
+        <div class="er-legend-item"><span style="color:#60a5fa;font-weight:700;font-size:0.82rem;font-family:monospace">PK</span> = Primary Key</div>
+        <div class="er-legend-item"><span style="color:#f87171;font-weight:700;font-size:0.82rem;font-family:monospace">FK</span> = Foreign Key</div>
+      </div>
+    </div><!-- end er-canvas-wrap -->
+
+    <!-- Relationship Table -->
+    <div class="card reveal" style="margin-top:2.5rem">
+      <div style="font-size:1rem;font-weight:800;color:var(--gray-900);margin-bottom:1.25rem">🔗 Foreign Key Relationships Summary</div>
+      <div class="table-wrapper">
+        <table class="rel-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Child Table</th>
+              <th>FK Column</th>
+              <th>Parent Table</th>
+              <th>PK Column</th>
+              <th>Constraint Name</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td><span class="method-fk">PRODUCTS</span></td><td style="font-family:monospace;font-size:0.8rem">CATEGORY_ID</td><td><span class="method-get">PRODUCT_CATEGORIES</span></td><td style="font-family:monospace;font-size:0.8rem">CATEGORY_ID</td><td style="font-family:monospace;font-size:0.75rem;color:var(--gray-500)">FK_PRODUCT_CATEGORY</td></tr>
+            <tr><td>2</td><td><span class="method-fk">PRODUCTS</span></td><td style="font-family:monospace;font-size:0.8rem">WAREHOUSE_ID</td><td><span class="method-get">WAREHOUSES</span></td><td style="font-family:monospace;font-size:0.8rem">WAREHOUSE_ID</td><td style="font-family:monospace;font-size:0.75rem;color:var(--gray-500)">FK_PRODUCT_WAREHOUSE</td></tr>
+            <tr><td>3</td><td><span class="method-fk">PRODUCT_SUPPLIERS</span></td><td style="font-family:monospace;font-size:0.8rem">PRODUCT_ID</td><td><span class="method-get">PRODUCTS</span></td><td style="font-family:monospace;font-size:0.8rem">PRODUCT_ID</td><td style="font-family:monospace;font-size:0.75rem;color:var(--gray-500)">FK_PS_PRODUCT</td></tr>
+            <tr><td>4</td><td><span class="method-fk">PRODUCT_SUPPLIERS</span></td><td style="font-family:monospace;font-size:0.8rem">SUPPLIER_ID</td><td><span class="method-get">SUPPLIERS</span></td><td style="font-family:monospace;font-size:0.8rem">SUPPLIER_ID</td><td style="font-family:monospace;font-size:0.75rem;color:var(--gray-500)">FK_PS_SUPPLIER</td></tr>
+            <tr><td>5</td><td><span class="method-fk">PURCHASE_ORDERS</span></td><td style="font-family:monospace;font-size:0.8rem">SUPPLIER_ID</td><td><span class="method-get">SUPPLIERS</span></td><td style="font-family:monospace;font-size:0.8rem">SUPPLIER_ID</td><td style="font-family:monospace;font-size:0.75rem;color:var(--gray-500)">FK_PO_SUPPLIER</td></tr>
+            <tr><td>6</td><td><span class="method-fk">PURCHASE_ORDER_ITEMS</span></td><td style="font-family:monospace;font-size:0.8rem">PURCHASE_ORDER_ID</td><td><span class="method-get">PURCHASE_ORDERS</span></td><td style="font-family:monospace;font-size:0.8rem">PURCHASE_ORDER_ID</td><td style="font-family:monospace;font-size:0.75rem;color:var(--gray-500)">FK_POI_PO</td></tr>
+            <tr><td>7</td><td><span class="method-fk">PURCHASE_ORDER_ITEMS</span></td><td style="font-family:monospace;font-size:0.8rem">PRODUCT_ID</td><td><span class="method-get">PRODUCTS</span></td><td style="font-family:monospace;font-size:0.8rem">PRODUCT_ID</td><td style="font-family:monospace;font-size:0.75rem;color:var(--gray-500)">FK_POI_PRODUCT</td></tr>
+            <tr><td>8</td><td><span class="method-fk">ORDERS</span></td><td style="font-family:monospace;font-size:0.8rem">USER_ID</td><td><span class="method-get">USERS</span></td><td style="font-family:monospace;font-size:0.8rem">USER_ID</td><td style="font-family:monospace;font-size:0.75rem;color:var(--gray-500)">FK_ORDER_USER</td></tr>
+            <tr><td>9</td><td><span class="method-fk">ORDER_ITEMS</span></td><td style="font-family:monospace;font-size:0.8rem">ORDER_ID</td><td><span class="method-get">ORDERS</span></td><td style="font-family:monospace;font-size:0.8rem">ORDER_ID</td><td style="font-family:monospace;font-size:0.75rem;color:var(--gray-500)">FK_OI_ORDER</td></tr>
+            <tr><td>10</td><td><span class="method-fk">ORDER_ITEMS</span></td><td style="font-family:monospace;font-size:0.8rem">PRODUCT_ID</td><td><span class="method-get">PRODUCTS</span></td><td style="font-family:monospace;font-size:0.8rem">PRODUCT_ID</td><td style="font-family:monospace;font-size:0.75rem;color:var(--gray-500)">FK_OI_PRODUCT</td></tr>
+            <tr><td>11</td><td><span class="method-fk">SHIPMENTS</span></td><td style="font-family:monospace;font-size:0.8rem">ORDER_ID</td><td><span class="method-get">ORDERS</span></td><td style="font-family:monospace;font-size:0.8rem">ORDER_ID</td><td style="font-family:monospace;font-size:0.75rem;color:var(--gray-500)">FK_SHIP_ORDER</td></tr>
+            <tr><td>12</td><td><span class="method-fk">STOCK_MOVEMENTS</span></td><td style="font-family:monospace;font-size:0.8rem">PRODUCT_ID</td><td><span class="method-get">PRODUCTS</span></td><td style="font-family:monospace;font-size:0.8rem">PRODUCT_ID</td><td style="font-family:monospace;font-size:0.75rem;color:var(--gray-500)">FK_SM_PRODUCT</td></tr>
+            <tr><td>13</td><td><span class="method-fk">STOCK_TRANSFERS</span></td><td style="font-family:monospace;font-size:0.8rem">FROM_WAREHOUSE</td><td><span class="method-get">WAREHOUSES</span></td><td style="font-family:monospace;font-size:0.8rem">WAREHOUSE_ID</td><td style="font-family:monospace;font-size:0.75rem;color:var(--gray-500)">FK_ST_FROM_WH</td></tr>
+            <tr><td>14</td><td><span class="method-fk">INVENTORY_ALERTS</span></td><td style="font-family:monospace;font-size:0.8rem">PRODUCT_ID</td><td><span class="method-get">PRODUCTS</span></td><td style="font-family:monospace;font-size:0.8rem">PRODUCT_ID</td><td style="font-family:monospace;font-size:0.75rem;color:var(--gray-500)">FK_IA_PRODUCT</td></tr>
+            <tr><td>15</td><td><span class="method-fk">DEMAND_FORECASTS</span></td><td style="font-family:monospace;font-size:0.8rem">PRODUCT_ID</td><td><span class="method-get">PRODUCTS</span></td><td style="font-family:monospace;font-size:0.8rem">PRODUCT_ID</td><td style="font-family:monospace;font-size:0.75rem;color:var(--gray-500)">FK_DF_PRODUCT</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Trigger Summary -->
+    <div class="card reveal" style="margin-top:1.5rem">
+      <div style="font-size:1rem;font-weight:800;color:var(--gray-900);margin-bottom:1.25rem">⚡ Automatic Trigger Chain</div>
+      <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;padding:1.25rem;background:var(--gray-50);border-radius:var(--radius-md);font-size:0.85rem">
+        <div style="background:var(--blue-700);color:#fff;padding:0.4rem 0.8rem;border-radius:var(--radius-md);font-weight:700">INSERT into STOCK_MOVEMENTS</div>
+        <span style="color:var(--gray-400);font-size:1.2rem">→</span>
+        <div style="background:var(--blue-100);color:var(--blue-800);padding:0.4rem 0.8rem;border-radius:var(--radius-md);font-weight:700">TRG_STOCK_UPDATE fires</div>
+        <span style="color:var(--gray-400);font-size:1.2rem">→</span>
+        <div style="background:var(--blue-700);color:#fff;padding:0.4rem 0.8rem;border-radius:var(--radius-md);font-weight:700">UPDATE PRODUCTS.STOCK_QTY</div>
+        <span style="color:var(--gray-400);font-size:1.2rem">→</span>
+        <div style="background:var(--red-100);color:var(--red-700);padding:0.4rem 0.8rem;border-radius:var(--radius-md);font-weight:700">TRG_LOW_STOCK fires</div>
+        <span style="color:var(--gray-400);font-size:1.2rem">→</span>
+        <div style="background:var(--red-700);color:#fff;padding:0.4rem 0.8rem;border-radius:var(--radius-md);font-weight:700">INSERT into INVENTORY_ALERTS</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="nav-logo" style="margin-bottom:1rem">
+          <div class="nav-logo-icon">IMS</div>
+          <div class="nav-logo-text">
+            <div class="nav-logo-title">InvenTrack Pro</div>
+            <div class="nav-logo-sub">Oracle APEX · DBMS</div>
+          </div>
+        </a>
+        <p>Enterprise inventory management with Oracle APEX, PL/SQL triggers, and AI-powered forecasting.</p>
+      </div>
+      <div class="footer-col"><h4>Schema</h4><ul>
+        <li><a href="schema.html">Tables</a></li>
+        <li><a href="er-diagram.html">ER Diagram</a></li>
+        <li><a href="schema.html">Views</a></li>
+        <li><a href="schema.html">Triggers</a></li>
+      </ul></div>
+      <div class="footer-col"><h4>Quick Links</h4><ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="modules.html">Modules</a></li>
+        <li><a href="installation.html">Install Guide</a></li>
+      </ul></div>
+      <div class="footer-col"><h4>Resources</h4><ul>
+        <li><a href="api-docs.html">API Docs</a></li>
+        <li><a href="forecasting.html">Forecasting</a></li>
+        <li><a href="sql-scripts.html">SQL Scripts</a></li>
+      </ul></div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2025 InvenTrack Pro · Oracle APEX DBMS Project</span>
+      <div class="footer-tags">
+        <span class="footer-tag">Oracle APEX</span>
+        <span class="footer-tag">PL/SQL</span>
+        <span class="footer-tag">GitHub Pages</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+<script>
+  // ── Zoom & Pan ──
+  let scale = 1;
+  let showLines = true;
+  const canvas = document.getElementById('erCanvas');
+  const wrap = document.getElementById('erCanvasWrap');
+
+  window.zoomIn = () => { scale = Math.min(scale + 0.15, 2); canvas.style.transform = `scale(${scale})`; canvas.style.transformOrigin = 'top left'; };
+  window.zoomOut = () => { scale = Math.max(scale - 0.15, 0.4); canvas.style.transform = `scale(${scale})`; canvas.style.transformOrigin = 'top left'; };
+  window.resetZoom = () => { scale = 1; canvas.style.transform = ''; drawLines(); };
+
+  // Mouse wheel zoom
+  wrap.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    if (e.deltaY < 0) zoomIn(); else zoomOut();
+  }, { passive: false });
+
+  // ── Draw FK Lines ──
+  const fkRelations = [
+    ['ent-PRODUCTS','ent-PRODUCT_CATEGORIES'],
+    ['ent-PRODUCTS','ent-WAREHOUSES'],
+    ['ent-PRODUCT_SUPPLIERS','ent-PRODUCTS'],
+    ['ent-PRODUCT_SUPPLIERS','ent-SUPPLIERS'],
+    ['ent-PURCHASE_ORDERS','ent-SUPPLIERS'],
+    ['ent-PURCHASE_ORDER_ITEMS','ent-PURCHASE_ORDERS'],
+    ['ent-PURCHASE_ORDER_ITEMS','ent-PRODUCTS'],
+    ['ent-ORDERS','ent-USERS'],
+    ['ent-ORDER_ITEMS','ent-ORDERS'],
+    ['ent-ORDER_ITEMS','ent-PRODUCTS'],
+    ['ent-SHIPMENTS','ent-ORDERS'],
+    ['ent-STOCK_MOVEMENTS','ent-PRODUCTS'],
+    ['ent-STOCK_TRANSFERS','ent-WAREHOUSES'],
+    ['ent-INVENTORY_ALERTS','ent-PRODUCTS'],
+    ['ent-DEMAND_FORECASTS','ent-PRODUCTS'],
+    ['ent-AUDIT_LOGS','ent-USERS'],
+  ];
+
+  function getCenter(el) {
+    const r = el.getBoundingClientRect();
+    const wr = canvas.getBoundingClientRect();
+    return {
+      x: (r.left - wr.left + r.width / 2) / scale,
+      y: (r.top - wr.top + r.height / 2) / scale,
+    };
+  }
+
+  function drawLines() {
+    const svg = document.getElementById('erSvg');
+    svg.innerHTML = `<defs>
+      <marker id="arrowBlue" markerWidth="8" markerHeight="6" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L0,6 L8,3 z" fill="#3b82f6" opacity="0.6"/>
+      </marker>
+    </defs>`;
+    if (!showLines) return;
+    fkRelations.forEach(([fromId, toId]) => {
+      const fromEl = document.getElementById(fromId);
+      const toEl = document.getElementById(toId);
+      if (!fromEl || !toEl) return;
+      const from = getCenter(fromEl);
+      const to = getCenter(toEl);
+      const dx = to.x - from.x;
+      const dy = to.y - from.y;
+      const cx1 = from.x + dx * 0.4;
+      const cy1 = from.y;
+      const cx2 = to.x - dx * 0.4;
+      const cy2 = to.y;
+      const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+      path.setAttribute('d', `M${from.x},${from.y} C${cx1},${cy1} ${cx2},${cy2} ${to.x},${to.y}`);
+      path.setAttribute('class','er-connector fk-line');
+      path.setAttribute('marker-end','url(#arrowBlue)');
+      svg.appendChild(path);
+    });
+  }
+
+  window.toggleLines = () => {
+    showLines = !showLines;
+    drawLines();
+  };
+
+  // Draw after fonts load
+  setTimeout(drawLines, 600);
+  window.addEventListener('resize', drawLines);
+
+  // ── Drag to Pan ──
+  let isDragging = false, startX, startY, scrollLeft, scrollTop;
+  wrap.addEventListener('mousedown', (e) => {
+    isDragging = true;
+    startX = e.pageX - wrap.offsetLeft;
+    startY = e.pageY - wrap.offsetTop;
+    scrollLeft = wrap.scrollLeft;
+    scrollTop = wrap.scrollTop;
+    wrap.style.cursor = 'grabbing';
+  });
+  document.addEventListener('mouseup', () => { isDragging = false; wrap.style.cursor = 'grab'; });
+  wrap.addEventListener('mousemove', (e) => {
+    if (!isDragging) return;
+    e.preventDefault();
+    const x = e.pageX - wrap.offsetLeft;
+    const y = e.pageY - wrap.offsetTop;
+    wrap.scrollLeft = scrollLeft - (x - startX);
+    wrap.scrollTop = scrollTop - (y - startY);
+  });
+</script>
+</body>
+</html>

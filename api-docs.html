@@ -1,0 +1,1957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>API Documentation — InvenTrack Pro | Oracle ORDS + FastAPI</title>
+  <meta name="description" content="Complete ORDS REST API and FastAPI forecasting service documentation for InvenTrack Pro Enterprise Inventory Management System." />
+  <link rel="stylesheet" href="css/main.css" />
+  <style>
+    /* ── API-specific styles ── */
+
+    /* Method badges */
+    .method-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.22rem 0.6rem;
+      border-radius: 5px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      letter-spacing: 0.5px;
+      min-width: 56px;
+      text-transform: uppercase;
+    }
+    .method-get    { background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+    .method-post   { background: rgba(37,99,235,0.15);  color: #60a5fa; border: 1px solid rgba(37,99,235,0.3); }
+    .method-put    { background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
+    .method-delete { background: rgba(239,68,68,0.15);  color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+    .method-patch  { background: rgba(139,92,246,0.15); color: #a78bfa; border: 1px solid rgba(139,92,246,0.3); }
+
+    /* Overview cards */
+    .api-overview-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 4rem;
+    }
+    @media (max-width: 768px) { .api-overview-grid { grid-template-columns: 1fr; } }
+
+    .api-overview-card {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+    }
+    .api-overview-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-3px);
+      border-color: var(--blue-300);
+    }
+    .api-overview-header {
+      background: var(--blue-800);
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .api-overview-header.fastapi-header { background: linear-gradient(135deg, #059669, #10b981); }
+    .api-overview-icon { font-size: 1.5rem; }
+    .api-overview-header-text {}
+    .api-overview-header-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--white);
+    }
+    .api-overview-header-sub {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.6);
+      font-family: var(--font-mono);
+    }
+    .api-overview-body { padding: 1.5rem; }
+    .api-meta-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.65rem 0;
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .api-meta-row:last-child { border-bottom: none; }
+    .api-meta-key {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--gray-500);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      min-width: 90px;
+      flex-shrink: 0;
+      padding-top: 1px;
+    }
+    .api-meta-val {
+      font-size: 0.875rem;
+      color: var(--gray-800);
+      font-family: var(--font-mono);
+      word-break: break-all;
+    }
+    .api-meta-val.text-green { color: #059669; font-weight: 600; font-family: var(--font-sans); }
+    .api-meta-val .tag {
+      display: inline-block;
+      background: var(--blue-50);
+      color: var(--blue-700);
+      border: 1px solid var(--blue-100);
+      border-radius: 4px;
+      padding: 0.1rem 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-family: var(--font-sans);
+      margin: 2px 2px 2px 0;
+    }
+    .api-meta-val .tag.green { background: #d1fae5; color: #065f46; border-color: #a7f3d0; }
+    .api-meta-val .tag.gold  { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+
+    /* Endpoint table enhancements */
+    .endpoint-table-wrapper {
+      overflow-x: auto;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--gray-200);
+      box-shadow: var(--shadow-sm);
+    }
+    .endpoint-table { width: 100%; border-collapse: collapse; background: var(--white); }
+    .endpoint-table thead th {
+      background: var(--blue-900);
+      color: var(--white);
+      padding: 0.9rem 1.25rem;
+      text-align: left;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      white-space: nowrap;
+    }
+    .endpoint-table tbody td {
+      padding: 0.85rem 1.25rem;
+      font-size: 0.875rem;
+      color: var(--gray-700);
+      border-bottom: 1px solid var(--gray-100);
+      vertical-align: middle;
+    }
+    .endpoint-table tbody tr:last-child td { border-bottom: none; }
+    .endpoint-table tbody tr:hover { background: var(--blue-50); }
+    .endpoint-path {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--blue-700);
+      font-weight: 600;
+    }
+    .endpoint-desc { color: var(--gray-600); }
+    .auth-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--radius-full);
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .auth-required { background: #d1fae5; color: #065f46; }
+    .auth-admin    { background: var(--red-100); color: var(--red-700); }
+    .auth-manager  { background: #fef3c7; color: #92400e; }
+    .auth-role     { background: #ede9fe; color: #5b21b6; }
+
+    /* Endpoint detail cards */
+    .endpoint-card {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+    }
+    .endpoint-card:hover { box-shadow: var(--shadow-md); }
+    .endpoint-card-header {
+      padding: 1.25rem 1.5rem;
+      background: var(--gray-50);
+      border-bottom: 1px solid var(--gray-200);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .endpoint-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--gray-900);
+      font-family: var(--font-mono);
+      flex: 1;
+    }
+    .endpoint-card-desc {
+      font-size: 0.85rem;
+      color: var(--gray-500);
+      width: 100%;
+      padding-top: 0.25rem;
+    }
+    .endpoint-card-body { padding: 1.5rem; }
+    .endpoint-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--gray-200);
+      padding-bottom: 0;
+    }
+    .endpoint-tab {
+      padding: 0.5rem 1rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--gray-500);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: var(--transition-fast);
+      background: none;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+    }
+    .endpoint-tab.active { color: var(--blue-600); border-bottom-color: var(--blue-500); }
+    .endpoint-tab:hover { color: var(--blue-600); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Params table */
+    .params-table { width: 100%; border-collapse: collapse; }
+    .params-table th {
+      padding: 0.6rem 1rem;
+      text-align: left;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--gray-500);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--gray-200);
+    }
+    .params-table td {
+      padding: 0.7rem 1rem;
+      font-size: 0.85rem;
+      color: var(--gray-700);
+      border-bottom: 1px solid var(--gray-100);
+      vertical-align: top;
+    }
+    .params-table tr:last-child td { border-bottom: none; }
+    .param-name { font-family: var(--font-mono); color: var(--blue-700); font-weight: 600; }
+    .param-type { font-family: var(--font-mono); color: #7c3aed; font-size: 0.8rem; }
+    .param-required { color: var(--red-600); font-weight: 700; font-size: 0.75rem; }
+    .param-optional { color: var(--gray-400); font-size: 0.75rem; }
+
+    /* Response status */
+    .response-status-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.6rem 0;
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .response-status-row:last-child { border-bottom: none; }
+    .status-code {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.85rem;
+      min-width: 40px;
+    }
+    .status-200, .status-201 { color: #059669; }
+    .status-400, .status-401, .status-403, .status-404 { color: var(--red-600); }
+    .status-500 { color: #7c3aed; }
+
+    /* FastAPI section */
+    .fastapi-section {
+      background: linear-gradient(135deg, #064e3b, #065f46);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .fastapi-section::before {
+      content: '';
+      position: absolute;
+      top: -50%; right: -10%;
+      width: 400px; height: 400px;
+      background: rgba(16,185,129,0.1);
+      border-radius: 50%;
+      filter: blur(60px);
+    }
+    .fastapi-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(16,185,129,0.2);
+      border: 1px solid rgba(16,185,129,0.3);
+      color: #6ee7b7;
+      padding: 0.3rem 0.85rem;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+    .fastapi-table { width: 100%; border-collapse: collapse; position: relative; z-index: 1; }
+    .fastapi-table thead th {
+      padding: 0.75rem 1.25rem;
+      text-align: left;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: rgba(255,255,255,0.5);
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .fastapi-table tbody td {
+      padding: 0.85rem 1.25rem;
+      font-size: 0.875rem;
+      color: rgba(255,255,255,0.85);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      vertical-align: middle;
+    }
+    .fastapi-table tbody tr:last-child td { border-bottom: none; }
+    .fastapi-table tbody tr:hover { background: rgba(255,255,255,0.04); }
+    .fastapi-path { font-family: var(--font-mono); color: #6ee7b7; font-weight: 600; font-size: 0.85rem; }
+    .fastapi-desc { color: rgba(255,255,255,0.65); font-size: 0.875rem; }
+
+    /* ORDS setup section */
+    .ords-setup-section {
+      background: var(--blue-900);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .ords-setup-section::before {
+      content: '';
+      position: absolute;
+      bottom: -40%; left: -10%;
+      width: 500px; height: 500px;
+      background: rgba(37,99,235,0.08);
+      border-radius: 50%;
+      filter: blur(80px);
+    }
+
+    /* Web Source Module */
+    .apex-mock-ui {
+      background: #1e1e2e;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .apex-mock-titlebar {
+      background: #252535;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    .apex-mock-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .apex-mock-dot:nth-child(1) { background: #ff5f57; }
+    .apex-mock-dot:nth-child(2) { background: #ffbd2e; }
+    .apex-mock-dot:nth-child(3) { background: #28ca41; }
+    .apex-mock-title-text { font-size: 0.78rem; color: rgba(255,255,255,0.4); font-family: var(--font-mono); }
+    .apex-mock-body { padding: 1.5rem; }
+    .apex-form-group { margin-bottom: 1rem; }
+    .apex-form-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: rgba(255,255,255,0.5);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 0.35rem;
+    }
+    .apex-form-input {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 6px;
+      padding: 0.5rem 0.85rem;
+      font-size: 0.875rem;
+      color: rgba(255,255,255,0.85);
+      font-family: var(--font-mono);
+      width: 100%;
+    }
+    .apex-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    @media (max-width: 640px) { .apex-form-grid { grid-template-columns: 1fr; } }
+    .apex-form-select {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 6px;
+      padding: 0.5rem 0.85rem;
+      font-size: 0.875rem;
+      color: rgba(255,255,255,0.85);
+      font-family: var(--font-mono);
+      width: 100%;
+    }
+    .apex-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: linear-gradient(135deg, #c0392b, #e74c3c);
+      color: white;
+      padding: 0.5rem 1.25rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      margin-top: 0.5rem;
+    }
+    .apex-section-header {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: rgba(255,255,255,0.3);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      margin-bottom: 1rem;
+    }
+
+    /* Error codes table */
+    .error-code-cell { font-family: var(--font-mono); font-weight: 700; font-size: 0.9rem; }
+    .error-2xx { color: #059669; }
+    .error-3xx { color: #0284c7; }
+    .error-4xx { color: #d97706; }
+    .error-5xx { color: var(--red-600); }
+
+    /* Quick nav sidebar */
+    .api-page-layout {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 2.5rem;
+      align-items: start;
+    }
+    @media (max-width: 1024px) { .api-page-layout { grid-template-columns: 1fr; } }
+
+    .api-sidebar {
+      position: sticky;
+      top: calc(var(--header-height) + 1.5rem);
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+    @media (max-width: 1024px) { .api-sidebar { display: none; } }
+    .api-sidebar-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--gray-500);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 1rem;
+    }
+    .api-sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.45rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      color: var(--gray-600);
+      font-weight: 500;
+      transition: var(--transition-fast);
+      margin-bottom: 0.15rem;
+    }
+    .api-sidebar-link:hover { background: var(--blue-50); color: var(--blue-700); }
+    .api-sidebar-link.active { background: var(--blue-50); color: var(--blue-700); font-weight: 700; }
+    .api-sidebar-section-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--gray-400);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 0.75rem 0.65rem 0.25rem;
+    }
+
+    /* Status indicator */
+    .live-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--green);
+    }
+    .live-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: livePulse 1.5s ease-in-out infinite;
+    }
+    @keyframes livePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0.4); }
+      50% { box-shadow: 0 0 0 5px rgba(16,185,129,0); }
+    }
+
+    /* JSON syntax colors */
+    .json-key    { color: #93c5fd; }
+    .json-str    { color: #fbbf24; }
+    .json-num    { color: #f9a8d4; }
+    .json-bool   { color: #6ee7b7; }
+    .json-null   { color: #94a3b8; }
+    .json-punct  { color: #e2e8f0; }
+    .http-method { color: #c4b5fd; font-weight: 700; }
+    .http-path   { color: #6ee7b7; }
+    .http-header-key   { color: #93c5fd; }
+    .http-header-value { color: #fbbf24; }
+
+    /* Stats strip for this page */
+    .api-stats-strip {
+      background: var(--blue-900);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem 2rem;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 3rem;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    @media (max-width: 640px) { .api-stats-strip { grid-template-columns: repeat(2,1fr); } }
+    .api-stat-item { text-align: center; }
+    .api-stat-value {
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: var(--white);
+      letter-spacing: -1px;
+      display: block;
+      line-height: 1;
+      margin-bottom: 0.3rem;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .api-stat-label { font-size: 0.72rem; color: rgba(255,255,255,0.45); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+
+    /* Try it badge */
+    .try-it-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: rgba(37,99,235,0.12);
+      border: 1px solid rgba(37,99,235,0.25);
+      color: var(--blue-500);
+      padding: 0.25rem 0.75rem;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition-fast);
+    }
+    .try-it-btn:hover { background: rgba(37,99,235,0.2); color: var(--blue-400); }
+
+    /* Section divider */
+    .section-divider {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin: 3rem 0;
+    }
+    .section-divider::before, .section-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--gray-200);
+    }
+    .section-divider span {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--gray-400);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════ NAVBAR ═══ -->
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">
+      <div class="nav-logo-icon">IMS</div>
+      <div class="nav-logo-text">
+        <div class="nav-logo-title">InvenTrack Pro</div>
+        <div class="nav-logo-sub">Oracle APEX · DBMS</div>
+      </div>
+    </a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="modules.html">Modules</a>
+      <a href="schema.html">Schema</a>
+      <a href="sql-scripts.html">SQL Scripts</a>
+      <a href="api-docs.html" class="active">API Docs</a>
+      <a href="forecasting.html">Forecasting</a>
+      <a href="installation.html">Install Guide</a>
+    </div>
+    <div class="nav-cta">
+      <a href="schema.html" class="btn btn-ghost btn-sm">Browse DB</a>
+      <a href="dashboard.html" class="btn btn-primary btn-sm">Live Demo →</a>
+    </div>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">🏠 Home</a>
+  <a href="dashboard.html">📊 Dashboard</a>
+  <a href="modules.html">🧩 Modules</a>
+  <a href="schema.html">🗄️ Schema</a>
+  <a href="sql-scripts.html">📝 SQL Scripts</a>
+  <a href="api-docs.html">🔌 API Docs</a>
+  <a href="forecasting.html">🤖 Forecasting</a>
+  <a href="installation.html">⚙️ Install Guide</a>
+</div>
+
+<!-- ════════════════════════════════════════════ PAGE HERO ═══ -->
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumb">
+      <a href="index.html">Home</a>
+      <span>›</span>
+      <span class="current">API Documentation</span>
+    </nav>
+    <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:1rem;">
+      <div class="live-status"><span class="live-dot"></span> API Online</div>
+      <div class="hero-badge" style="margin-bottom:0;">
+        <span class="dot"></span>
+        12 Endpoints · ORDS + FastAPI · JSON
+      </div>
+    </div>
+    <h1 class="page-hero-title">🔌 REST API Documentation</h1>
+    <p class="page-hero-desc">
+      Complete Oracle ORDS REST API and FastAPI forecasting service documentation with request/response examples, authentication details, and code samples for all 12 endpoints.
+    </p>
+    <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:2rem;">
+      <a href="#ords-endpoints" class="btn btn-primary btn-sm">ORDS Endpoints</a>
+      <a href="#fastapi-endpoints" class="btn btn-ghost btn-sm">FastAPI Service</a>
+      <a href="#ords-setup" class="btn btn-ghost btn-sm">Setup Guide</a>
+      <a href="#error-codes" class="btn btn-ghost btn-sm">Error Reference</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════ MAIN CONTENT ═══ -->
+<section class="section section-light">
+  <div class="container">
+
+    <!-- API Stats Strip -->
+    <div class="api-stats-strip reveal">
+      <div class="api-stat-item">
+        <span class="api-stat-value" data-counter data-target="12">12</span>
+        <span class="api-stat-label">Total Endpoints</span>
+      </div>
+      <div class="api-stat-item">
+        <span class="api-stat-value" data-counter data-target="7">7</span>
+        <span class="api-stat-label">ORDS Endpoints</span>
+      </div>
+      <div class="api-stat-item">
+        <span class="api-stat-value" data-counter data-target="5">5</span>
+        <span class="api-stat-label">FastAPI Endpoints</span>
+      </div>
+      <div class="api-stat-item">
+        <span class="api-stat-value">JSON</span>
+        <span class="api-stat-label">Response Format</span>
+      </div>
+    </div>
+
+    <div class="api-page-layout">
+
+      <!-- ── Sidebar Nav ── -->
+      <aside class="api-sidebar">
+        <div class="api-sidebar-title">On This Page</div>
+        <div class="api-sidebar-section-label">Overview</div>
+        <a href="#api-overview" class="api-sidebar-link">📋 API Overview</a>
+        <div class="api-sidebar-section-label">ORDS API</div>
+        <a href="#ords-endpoints" class="api-sidebar-link">📜 All Endpoints</a>
+        <a href="#get-products" class="api-sidebar-link">GET /products/</a>
+        <a href="#post-orders" class="api-sidebar-link">POST /orders/</a>
+        <a href="#get-alerts" class="api-sidebar-link">GET /alerts/</a>
+        <a href="#get-stock-movements" class="api-sidebar-link">GET /stock-movements/</a>
+        <div class="api-sidebar-section-label">FastAPI</div>
+        <a href="#fastapi-endpoints" class="api-sidebar-link">⚡ FastAPI Endpoints</a>
+        <a href="#post-forecast" class="api-sidebar-link">POST /forecast</a>
+        <div class="api-sidebar-section-label">Setup</div>
+        <a href="#ords-setup" class="api-sidebar-link">🛠️ ORDS Setup</a>
+        <a href="#web-source" class="api-sidebar-link">🔗 Web Source Module</a>
+        <a href="#error-codes" class="api-sidebar-link">⚠️ Error Codes</a>
+      </aside>
+
+      <!-- ── Main content ── -->
+      <main>
+
+        <!-- ══════════════ API OVERVIEW ══════════════ -->
+        <div id="api-overview" class="reveal">
+          <div class="section-label">📋 Overview</div>
+          <h2 class="section-title" style="margin-bottom:0.5rem;">API Services</h2>
+          <p class="section-desc" style="margin-bottom:2rem;">
+            InvenTrack Pro exposes two REST API layers — Oracle ORDS auto-generated REST for database tables, and a FastAPI Python microservice for AI-powered forecasting.
+          </p>
+          <div class="api-overview-grid">
+            <!-- ORDS Card -->
+            <div class="api-overview-card">
+              <div class="api-overview-header">
+                <div class="api-overview-icon">🗄️</div>
+                <div class="api-overview-header-text">
+                  <div class="api-overview-header-title">Oracle ORDS REST APIs</div>
+                  <div class="api-overview-header-sub">Auto-generated REST over APEX schema</div>
+                </div>
+              </div>
+              <div class="api-overview-body">
+                <div class="api-meta-row">
+                  <div class="api-meta-key">Base URL</div>
+                  <div class="api-meta-val">https://your-apex-server/ords/inv</div>
+                </div>
+                <div class="api-meta-row">
+                  <div class="api-meta-key">Auth</div>
+                  <div class="api-meta-val"><span class="tag">Oracle APEX Session Token</span> <span class="tag gold">Bearer JWT</span></div>
+                </div>
+                <div class="api-meta-row">
+                  <div class="api-meta-key">Format</div>
+                  <div class="api-meta-val"><span class="tag">application/json</span></div>
+                </div>
+                <div class="api-meta-row">
+                  <div class="api-meta-key">Versioning</div>
+                  <div class="api-meta-val">/v1/ path prefix</div>
+                </div>
+                <div class="api-meta-row">
+                  <div class="api-meta-key">Pagination</div>
+                  <div class="api-meta-val">?limit=10&amp;offset=0</div>
+                </div>
+                <div class="api-meta-row">
+                  <div class="api-meta-key">Status</div>
+                  <div class="api-meta-val text-green">✅ Active &amp; Enabled</div>
+                </div>
+              </div>
+            </div>
+            <!-- FastAPI Card -->
+            <div class="api-overview-card">
+              <div class="api-overview-header fastapi-header">
+                <div class="api-overview-icon">⚡</div>
+                <div class="api-overview-header-text">
+                  <div class="api-overview-header-title">FastAPI Forecasting Service</div>
+                  <div class="api-overview-header-sub">Python microservice · ML-powered</div>
+                </div>
+              </div>
+              <div class="api-overview-body">
+                <div class="api-meta-row">
+                  <div class="api-meta-key">Base URL</div>
+                  <div class="api-meta-val">http://localhost:8000/api/v1</div>
+                </div>
+                <div class="api-meta-row">
+                  <div class="api-meta-key">Auth</div>
+                  <div class="api-meta-val"><span class="tag green">Bearer JWT</span> <span class="tag">Internal Service</span></div>
+                </div>
+                <div class="api-meta-row">
+                  <div class="api-meta-key">Format</div>
+                  <div class="api-meta-val"><span class="tag">application/json</span></div>
+                </div>
+                <div class="api-meta-row">
+                  <div class="api-meta-key">Framework</div>
+                  <div class="api-meta-val"><span class="tag green">FastAPI 0.110</span> <span class="tag">Uvicorn</span></div>
+                </div>
+                <div class="api-meta-row">
+                  <div class="api-meta-key">ML Model</div>
+                  <div class="api-meta-val">Prophet + LSTM Ensemble</div>
+                </div>
+                <div class="api-meta-row">
+                  <div class="api-meta-key">Docs</div>
+                  <div class="api-meta-val">localhost:8000/docs (Swagger UI)</div>
+                </div>
+              </div>
+            </div>
+          </div><!-- end api-overview-grid -->
+        </div>
+
+        <!-- ══════════════ ORDS ENDPOINTS TABLE ══════════════ -->
+        <div id="ords-endpoints" class="reveal">
+          <div class="section-label">📜 ORDS API Reference</div>
+          <h2 class="section-title" style="margin-bottom:0.5rem;">All ORDS REST Endpoints</h2>
+          <p class="section-desc" style="margin-bottom:1.5rem;">
+            All endpoints are available under the base path <code style="background:var(--blue-50);color:var(--blue-700);padding:0.1rem 0.4rem;border-radius:4px;font-family:var(--font-mono);font-size:0.85rem;">https://your-apex-server/ords/inv</code>. Requests must include a valid Authorization header.
+          </p>
+          <div class="endpoint-table-wrapper">
+            <table class="endpoint-table">
+              <thead>
+                <tr>
+                  <th style="width:90px;">Method</th>
+                  <th>Endpoint</th>
+                  <th>Description</th>
+                  <th style="width:130px;">Auth Required</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="method-badge method-get">GET</span></td>
+                  <td><span class="endpoint-path">/ords/inv/products/</span></td>
+                  <td class="endpoint-desc">List all products with pagination, filtering, and sorting</td>
+                  <td><span class="auth-badge auth-required">✅ Required</span></td>
+                </tr>
+                <tr>
+                  <td><span class="method-badge method-post">POST</span></td>
+                  <td><span class="endpoint-path">/ords/inv/products/</span></td>
+                  <td class="endpoint-desc">Create a new product record in the catalog</td>
+                  <td><span class="auth-badge auth-admin">🔴 Admin</span></td>
+                </tr>
+                <tr>
+                  <td><span class="method-badge method-get">GET</span></td>
+                  <td><span class="endpoint-path">/ords/inv/products/{id}</span></td>
+                  <td class="endpoint-desc">Retrieve a specific product by its numeric ID</td>
+                  <td><span class="auth-badge auth-required">✅ Required</span></td>
+                </tr>
+                <tr>
+                  <td><span class="method-badge method-put">PUT</span></td>
+                  <td><span class="endpoint-path">/ords/inv/products/{id}</span></td>
+                  <td class="endpoint-desc">Update product details, pricing, or stock thresholds</td>
+                  <td><span class="auth-badge auth-manager">⚠️ Admin/Manager</span></td>
+                </tr>
+                <tr>
+                  <td><span class="method-badge method-delete">DEL</span></td>
+                  <td><span class="endpoint-path">/ords/inv/products/{id}</span></td>
+                  <td class="endpoint-desc">Soft-delete a product (sets status to INACTIVE)</td>
+                  <td><span class="auth-badge auth-admin">🔴 Admin</span></td>
+                </tr>
+                <tr>
+                  <td><span class="method-badge method-get">GET</span></td>
+                  <td><span class="endpoint-path">/ords/inv/warehouses/</span></td>
+                  <td class="endpoint-desc">List all registered warehouse locations and capacities</td>
+                  <td><span class="auth-badge auth-required">✅ Required</span></td>
+                </tr>
+                <tr>
+                  <td><span class="method-badge method-get">GET</span></td>
+                  <td><span class="endpoint-path">/ords/inv/suppliers/</span></td>
+                  <td class="endpoint-desc">List supplier records with contact and rating info</td>
+                  <td><span class="auth-badge auth-required">✅ Required</span></td>
+                </tr>
+                <tr>
+                  <td><span class="method-badge method-get">GET</span></td>
+                  <td><span class="endpoint-path">/ords/inv/orders/</span></td>
+                  <td class="endpoint-desc">List purchase/sales orders filtered by user role</td>
+                  <td><span class="auth-badge auth-role">🟣 Role-based</span></td>
+                </tr>
+                <tr>
+                  <td><span class="method-badge method-post">POST</span></td>
+                  <td><span class="endpoint-path">/ords/inv/orders/</span></td>
+                  <td class="endpoint-desc">Create a new sales or purchase order</td>
+                  <td><span class="auth-badge auth-required">✅ Auth</span></td>
+                </tr>
+                <tr>
+                  <td><span class="method-badge method-get">GET</span></td>
+                  <td><span class="endpoint-path">/ords/inv/alerts/</span></td>
+                  <td class="endpoint-desc">Fetch all active inventory alerts (low-stock, expiry)</td>
+                  <td><span class="auth-badge auth-manager">⚠️ Manager+</span></td>
+                </tr>
+                <tr>
+                  <td><span class="method-badge method-get">GET</span></td>
+                  <td><span class="endpoint-path">/ords/inv/stock-movements/</span></td>
+                  <td class="endpoint-desc">Full audit trail of all stock in/out movements</td>
+                  <td><span class="auth-badge auth-manager">⚠️ Manager+</span></td>
+                </tr>
+                <tr>
+                  <td><span class="method-badge method-get">GET</span></td>
+                  <td><span class="endpoint-path">/ords/inv/reports/monthly-revenue</span></td>
+                  <td class="endpoint-desc">Aggregated monthly revenue report with YoY comparison</td>
+                  <td><span class="auth-badge auth-admin">🔴 Admin</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div><!-- end ords-endpoints -->
+
+        <div class="section-divider"><span>Detailed Endpoint Reference</span></div>
+
+        <!-- ══════════════ ENDPOINT CARDS ══════════════ -->
+
+        <!-- ── GET /products/ ── -->
+        <div id="get-products" class="reveal">
+          <div class="section-label" style="margin-bottom:1rem;">📦 Product Endpoints</div>
+
+          <div class="endpoint-card">
+            <div class="endpoint-card-header">
+              <span class="method-badge method-get">GET</span>
+              <span class="endpoint-title">/ords/inv/products/</span>
+              <span class="try-it-btn">▶ Try It</span>
+              <div class="endpoint-card-desc">Retrieves a paginated list of all products in the inventory catalog with optional filtering by category, warehouse, and stock status.</div>
+            </div>
+            <div class="endpoint-card-body">
+              <div class="endpoint-tabs" data-tab-group="get-products">
+                <button class="endpoint-tab" data-tab="request">Request</button>
+                <button class="endpoint-tab" data-tab="response">Response 200</button>
+                <button class="endpoint-tab" data-tab="params">Parameters</button>
+              </div>
+
+              <!-- Request -->
+              <div class="tab-panel" data-panel="get-products">
+                <div class="code-block">
+                  <div class="code-header">
+                    <div class="code-dots"><span class="code-dot"></span><span class="code-dot"></span><span class="code-dot"></span></div>
+                    <span class="code-filename">GET /ords/inv/products/</span>
+                    <button class="code-copy-btn">Copy</button>
+                  </div>
+                  <div class="code-body">
+                    <pre><code><span class="http-method">GET</span> <span class="http-path">/ords/inv/products/?limit=10&amp;offset=0&amp;q={"category_id":{"$eq":3}}</span> HTTP/1.1
+<span class="http-header-key">Host:</span>         <span class="http-header-value">your-apex-server</span>
+<span class="http-header-key">Authorization:</span> <span class="http-header-value">Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c3IxMjMiLCJyb2xlIjoibWFuYWdlciIsImV4cCI6MTcxNzAwMDAwMH0.abc123sig</span>
+<span class="http-header-key">Accept:</span>        <span class="http-header-value">application/json</span>
+<span class="http-header-key">Content-Type:</span>  <span class="http-header-value">application/json</span></code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Response -->
+              <div class="tab-panel" data-panel="get-products">
+                <div class="code-block">
+                  <div class="code-header">
+                    <div class="code-dots"><span class="code-dot"></span><span class="code-dot"></span><span class="code-dot"></span></div>
+                    <span class="code-filename">200 OK — application/json</span>
+                    <button class="code-copy-btn">Copy</button>
+                  </div>
+                  <div class="code-body">
+                    <pre><code><span class="json-punct">{</span>
+  <span class="json-key">"items"</span><span class="json-punct">: [</span>
+    <span class="json-punct">{</span>
+      <span class="json-key">"product_id"</span><span class="json-punct">:</span>     <span class="json-num">1</span><span class="json-punct">,</span>
+      <span class="json-key">"product_name"</span><span class="json-punct">:</span>  <span class="json-str">"HP LaserJet Pro M428fdw"</span><span class="json-punct">,</span>
+      <span class="json-key">"sku"</span><span class="json-punct">:</span>           <span class="json-str">"HP-LJ-001"</span><span class="json-punct">,</span>
+      <span class="json-key">"barcode"</span><span class="json-punct">:</span>       <span class="json-str">"8901234567890"</span><span class="json-punct">,</span>
+      <span class="json-key">"unit_price"</span><span class="json-punct">:</span>    <span class="json-num">15499.00</span><span class="json-punct">,</span>
+      <span class="json-key">"stock_qty"</span><span class="json-punct">:</span>     <span class="json-num">47</span><span class="json-punct">,</span>
+      <span class="json-key">"reorder_level"</span><span class="json-punct">:</span> <span class="json-num">10</span><span class="json-punct">,</span>
+      <span class="json-key">"category_id"</span><span class="json-punct">:</span>   <span class="json-num">3</span><span class="json-punct">,</span>
+      <span class="json-key">"warehouse_id"</span><span class="json-punct">:</span>  <span class="json-num">2</span><span class="json-punct">,</span>
+      <span class="json-key">"status"</span><span class="json-punct">:</span>        <span class="json-str">"ACTIVE"</span><span class="json-punct">,</span>
+      <span class="json-key">"supplier_id"</span><span class="json-punct">:</span>   <span class="json-num">5</span><span class="json-punct">,</span>
+      <span class="json-key">"weight_kg"</span><span class="json-punct">:</span>     <span class="json-num">8.5</span><span class="json-punct">,</span>
+      <span class="json-key">"created_at"</span><span class="json-punct">:</span>    <span class="json-str">"2024-01-15T10:30:00Z"</span><span class="json-punct">,</span>
+      <span class="json-key">"updated_at"</span><span class="json-punct">:</span>    <span class="json-str">"2025-11-20T08:15:00Z"</span>
+    <span class="json-punct">},</span>
+    <span class="json-punct">{</span>
+      <span class="json-key">"product_id"</span><span class="json-punct">:</span>     <span class="json-num">2</span><span class="json-punct">,</span>
+      <span class="json-key">"product_name"</span><span class="json-punct">:</span>  <span class="json-str">"Dell UltraSharp 27\" Monitor"</span><span class="json-punct">,</span>
+      <span class="json-key">"sku"</span><span class="json-punct">:</span>           <span class="json-str">"DL-U27-4K"</span><span class="json-punct">,</span>
+      <span class="json-key">"barcode"</span><span class="json-punct">:</span>       <span class="json-str">"8904321098765"</span><span class="json-punct">,</span>
+      <span class="json-key">"unit_price"</span><span class="json-punct">:</span>    <span class="json-num">38999.00</span><span class="json-punct">,</span>
+      <span class="json-key">"stock_qty"</span><span class="json-punct">:</span>     <span class="json-num">12</span><span class="json-punct">,</span>
+      <span class="json-key">"reorder_level"</span><span class="json-punct">:</span> <span class="json-num">5</span><span class="json-punct">,</span>
+      <span class="json-key">"category_id"</span><span class="json-punct">:</span>   <span class="json-num">3</span><span class="json-punct">,</span>
+      <span class="json-key">"warehouse_id"</span><span class="json-punct">:</span>  <span class="json-num">1</span><span class="json-punct">,</span>
+      <span class="json-key">"status"</span><span class="json-punct">:</span>        <span class="json-str">"ACTIVE"</span><span class="json-punct">,</span>
+      <span class="json-key">"created_at"</span><span class="json-punct">:</span>    <span class="json-str">"2024-03-10T09:00:00Z"</span><span class="json-punct">,</span>
+      <span class="json-key">"updated_at"</span><span class="json-punct">:</span>    <span class="json-str">"2025-12-01T14:22:00Z"</span>
+    <span class="json-punct">}</span>
+  <span class="json-punct">],</span>
+  <span class="json-key">"count"</span><span class="json-punct">:</span>   <span class="json-num">1247</span><span class="json-punct">,</span>
+  <span class="json-key">"hasMore"</span><span class="json-punct">:</span> <span class="json-bool">true</span><span class="json-punct">,</span>
+  <span class="json-key">"limit"</span><span class="json-punct">:</span>   <span class="json-num">10</span><span class="json-punct">,</span>
+  <span class="json-key">"offset"</span><span class="json-punct">:</span>  <span class="json-num">0</span><span class="json-punct">,</span>
+  <span class="json-key">"links"</span><span class="json-punct">: [</span>
+    <span class="json-punct">{</span> <span class="json-key">"rel"</span><span class="json-punct">:</span> <span class="json-str">"self"</span><span class="json-punct">,</span> <span class="json-key">"href"</span><span class="json-punct">:</span> <span class="json-str">"/ords/inv/products/?limit=10&amp;offset=0"</span> <span class="json-punct">},</span>
+    <span class="json-punct">{</span> <span class="json-key">"rel"</span><span class="json-punct">:</span> <span class="json-str">"next"</span><span class="json-punct">,</span> <span class="json-key">"href"</span><span class="json-punct">:</span> <span class="json-str">"/ords/inv/products/?limit=10&amp;offset=10"</span> <span class="json-punct">},</span>
+    <span class="json-punct">{</span> <span class="json-key">"rel"</span><span class="json-punct">:</span> <span class="json-str">"describedby"</span><span class="json-punct">,</span> <span class="json-key">"href"</span><span class="json-punct">:</span> <span class="json-str">"/ords/inv/metadata-catalog/products/"</span> <span class="json-punct">}</span>
+  <span class="json-punct">]</span>
+<span class="json-punct">}</span></code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Params -->
+              <div class="tab-panel" data-panel="get-products">
+                <table class="params-table">
+                  <thead>
+                    <tr>
+                      <th>Parameter</th>
+                      <th>Type</th>
+                      <th>Required</th>
+                      <th>Description</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><span class="param-name">limit</span></td>
+                      <td><span class="param-type">integer</span></td>
+                      <td><span class="param-optional">Optional</span></td>
+                      <td>Max records per page. Default: 25, Max: 200</td>
+                    </tr>
+                    <tr>
+                      <td><span class="param-name">offset</span></td>
+                      <td><span class="param-type">integer</span></td>
+                      <td><span class="param-optional">Optional</span></td>
+                      <td>Number of records to skip for pagination. Default: 0</td>
+                    </tr>
+                    <tr>
+                      <td><span class="param-name">q</span></td>
+                      <td><span class="param-type">string (JSON)</span></td>
+                      <td><span class="param-optional">Optional</span></td>
+                      <td>ORDS query-by-example JSON filter, e.g. <code style="font-family:var(--font-mono);font-size:0.8rem;">{"status":{"$eq":"ACTIVE"}}</code></td>
+                    </tr>
+                    <tr>
+                      <td><span class="param-name">orderby</span></td>
+                      <td><span class="param-type">string</span></td>
+                      <td><span class="param-optional">Optional</span></td>
+                      <td>Column name to sort by, e.g. <code style="font-family:var(--font-mono);font-size:0.8rem;">product_name asc</code></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div><!-- end endpoint-card -->
+        </div><!-- end get-products -->
+
+        <!-- ── POST /orders/ ── -->
+        <div id="post-orders" class="reveal">
+          <div class="endpoint-card">
+            <div class="endpoint-card-header">
+              <span class="method-badge method-post">POST</span>
+              <span class="endpoint-title">/ords/inv/orders/</span>
+              <span class="try-it-btn">▶ Try It</span>
+              <div class="endpoint-card-desc">Creates a new sales or purchase order. Triggers inventory reservation and auto-generates an ORDER_NUMBER via sequence.</div>
+            </div>
+            <div class="endpoint-card-body">
+              <div class="endpoint-tabs" data-tab-group="post-orders">
+                <button class="endpoint-tab" data-tab="request">Request Body</button>
+                <button class="endpoint-tab" data-tab="response">Response 201</button>
+                <button class="endpoint-tab" data-tab="params">Fields</button>
+              </div>
+
+              <div class="tab-panel" data-panel="post-orders">
+                <div class="code-block">
+                  <div class="code-header">
+                    <div class="code-dots"><span class="code-dot"></span><span class="code-dot"></span><span class="code-dot"></span></div>
+                    <span class="code-filename">POST /ords/inv/orders/ — Request</span>
+                    <button class="code-copy-btn">Copy</button>
+                  </div>
+                  <div class="code-body">
+                    <pre><code><span class="http-method">POST</span> <span class="http-path">/ords/inv/orders/</span> HTTP/1.1
+<span class="http-header-key">Host:</span>          <span class="http-header-value">your-apex-server</span>
+<span class="http-header-key">Authorization:</span>  <span class="http-header-value">Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...</span>
+<span class="http-header-key">Content-Type:</span>   <span class="http-header-value">application/json</span>
+<span class="http-header-key">Accept:</span>         <span class="http-header-value">application/json</span>
+
+<span class="json-punct">{</span>
+  <span class="json-key">"order_type"</span><span class="json-punct">:</span>    <span class="json-str">"SALES"</span><span class="json-punct">,</span>
+  <span class="json-key">"customer_id"</span><span class="json-punct">:</span>   <span class="json-num">1042</span><span class="json-punct">,</span>
+  <span class="json-key">"warehouse_id"</span><span class="json-punct">:</span>  <span class="json-num">2</span><span class="json-punct">,</span>
+  <span class="json-key">"priority"</span><span class="json-punct">:</span>      <span class="json-str">"HIGH"</span><span class="json-punct">,</span>
+  <span class="json-key">"notes"</span><span class="json-punct">:</span>         <span class="json-str">"Urgent delivery required by 15th"</span><span class="json-punct">,</span>
+  <span class="json-key">"items"</span><span class="json-punct">: [</span>
+    <span class="json-punct">{</span>
+      <span class="json-key">"product_id"</span><span class="json-punct">:</span>  <span class="json-num">1</span><span class="json-punct">,</span>
+      <span class="json-key">"quantity"</span><span class="json-punct">:</span>    <span class="json-num">5</span><span class="json-punct">,</span>
+      <span class="json-key">"unit_price"</span><span class="json-punct">:</span>  <span class="json-num">15499.00</span><span class="json-punct">,</span>
+      <span class="json-key">"discount_pct"</span><span class="json-punct">:</span> <span class="json-num">5.0</span>
+    <span class="json-punct">},</span>
+    <span class="json-punct">{</span>
+      <span class="json-key">"product_id"</span><span class="json-punct">:</span>  <span class="json-num">7</span><span class="json-punct">,</span>
+      <span class="json-key">"quantity"</span><span class="json-punct">:</span>    <span class="json-num">2</span><span class="json-punct">,</span>
+      <span class="json-key">"unit_price"</span><span class="json-punct">:</span>  <span class="json-num">8750.00</span><span class="json-punct">,</span>
+      <span class="json-key">"discount_pct"</span><span class="json-punct">:</span> <span class="json-num">0.0</span>
+    <span class="json-punct">}</span>
+  <span class="json-punct">]</span>
+<span class="json-punct">}</span></code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tab-panel" data-panel="post-orders">
+                <div class="code-block">
+                  <div class="code-header">
+                    <div class="code-dots"><span class="code-dot"></span><span class="code-dot"></span><span class="code-dot"></span></div>
+                    <span class="code-filename">201 Created — Order Created Successfully</span>
+                    <button class="code-copy-btn">Copy</button>
+                  </div>
+                  <div class="code-body">
+                    <pre><code><span class="json-punct">{</span>
+  <span class="json-key">"order_id"</span><span class="json-punct">:</span>      <span class="json-num">5081</span><span class="json-punct">,</span>
+  <span class="json-key">"order_number"</span><span class="json-punct">:</span>  <span class="json-str">"ORD-2025-005081"</span><span class="json-punct">,</span>
+  <span class="json-key">"order_type"</span><span class="json-punct">:</span>    <span class="json-str">"SALES"</span><span class="json-punct">,</span>
+  <span class="json-key">"status"</span><span class="json-punct">:</span>        <span class="json-str">"PENDING"</span><span class="json-punct">,</span>
+  <span class="json-key">"customer_id"</span><span class="json-punct">:</span>   <span class="json-num">1042</span><span class="json-punct">,</span>
+  <span class="json-key">"warehouse_id"</span><span class="json-punct">:</span>  <span class="json-num">2</span><span class="json-punct">,</span>
+  <span class="json-key">"total_amount"</span><span class="json-punct">:</span>  <span class="json-num">95245.25</span><span class="json-punct">,</span>
+  <span class="json-key">"tax_amount"</span><span class="json-punct">:</span>    <span class="json-num">17144.15</span><span class="json-punct">,</span>
+  <span class="json-key">"priority"</span><span class="json-punct">:</span>      <span class="json-str">"HIGH"</span><span class="json-punct">,</span>
+  <span class="json-key">"created_at"</span><span class="json-punct">:</span>    <span class="json-str">"2025-12-15T07:43:22Z"</span><span class="json-punct">,</span>
+  <span class="json-key">"items_count"</span><span class="json-punct">:</span>   <span class="json-num">2</span><span class="json-punct">,</span>
+  <span class="json-key">"links"</span><span class="json-punct">: [</span>
+    <span class="json-punct">{</span> <span class="json-key">"rel"</span><span class="json-punct">:</span> <span class="json-str">"self"</span><span class="json-punct">,</span>  <span class="json-key">"href"</span><span class="json-punct">:</span> <span class="json-str">"/ords/inv/orders/5081"</span> <span class="json-punct">},</span>
+    <span class="json-punct">{</span> <span class="json-key">"rel"</span><span class="json-punct">:</span> <span class="json-str">"items"</span><span class="json-punct">,</span> <span class="json-key">"href"</span><span class="json-punct">:</span> <span class="json-str">"/ords/inv/orders/5081/items"</span> <span class="json-punct">}</span>
+  <span class="json-punct">]</span>
+<span class="json-punct">}</span></code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tab-panel" data-panel="post-orders">
+                <table class="params-table">
+                  <thead>
+                    <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><span class="param-name">order_type</span></td><td><span class="param-type">string</span></td><td><span class="param-required">Required</span></td><td>SALES or PURCHASE</td></tr>
+                    <tr><td><span class="param-name">customer_id</span></td><td><span class="param-type">integer</span></td><td><span class="param-required">Required</span></td><td>FK → CUSTOMERS.customer_id</td></tr>
+                    <tr><td><span class="param-name">warehouse_id</span></td><td><span class="param-type">integer</span></td><td><span class="param-required">Required</span></td><td>Source/destination warehouse FK</td></tr>
+                    <tr><td><span class="param-name">priority</span></td><td><span class="param-type">string</span></td><td><span class="param-optional">Optional</span></td><td>LOW | NORMAL | HIGH. Default: NORMAL</td></tr>
+                    <tr><td><span class="param-name">items</span></td><td><span class="param-type">array</span></td><td><span class="param-required">Required</span></td><td>Array of order line items (min 1)</td></tr>
+                    <tr><td><span class="param-name">items[].product_id</span></td><td><span class="param-type">integer</span></td><td><span class="param-required">Required</span></td><td>FK → PRODUCTS.product_id</td></tr>
+                    <tr><td><span class="param-name">items[].quantity</span></td><td><span class="param-type">integer</span></td><td><span class="param-required">Required</span></td><td>Quantity to order (min: 1)</td></tr>
+                    <tr><td><span class="param-name">items[].discount_pct</span></td><td><span class="param-type">decimal</span></td><td><span class="param-optional">Optional</span></td><td>Discount percentage 0–100</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div><!-- end POST orders card -->
+        </div>
+
+        <!-- ── GET /alerts/ ── -->
+        <div id="get-alerts" class="reveal">
+          <div class="endpoint-card">
+            <div class="endpoint-card-header">
+              <span class="method-badge method-get">GET</span>
+              <span class="endpoint-title">/ords/inv/alerts/</span>
+              <span class="auth-badge auth-manager" style="margin-left:auto;">⚠️ Manager+</span>
+              <div class="endpoint-card-desc">Returns all active inventory alerts including low-stock warnings, reorder triggers, expiry notifications, and overstock alerts.</div>
+            </div>
+            <div class="endpoint-card-body">
+              <div class="endpoint-tabs" data-tab-group="get-alerts">
+                <button class="endpoint-tab" data-tab="request">Request</button>
+                <button class="endpoint-tab" data-tab="response">Response 200</button>
+              </div>
+
+              <div class="tab-panel" data-panel="get-alerts">
+                <div class="code-block">
+                  <div class="code-header">
+                    <div class="code-dots"><span class="code-dot"></span><span class="code-dot"></span><span class="code-dot"></span></div>
+                    <span class="code-filename">GET /ords/inv/alerts/</span>
+                    <button class="code-copy-btn">Copy</button>
+                  </div>
+                  <div class="code-body">
+                    <pre><code><span class="http-method">GET</span> <span class="http-path">/ords/inv/alerts/?q={"status":{"$eq":"ACTIVE"}}&amp;orderby=severity desc</span> HTTP/1.1
+<span class="http-header-key">Host:</span>          <span class="http-header-value">your-apex-server</span>
+<span class="http-header-key">Authorization:</span>  <span class="http-header-value">Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...</span>
+<span class="http-header-key">Accept:</span>         <span class="http-header-value">application/json</span></code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tab-panel" data-panel="get-alerts">
+                <div class="code-block">
+                  <div class="code-header">
+                    <div class="code-dots"><span class="code-dot"></span><span class="code-dot"></span><span class="code-dot"></span></div>
+                    <span class="code-filename">200 OK — Active Alerts</span>
+                    <button class="code-copy-btn">Copy</button>
+                  </div>
+                  <div class="code-body">
+                    <pre><code><span class="json-punct">{</span>
+  <span class="json-key">"items"</span><span class="json-punct">: [</span>
+    <span class="json-punct">{</span>
+      <span class="json-key">"alert_id"</span><span class="json-punct">:</span>      <span class="json-num">2047</span><span class="json-punct">,</span>
+      <span class="json-key">"alert_type"</span><span class="json-punct">:</span>    <span class="json-str">"LOW_STOCK"</span><span class="json-punct">,</span>
+      <span class="json-key">"severity"</span><span class="json-punct">:</span>      <span class="json-str">"CRITICAL"</span><span class="json-punct">,</span>
+      <span class="json-key">"product_id"</span><span class="json-punct">:</span>    <span class="json-num">43</span><span class="json-punct">,</span>
+      <span class="json-key">"product_name"</span><span class="json-punct">:</span>  <span class="json-str">"Logitech MX Master 3 Mouse"</span><span class="json-punct">,</span>
+      <span class="json-key">"warehouse_id"</span><span class="json-punct">:</span>  <span class="json-num">1</span><span class="json-punct">,</span>
+      <span class="json-key">"current_qty"</span><span class="json-punct">:</span>   <span class="json-num">3</span><span class="json-punct">,</span>
+      <span class="json-key">"reorder_level"</span><span class="json-punct">:</span> <span class="json-num">15</span><span class="json-punct">,</span>
+      <span class="json-key">"status"</span><span class="json-punct">:</span>        <span class="json-str">"ACTIVE"</span><span class="json-punct">,</span>
+      <span class="json-key">"message"</span><span class="json-punct">:</span>       <span class="json-str">"Stock critically low: 3 units remaining (reorder at 15)"</span><span class="json-punct">,</span>
+      <span class="json-key">"created_at"</span><span class="json-punct">:</span>    <span class="json-str">"2025-12-14T22:00:05Z"</span>
+    <span class="json-punct">},</span>
+    <span class="json-punct">{</span>
+      <span class="json-key">"alert_id"</span><span class="json-punct">:</span>      <span class="json-num">2048</span><span class="json-punct">,</span>
+      <span class="json-key">"alert_type"</span><span class="json-punct">:</span>    <span class="json-str">"REORDER_POINT"</span><span class="json-punct">,</span>
+      <span class="json-key">"severity"</span><span class="json-punct">:</span>      <span class="json-str">"HIGH"</span><span class="json-punct">,</span>
+      <span class="json-key">"product_id"</span><span class="json-punct">:</span>    <span class="json-num">88</span><span class="json-punct">,</span>
+      <span class="json-key">"product_name"</span><span class="json-punct">:</span>  <span class="json-str">"Samsung 1TB SSD 870 EVO"</span><span class="json-punct">,</span>
+      <span class="json-key">"warehouse_id"</span><span class="json-punct">:</span>  <span class="json-num">2</span><span class="json-punct">,</span>
+      <span class="json-key">"current_qty"</span><span class="json-punct">:</span>   <span class="json-num">8</span><span class="json-punct">,</span>
+      <span class="json-key">"reorder_level"</span><span class="json-punct">:</span> <span class="json-num">10</span><span class="json-punct">,</span>
+      <span class="json-key">"status"</span><span class="json-punct">:</span>        <span class="json-str">"ACTIVE"</span><span class="json-punct">,</span>
+      <span class="json-key">"message"</span><span class="json-punct">:</span>       <span class="json-str">"Reorder point reached. Recommended PO quantity: 50 units"</span><span class="json-punct">,</span>
+      <span class="json-key">"created_at"</span><span class="json-punct">:</span>    <span class="json-str">"2025-12-15T06:30:00Z"</span>
+    <span class="json-punct">}</span>
+  <span class="json-punct">],</span>
+  <span class="json-key">"count"</span><span class="json-punct">:</span>   <span class="json-num">24</span><span class="json-punct">,</span>
+  <span class="json-key">"hasMore"</span><span class="json-punct">:</span> <span class="json-bool">false</span><span class="json-punct">,</span>
+  <span class="json-key">"summary"</span><span class="json-punct">: {</span>
+    <span class="json-key">"critical"</span><span class="json-punct">:</span> <span class="json-num">7</span><span class="json-punct">,</span>
+    <span class="json-key">"high"</span><span class="json-punct">:</span>     <span class="json-num">12</span><span class="json-punct">,</span>
+    <span class="json-key">"medium"</span><span class="json-punct">:</span>   <span class="json-num">5</span>
+  <span class="json-punct">}</span>
+<span class="json-punct">}</span></code></pre>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div><!-- end GET alerts card -->
+        </div>
+
+        <!-- ── GET /stock-movements/ ── -->
+        <div id="get-stock-movements" class="reveal">
+          <div class="endpoint-card">
+            <div class="endpoint-card-header">
+              <span class="method-badge method-get">GET</span>
+              <span class="endpoint-title">/ords/inv/stock-movements/</span>
+              <span class="auth-badge auth-manager" style="margin-left:auto;">⚠️ Manager+</span>
+              <div class="endpoint-card-desc">Full audit trail of every stock movement — inbound receipts, outbound shipments, adjustments, and transfers between warehouses.</div>
+            </div>
+            <div class="endpoint-card-body">
+              <div class="endpoint-tabs" data-tab-group="stock-movements">
+                <button class="endpoint-tab" data-tab="request">Request</button>
+                <button class="endpoint-tab" data-tab="response">Response 200</button>
+              </div>
+
+              <div class="tab-panel" data-panel="stock-movements">
+                <div class="code-block">
+                  <div class="code-header">
+                    <div class="code-dots"><span class="code-dot"></span><span class="code-dot"></span><span class="code-dot"></span></div>
+                    <span class="code-filename">GET /ords/inv/stock-movements/</span>
+                    <button class="code-copy-btn">Copy</button>
+                  </div>
+                  <div class="code-body">
+                    <pre><code><span class="http-method">GET</span> <span class="http-path">/ords/inv/stock-movements/?limit=20&amp;q={"product_id":{"$eq":1}}</span> HTTP/1.1
+<span class="http-header-key">Authorization:</span>  <span class="http-header-value">Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...</span>
+<span class="http-header-key">Accept:</span>         <span class="http-header-value">application/json</span></code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tab-panel" data-panel="stock-movements">
+                <div class="code-block">
+                  <div class="code-header">
+                    <div class="code-dots"><span class="code-dot"></span><span class="code-dot"></span><span class="code-dot"></span></div>
+                    <span class="code-filename">200 OK — Stock Movement History</span>
+                    <button class="code-copy-btn">Copy</button>
+                  </div>
+                  <div class="code-body">
+                    <pre><code><span class="json-punct">{</span>
+  <span class="json-key">"items"</span><span class="json-punct">: [</span>
+    <span class="json-punct">{</span>
+      <span class="json-key">"movement_id"</span><span class="json-punct">:</span>    <span class="json-num">8821</span><span class="json-punct">,</span>
+      <span class="json-key">"product_id"</span><span class="json-punct">:</span>     <span class="json-num">1</span><span class="json-punct">,</span>
+      <span class="json-key">"product_name"</span><span class="json-punct">:</span>   <span class="json-str">"HP LaserJet Pro M428fdw"</span><span class="json-punct">,</span>
+      <span class="json-key">"movement_type"</span><span class="json-punct">:</span>  <span class="json-str">"INBOUND"</span><span class="json-punct">,</span>
+      <span class="json-key">"quantity"</span><span class="json-punct">:</span>       <span class="json-num">+25</span><span class="json-punct">,</span>
+      <span class="json-key">"from_warehouse"</span><span class="json-punct">:</span> <span class="json-null">null</span><span class="json-punct">,</span>
+      <span class="json-key">"to_warehouse"</span><span class="json-punct">:</span>   <span class="json-num">2</span><span class="json-punct">,</span>
+      <span class="json-key">"reference_id"</span><span class="json-punct">:</span>   <span class="json-str">"PO-2025-004127"</span><span class="json-punct">,</span>
+      <span class="json-key">"cost_per_unit"</span><span class="json-punct">:</span>  <span class="json-num">13200.00</span><span class="json-punct">,</span>
+      <span class="json-key">"performed_by"</span><span class="json-punct">:</span>   <span class="json-str">"warehouse_mgr_01"</span><span class="json-punct">,</span>
+      <span class="json-key">"balance_after"</span><span class="json-punct">:</span>  <span class="json-num">47</span><span class="json-punct">,</span>
+      <span class="json-key">"notes"</span><span class="json-punct">:</span>          <span class="json-str">"Received from HP Supplier - Invoice INV-2025-9921"</span><span class="json-punct">,</span>
+      <span class="json-key">"moved_at"</span><span class="json-punct">:</span>       <span class="json-str">"2025-12-10T11:45:00Z"</span>
+    <span class="json-punct">},</span>
+    <span class="json-punct">{</span>
+      <span class="json-key">"movement_id"</span><span class="json-punct">:</span>    <span class="json-num">8819</span><span class="json-punct">,</span>
+      <span class="json-key">"movement_type"</span><span class="json-punct">:</span>  <span class="json-str">"OUTBOUND"</span><span class="json-punct">,</span>
+      <span class="json-key">"quantity"</span><span class="json-punct">:</span>       <span class="json-num">-3</span><span class="json-punct">,</span>
+      <span class="json-key">"reference_id"</span><span class="json-punct">:</span>   <span class="json-str">"ORD-2025-005071"</span><span class="json-punct">,</span>
+      <span class="json-key">"balance_after"</span><span class="json-punct">:</span>  <span class="json-num">22</span><span class="json-punct">,</span>
+      <span class="json-key">"moved_at"</span><span class="json-punct">:</span>       <span class="json-str">"2025-12-08T15:20:00Z"</span>
+    <span class="json-punct">}</span>
+  <span class="json-punct">],</span>
+  <span class="json-key">"count"</span><span class="json-punct">:</span>   <span class="json-num">347</span><span class="json-punct">,</span>
+  <span class="json-key">"hasMore"</span><span class="json-punct">:</span> <span class="json-bool">true</span>
+<span class="json-punct">}</span></code></pre>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div><!-- end stock-movements card -->
+        </div>
+
+        <!-- ══════════════ FASTAPI ENDPOINTS ══════════════ -->
+        <div id="fastapi-endpoints" class="reveal">
+          <div class="section-label" style="background:rgba(16,185,129,0.1);border-color:rgba(16,185,129,0.25);color:#059669;">⚡ FastAPI Service</div>
+          <h2 class="section-title" style="margin-bottom:0.5rem;">FastAPI Forecasting Endpoints</h2>
+          <p class="section-desc" style="margin-bottom:1.5rem;">
+            Python microservice exposing ML-powered demand forecasting, model training, and performance metrics. Runs at <code style="background:#d1fae5;color:#065f46;padding:0.1rem 0.4rem;border-radius:4px;font-family:var(--font-mono);font-size:0.85rem;">http://localhost:8000/api/v1</code>.
+          </p>
+
+          <div class="fastapi-section" style="margin-bottom:1.5rem;">
+            <div class="fastapi-badge">⚡ FastAPI v0.110 · Python 3.11 · Uvicorn</div>
+            <table class="fastapi-table">
+              <thead>
+                <tr>
+                  <th style="width:90px;">Method</th>
+                  <th style="width:220px;">Path</th>
+                  <th>Description</th>
+                  <th style="width:130px;">Auth</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="method-badge method-get">GET</span></td>
+                  <td><span class="fastapi-path">/health</span></td>
+                  <td class="fastapi-desc">Service health check — returns uptime, model status, and DB connectivity</td>
+                  <td><span class="auth-badge" style="background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.6);">Public</span></td>
+                </tr>
+                <tr>
+                  <td><span class="method-badge method-post">POST</span></td>
+                  <td><span class="fastapi-path">/forecast</span></td>
+                  <td class="fastapi-desc">Generate demand forecast for one or multiple products over a configurable horizon</td>
+                  <td><span class="auth-badge auth-required">✅ Required</span></td>
+                </tr>
+                <tr>
+                  <td><span class="method-badge method-get">GET</span></td>
+                  <td><span class="fastapi-path">/forecast/{product_id}</span></td>
+                  <td class="fastapi-desc">Retrieve latest cached forecast results for a specific product</td>
+                  <td><span class="auth-badge auth-required">✅ Required</span></td>
+                </tr>
+                <tr>
+                  <td><span class="method-badge method-post">POST</span></td>
+                  <td><span class="fastapi-path">/train</span></td>
+                  <td class="fastapi-desc">Trigger background model retraining with latest 90-day sales data</td>
+                  <td><span class="auth-badge auth-admin">🔴 Admin</span></td>
+                </tr>
+                <tr>
+                  <td><span class="method-badge method-get">GET</span></td>
+                  <td><span class="fastapi-path">/metrics</span></td>
+                  <td class="fastapi-desc">Model performance metrics: MAE, RMSE, MAPE per product category</td>
+                  <td><span class="auth-badge auth-manager">⚠️ Manager+</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- POST /forecast card -->
+          <div id="post-forecast" class="endpoint-card">
+            <div class="endpoint-card-header">
+              <span class="method-badge method-post">POST</span>
+              <span class="endpoint-title">/api/v1/forecast</span>
+              <div class="endpoint-card-desc">Generates a demand forecast using the Prophet + LSTM ensemble model. Returns predicted daily/weekly quantities for the specified horizon.</div>
+            </div>
+            <div class="endpoint-card-body">
+              <div class="endpoint-tabs" data-tab-group="post-forecast">
+                <button class="endpoint-tab" data-tab="request">Request Body</button>
+                <button class="endpoint-tab" data-tab="response">Response 200</button>
+                <button class="endpoint-tab" data-tab="params">Fields</button>
+              </div>
+
+              <div class="tab-panel" data-panel="post-forecast">
+                <div class="code-block">
+                  <div class="code-header">
+                    <div class="code-dots"><span class="code-dot"></span><span class="code-dot"></span><span class="code-dot"></span></div>
+                    <span class="code-filename">POST /api/v1/forecast — Request</span>
+                    <button class="code-copy-btn">Copy</button>
+                  </div>
+                  <div class="code-body">
+                    <pre><code><span class="http-method">POST</span> <span class="http-path">/api/v1/forecast</span> HTTP/1.1
+<span class="http-header-key">Host:</span>          <span class="http-header-value">localhost:8000</span>
+<span class="http-header-key">Authorization:</span>  <span class="http-header-value">Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...</span>
+<span class="http-header-key">Content-Type:</span>   <span class="http-header-value">application/json</span>
+
+<span class="json-punct">{</span>
+  <span class="json-key">"product_ids"</span><span class="json-punct">:</span>    <span class="json-punct">[</span><span class="json-num">1</span><span class="json-punct">,</span> <span class="json-num">43</span><span class="json-punct">,</span> <span class="json-num">88</span><span class="json-punct">],</span>
+  <span class="json-key">"horizon_days"</span><span class="json-punct">:</span>   <span class="json-num">30</span><span class="json-punct">,</span>
+  <span class="json-key">"granularity"</span><span class="json-punct">:</span>    <span class="json-str">"weekly"</span><span class="json-punct">,</span>
+  <span class="json-key">"include_ci"</span><span class="json-punct">:</span>     <span class="json-bool">true</span><span class="json-punct">,</span>
+  <span class="json-key">"confidence"</span><span class="json-punct">:</span>     <span class="json-num">0.95</span><span class="json-punct">,</span>
+  <span class="json-key">"seasonality"</span><span class="json-punct">:</span>    <span class="json-str">"auto"</span><span class="json-punct">,</span>
+  <span class="json-key">"include_holidays"</span><span class="json-punct">:</span> <span class="json-bool">true</span><span class="json-punct">,</span>
+  <span class="json-key">"country_code"</span><span class="json-punct">:</span>   <span class="json-str">"IN"</span>
+<span class="json-punct">}</span></code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tab-panel" data-panel="post-forecast">
+                <div class="code-block">
+                  <div class="code-header">
+                    <div class="code-dots"><span class="code-dot"></span><span class="code-dot"></span><span class="code-dot"></span></div>
+                    <span class="code-filename">200 OK — Forecast Results</span>
+                    <button class="code-copy-btn">Copy</button>
+                  </div>
+                  <div class="code-body">
+                    <pre><code><span class="json-punct">{</span>
+  <span class="json-key">"request_id"</span><span class="json-punct">:</span>    <span class="json-str">"fcst-20251215-a3b2c1"</span><span class="json-punct">,</span>
+  <span class="json-key">"generated_at"</span><span class="json-punct">:</span>  <span class="json-str">"2025-12-15T08:00:00Z"</span><span class="json-punct">,</span>
+  <span class="json-key">"model_version"</span><span class="json-punct">:</span>  <span class="json-str">"prophet-lstm-v2.3"</span><span class="json-punct">,</span>
+  <span class="json-key">"forecasts"</span><span class="json-punct">: [</span>
+    <span class="json-punct">{</span>
+      <span class="json-key">"product_id"</span><span class="json-punct">:</span>    <span class="json-num">1</span><span class="json-punct">,</span>
+      <span class="json-key">"product_name"</span><span class="json-punct">:</span>  <span class="json-str">"HP LaserJet Pro M428fdw"</span><span class="json-punct">,</span>
+      <span class="json-key">"current_stock"</span><span class="json-punct">:</span> <span class="json-num">47</span><span class="json-punct">,</span>
+      <span class="json-key">"model_mae"</span><span class="json-punct">:</span>     <span class="json-num">1.82</span><span class="json-punct">,</span>
+      <span class="json-key">"model_mape"</span><span class="json-punct">:</span>    <span class="json-num">6.4</span><span class="json-punct">,</span>
+      <span class="json-key">"predictions"</span><span class="json-punct">: [</span>
+        <span class="json-punct">{</span>
+          <span class="json-key">"period_start"</span><span class="json-punct">:</span>  <span class="json-str">"2025-12-16"</span><span class="json-punct">,</span>
+          <span class="json-key">"period_end"</span><span class="json-punct">:</span>    <span class="json-str">"2025-12-22"</span><span class="json-punct">,</span>
+          <span class="json-key">"predicted_qty"</span><span class="json-punct">:</span> <span class="json-num">12</span><span class="json-punct">,</span>
+          <span class="json-key">"lower_bound"</span><span class="json-punct">:</span>   <span class="json-num">8</span><span class="json-punct">,</span>
+          <span class="json-key">"upper_bound"</span><span class="json-punct">:</span>   <span class="json-num">16</span><span class="json-punct">,</span>
+          <span class="json-key">"trend"</span><span class="json-punct">:</span>         <span class="json-str">"INCREASING"</span>
+        <span class="json-punct">},</span>
+        <span class="json-punct">{</span>
+          <span class="json-key">"period_start"</span><span class="json-punct">:</span>  <span class="json-str">"2025-12-23"</span><span class="json-punct">,</span>
+          <span class="json-key">"period_end"</span><span class="json-punct">:</span>    <span class="json-str">"2025-12-29"</span><span class="json-punct">,</span>
+          <span class="json-key">"predicted_qty"</span><span class="json-punct">:</span> <span class="json-num">18</span><span class="json-punct">,</span>
+          <span class="json-key">"lower_bound"</span><span class="json-punct">:</span>   <span class="json-num">13</span><span class="json-punct">,</span>
+          <span class="json-key">"upper_bound"</span><span class="json-punct">:</span>   <span class="json-num">24</span><span class="json-punct">,</span>
+          <span class="json-key">"trend"</span><span class="json-punct">:</span>         <span class="json-str">"PEAK_SEASON"</span>
+        <span class="json-punct">}</span>
+      <span class="json-punct">],</span>
+      <span class="json-key">"reorder_recommendation"</span><span class="json-punct">: {</span>
+        <span class="json-key">"should_reorder"</span><span class="json-punct">:</span>    <span class="json-bool">true</span><span class="json-punct">,</span>
+        <span class="json-key">"recommended_qty"</span><span class="json-punct">:</span>    <span class="json-num">35</span><span class="json-punct">,</span>
+        <span class="json-key">"reorder_by_date"</span><span class="json-punct">:</span>    <span class="json-str">"2025-12-20"</span><span class="json-punct">,</span>
+        <span class="json-key">"estimated_stockout"</span><span class="json-punct">:</span> <span class="json-str">"2025-12-28"</span>
+      <span class="json-punct">}</span>
+    <span class="json-punct">}</span>
+  <span class="json-punct">],</span>
+  <span class="json-key">"processing_ms"</span><span class="json-punct">:</span>  <span class="json-num">312</span>
+<span class="json-punct">}</span></code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tab-panel" data-panel="post-forecast">
+                <table class="params-table">
+                  <thead>
+                    <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><span class="param-name">product_ids</span></td><td><span class="param-type">integer[]</span></td><td><span class="param-required">Required</span></td><td>Array of product IDs to forecast (max 50)</td></tr>
+                    <tr><td><span class="param-name">horizon_days</span></td><td><span class="param-type">integer</span></td><td><span class="param-required">Required</span></td><td>Forecast horizon in days (7–365)</td></tr>
+                    <tr><td><span class="param-name">granularity</span></td><td><span class="param-type">string</span></td><td><span class="param-optional">Optional</span></td><td>daily | weekly | monthly. Default: weekly</td></tr>
+                    <tr><td><span class="param-name">include_ci</span></td><td><span class="param-type">boolean</span></td><td><span class="param-optional">Optional</span></td><td>Include confidence intervals. Default: true</td></tr>
+                    <tr><td><span class="param-name">confidence</span></td><td><span class="param-type">decimal</span></td><td><span class="param-optional">Optional</span></td><td>Confidence level 0.80–0.99. Default: 0.95</td></tr>
+                    <tr><td><span class="param-name">include_holidays</span></td><td><span class="param-type">boolean</span></td><td><span class="param-optional">Optional</span></td><td>Account for public holidays in model</td></tr>
+                    <tr><td><span class="param-name">country_code</span></td><td><span class="param-type">string</span></td><td><span class="param-optional">Optional</span></td><td>ISO 3166-1 alpha-2 code for holiday calendar</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div><!-- end POST /forecast card -->
+        </div><!-- end fastapi-endpoints -->
+
+        <!-- ══════════════ ORDS SETUP ══════════════ -->
+        <div id="ords-setup" class="reveal">
+          <div class="ords-setup-section">
+            <div style="position:relative;z-index:1;">
+              <div class="fastapi-badge" style="background:rgba(37,99,235,0.2);border-color:rgba(37,99,235,0.3);color:#93c5fd;margin-bottom:0.75rem;">🛠️ Oracle ORDS Configuration</div>
+              <h2 style="font-size:1.6rem;font-weight:800;color:var(--white);margin-bottom:0.5rem;letter-spacing:-0.5px;">Enabling ORDS REST on Oracle APEX</h2>
+              <p style="color:rgba(255,255,255,0.55);font-size:0.9rem;margin-bottom:1.5rem;max-width:620px;">
+                Run these PL/SQL blocks in Oracle SQL Workshop to enable ORDS REST auto-generation for the INVENTRACK schema and its tables.
+              </p>
+
+              <div class="grid-2" style="gap:1rem;">
+                <div>
+                  <div class="code-block">
+                    <div class="code-header">
+                      <div class="code-dots"><span class="code-dot"></span><span class="code-dot"></span><span class="code-dot"></span></div>
+                      <span class="code-filename">Step 1: Enable Schema REST</span>
+                      <button class="code-copy-btn">Copy</button>
+                    </div>
+                    <div class="code-body" style="max-height:300px;">
+                      <pre><code><span class="sql-comment">-- Enable the entire schema for ORDS REST</span>
+<span class="sql-keyword">BEGIN</span>
+  ORDS.<span class="sql-func">ENABLE_SCHEMA</span>(
+    p_enabled          => <span class="sql-keyword">TRUE</span>,
+    p_schema           => <span class="sql-string">'INVENTRACK'</span>,
+    p_url_mapping_type => <span class="sql-string">'BASE_PATH'</span>,
+    p_url_mapping_pattern
+                       => <span class="sql-string">'inv'</span>,
+    p_auto_rest_auth   => <span class="sql-keyword">FALSE</span>
+  );
+  <span class="sql-keyword">COMMIT</span>;
+<span class="sql-keyword">END</span>;
+/</code></pre>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="code-block">
+                    <div class="code-header">
+                      <div class="code-dots"><span class="code-dot"></span><span class="code-dot"></span><span class="code-dot"></span></div>
+                      <span class="code-filename">Step 2: Enable Table REST (PRODUCTS)</span>
+                      <button class="code-copy-btn">Copy</button>
+                    </div>
+                    <div class="code-body" style="max-height:300px;">
+                      <pre><code><span class="sql-comment">-- Enable specific tables for REST access</span>
+<span class="sql-keyword">BEGIN</span>
+  ORDS.<span class="sql-func">ENABLE_OBJECT</span>(
+    p_enabled       => <span class="sql-keyword">TRUE</span>,
+    p_schema        => <span class="sql-string">'INVENTRACK'</span>,
+    p_object        => <span class="sql-string">'PRODUCTS'</span>,
+    p_object_type   => <span class="sql-string">'TABLE'</span>,
+    p_object_alias  => <span class="sql-string">'products'</span>,
+    p_auto_rest_auth => <span class="sql-keyword">FALSE</span>
+  );
+  <span class="sql-keyword">COMMIT</span>;
+<span class="sql-keyword">END</span>;
+/</code></pre>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="code-block" style="margin-top:1rem;">
+                <div class="code-header">
+                  <div class="code-dots"><span class="code-dot"></span><span class="code-dot"></span><span class="code-dot"></span></div>
+                  <span class="code-filename">Step 3: Enable All Core Tables</span>
+                  <button class="code-copy-btn">Copy</button>
+                </div>
+                <div class="code-body">
+                  <pre><code><span class="sql-comment">-- Batch enable all InvenTrack tables for REST</span>
+<span class="sql-keyword">DECLARE</span>
+  <span class="sql-keyword">TYPE</span> t_tables <span class="sql-keyword">IS TABLE OF</span> <span class="sql-type">VARCHAR2(100)</span>;
+  v_tables t_tables := t_tables(
+    <span class="sql-string">'WAREHOUSES'</span>, <span class="sql-string">'SUPPLIERS'</span>, <span class="sql-string">'CATEGORIES'</span>,
+    <span class="sql-string">'CUSTOMERS'</span>,  <span class="sql-string">'ORDERS'</span>,    <span class="sql-string">'ORDER_ITEMS'</span>,
+    <span class="sql-string">'STOCK_MOVEMENTS'</span>, <span class="sql-string">'ALERTS'</span>
+  );
+<span class="sql-keyword">BEGIN</span>
+  <span class="sql-keyword">FOR</span> i <span class="sql-keyword">IN</span> v_tables.<span class="sql-func">FIRST</span> .. v_tables.<span class="sql-func">LAST</span> <span class="sql-keyword">LOOP</span>
+    ORDS.<span class="sql-func">ENABLE_OBJECT</span>(
+      p_enabled       => <span class="sql-keyword">TRUE</span>,
+      p_schema        => <span class="sql-string">'INVENTRACK'</span>,
+      p_object        => v_tables(i),
+      p_object_type   => <span class="sql-string">'TABLE'</span>,
+      p_object_alias  => <span class="sql-func">LOWER</span>(v_tables(i)),
+      p_auto_rest_auth => <span class="sql-keyword">FALSE</span>
+    );
+  <span class="sql-keyword">END LOOP</span>;
+  <span class="sql-keyword">COMMIT</span>;
+  <span class="sql-func">DBMS_OUTPUT</span>.<span class="sql-func">PUT_LINE</span>(<span class="sql-string">'ORDS REST enabled for '</span> || v_tables.<span class="sql-func">COUNT</span> || <span class="sql-string">' tables.'</span>);
+<span class="sql-keyword">END</span>;
+/</code></pre>
+                </div>
+              </div>
+            </div>
+          </div><!-- end ords-setup-section -->
+        </div><!-- end ords-setup -->
+
+        <!-- ══════════════ WEB SOURCE MODULE ══════════════ -->
+        <div id="web-source" class="reveal" style="margin-top:3rem;">
+          <div class="section-label">🔗 APEX Integration</div>
+          <h2 class="section-title" style="margin-bottom:0.5rem;">Oracle APEX Web Source Module</h2>
+          <p class="section-desc" style="margin-bottom:1.5rem;">
+            Connect the FastAPI forecasting service to Oracle APEX via a Web Source Module. Navigate to <strong>Shared Components → Web Source Modules → Create</strong>.
+          </p>
+
+          <div class="grid-2" style="gap:1.5rem;align-items:start;">
+            <!-- Config instructions -->
+            <div>
+              <div class="card">
+                <div class="card-icon">🔗</div>
+                <div class="card-title" style="margin-bottom:1rem;">Web Source Module Configuration</div>
+                <div class="api-meta-row" style="padding:0.6rem 0;">
+                  <div class="api-meta-key" style="min-width:110px;">Module Name</div>
+                  <div class="api-meta-val" style="color:var(--blue-700);font-weight:700;">FORECASTING_SERVICE</div>
+                </div>
+                <div class="api-meta-row" style="padding:0.6rem 0;">
+                  <div class="api-meta-key" style="min-width:110px;">Base URL</div>
+                  <div class="api-meta-val">http://localhost:8000</div>
+                </div>
+                <div class="api-meta-row" style="padding:0.6rem 0;">
+                  <div class="api-meta-key" style="min-width:110px;">Type</div>
+                  <div class="api-meta-val">REST Source</div>
+                </div>
+                <div class="api-meta-row" style="padding:0.6rem 0;">
+                  <div class="api-meta-key" style="min-width:110px;">Auth Type</div>
+                  <div class="api-meta-val"><span class="tag">No Authentication (Internal)</span></div>
+                </div>
+                <div class="api-meta-row" style="padding:0.6rem 0;">
+                  <div class="api-meta-key" style="min-width:110px;">Data Format</div>
+                  <div class="api-meta-val"><span class="tag">JSON</span></div>
+                </div>
+                <div class="api-meta-row" style="padding:0.6rem 0;">
+                  <div class="api-meta-key" style="min-width:110px;">Operations</div>
+                  <div class="api-meta-val">
+                    <span class="method-badge method-get" style="font-size:0.68rem;margin-right:4px;">GET</span><span style="font-family:var(--font-mono);font-size:0.82rem;color:var(--gray-700);">/forecast/:product_id</span>
+                  </div>
+                </div>
+                <div class="api-meta-row" style="padding:0.6rem 0;">
+                  <div class="api-meta-key" style="min-width:110px;">URL Pattern</div>
+                  <div class="api-meta-val">/api/v1/forecast/:product_id</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Mock APEX UI -->
+            <div>
+              <div style="font-size:0.78rem;font-weight:700;color:var(--gray-500);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.5rem;">
+                🖥️ Oracle APEX UI Preview
+              </div>
+              <div class="apex-mock-ui">
+                <div class="apex-mock-titlebar">
+                  <div class="apex-mock-dot"></div>
+                  <div class="apex-mock-dot"></div>
+                  <div class="apex-mock-dot"></div>
+                  <span class="apex-mock-title-text">Oracle APEX · Shared Components · Web Source Modules</span>
+                </div>
+                <div class="apex-mock-body">
+                  <div class="apex-section-header">Create Web Source Module</div>
+
+                  <div class="apex-form-group">
+                    <label class="apex-form-label">Module Name *</label>
+                    <input class="apex-form-input" type="text" value="FORECASTING_SERVICE" readonly />
+                  </div>
+
+                  <div class="apex-form-grid">
+                    <div class="apex-form-group">
+                      <label class="apex-form-label">Web Source Type *</label>
+                      <select class="apex-form-select">
+                        <option>REST Source</option>
+                      </select>
+                    </div>
+                    <div class="apex-form-group">
+                      <label class="apex-form-label">Data Format *</label>
+                      <select class="apex-form-select">
+                        <option>JSON</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="apex-form-group">
+                    <label class="apex-form-label">URL *</label>
+                    <input class="apex-form-input" type="text" value="http://localhost:8000" readonly />
+                  </div>
+
+                  <div class="apex-form-grid">
+                    <div class="apex-form-group">
+                      <label class="apex-form-label">Authentication</label>
+                      <select class="apex-form-select">
+                        <option>No Authentication</option>
+                      </select>
+                    </div>
+                    <div class="apex-form-group">
+                      <label class="apex-form-label">Proxy</label>
+                      <input class="apex-form-input" type="text" value="" placeholder="(none)" readonly />
+                    </div>
+                  </div>
+
+                  <div class="apex-section-header" style="margin-top:0.5rem;">Operations</div>
+                  <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:6px;padding:0.75rem 1rem;margin-bottom:1rem;">
+                    <div style="display:flex;align-items:center;gap:0.75rem;">
+                      <span class="method-badge method-get" style="font-size:0.68rem;">GET</span>
+                      <span style="font-family:var(--font-mono);font-size:0.8rem;color:#6ee7b7;">/api/v1/forecast/:product_id</span>
+                    </div>
+                  </div>
+
+                  <button class="apex-btn">✅ Create Web Source Module</button>
+                </div>
+              </div>
+            </div>
+          </div><!-- end grid -->
+        </div><!-- end web-source -->
+
+        <!-- ══════════════ ERROR CODES ══════════════ -->
+        <div id="error-codes" class="reveal" style="margin-top:3rem;">
+          <div class="section-label">⚠️ Error Reference</div>
+          <h2 class="section-title" style="margin-bottom:0.5rem;">HTTP Status Codes</h2>
+          <p class="section-desc" style="margin-bottom:1.5rem;">
+            All API responses use standard HTTP status codes. Error responses include a JSON body with <code style="background:var(--blue-50);color:var(--blue-700);padding:0.1rem 0.4rem;border-radius:4px;font-family:var(--font-mono);font-size:0.85rem;">code</code>, <code style="background:var(--blue-50);color:var(--blue-700);padding:0.1rem 0.4rem;border-radius:4px;font-family:var(--font-mono);font-size:0.85rem;">message</code>, and <code style="background:var(--blue-50);color:var(--blue-700);padding:0.1rem 0.4rem;border-radius:4px;font-family:var(--font-mono);font-size:0.85rem;">details</code> fields.
+          </p>
+
+          <div class="grid-2" style="gap:1.5rem;align-items:start;">
+            <div>
+              <div class="endpoint-table-wrapper">
+                <table class="endpoint-table">
+                  <thead>
+                    <tr>
+                      <th style="width:70px;">Code</th>
+                      <th style="width:140px;">Status</th>
+                      <th>Description</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><span class="error-code-cell error-2xx">200</span></td>
+                      <td><span class="badge badge-green">OK</span></td>
+                      <td>Request successful. Response body contains data.</td>
+                    </tr>
+                    <tr>
+                      <td><span class="error-code-cell error-2xx">201</span></td>
+                      <td><span class="badge badge-green">Created</span></td>
+                      <td>Resource created. Location header contains new resource URL.</td>
+                    </tr>
+                    <tr>
+                      <td><span class="error-code-cell error-4xx">400</span></td>
+                      <td><span class="badge badge-gold">Bad Request</span></td>
+                      <td>Invalid request body, missing required fields, or validation error.</td>
+                    </tr>
+                    <tr>
+                      <td><span class="error-code-cell error-4xx">401</span></td>
+                      <td><span class="badge badge-red">Unauthorized</span></td>
+                      <td>Missing, expired, or malformed Bearer token in Authorization header.</td>
+                    </tr>
+                    <tr>
+                      <td><span class="error-code-cell error-4xx">403</span></td>
+                      <td><span class="badge badge-red">Forbidden</span></td>
+                      <td>Authenticated user lacks the required role for this operation.</td>
+                    </tr>
+                    <tr>
+                      <td><span class="error-code-cell error-4xx">404</span></td>
+                      <td><span class="badge badge-gray">Not Found</span></td>
+                      <td>Resource with specified ID does not exist or has been deleted.</td>
+                    </tr>
+                    <tr>
+                      <td><span class="error-code-cell error-5xx">500</span></td>
+                      <td><span class="badge badge-purple">Server Error</span></td>
+                      <td>Unexpected server error. Check Oracle DB connectivity and logs.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Error response example -->
+            <div>
+              <div class="code-block">
+                <div class="code-header">
+                  <div class="code-dots"><span class="code-dot"></span><span class="code-dot"></span><span class="code-dot"></span></div>
+                  <span class="code-filename">401 Unauthorized — Error Response Body</span>
+                  <button class="code-copy-btn">Copy</button>
+                </div>
+                <div class="code-body">
+                  <pre><code><span class="json-punct">{</span>
+  <span class="json-key">"code"</span><span class="json-punct">:</span>     <span class="json-num">401</span><span class="json-punct">,</span>
+  <span class="json-key">"status"</span><span class="json-punct">:</span>   <span class="json-str">"UNAUTHORIZED"</span><span class="json-punct">,</span>
+  <span class="json-key">"message"</span><span class="json-punct">:</span>  <span class="json-str">"Bearer token is missing or has expired"</span><span class="json-punct">,</span>
+  <span class="json-key">"details"</span><span class="json-punct">: {</span>
+    <span class="json-key">"error_code"</span><span class="json-punct">:</span> <span class="json-str">"TOKEN_EXPIRED"</span><span class="json-punct">,</span>
+    <span class="json-key">"expired_at"</span><span class="json-punct">:</span> <span class="json-str">"2025-12-15T06:00:00Z"</span><span class="json-punct">,</span>
+    <span class="json-key">"hint"</span><span class="json-punct">:</span>       <span class="json-str">"Obtain a new token via /api/auth/login"</span>
+  <span class="json-punct">}</span>
+<span class="json-punct">}</span></code></pre>
+                </div>
+              </div>
+
+              <div class="code-block" style="margin-top:1rem;">
+                <div class="code-header">
+                  <div class="code-dots"><span class="code-dot"></span><span class="code-dot"></span><span class="code-dot"></span></div>
+                  <span class="code-filename">400 Bad Request — Validation Error</span>
+                  <button class="code-copy-btn">Copy</button>
+                </div>
+                <div class="code-body">
+                  <pre><code><span class="json-punct">{</span>
+  <span class="json-key">"code"</span><span class="json-punct">:</span>     <span class="json-num">400</span><span class="json-punct">,</span>
+  <span class="json-key">"status"</span><span class="json-punct">:</span>   <span class="json-str">"BAD_REQUEST"</span><span class="json-punct">,</span>
+  <span class="json-key">"message"</span><span class="json-punct">:</span>  <span class="json-str">"Request validation failed"</span><span class="json-punct">,</span>
+  <span class="json-key">"details"</span><span class="json-punct">: {</span>
+    <span class="json-key">"validation_errors"</span><span class="json-punct">: [</span>
+      <span class="json-punct">{</span>
+        <span class="json-key">"field"</span><span class="json-punct">:</span>   <span class="json-str">"items[0].quantity"</span><span class="json-punct">,</span>
+        <span class="json-key">"message"</span><span class="json-punct">:</span> <span class="json-str">"Must be a positive integer ≥ 1"</span><span class="json-punct">,</span>
+        <span class="json-key">"received"</span><span class="json-punct">:</span> <span class="json-num">-5</span>
+      <span class="json-punct">}</span>
+    <span class="json-punct">]</span>
+  <span class="json-punct">}</span>
+<span class="json-punct">}</span></code></pre>
+                </div>
+              </div>
+            </div>
+          </div><!-- end grid -->
+        </div><!-- end error-codes -->
+
+        <!-- ══════════════ RATE LIMITING & HEADERS INFO ══════════════ -->
+        <div class="reveal" style="margin-top:3rem;">
+          <div class="grid-2" style="gap:1.5rem;">
+            <div class="card">
+              <div class="card-icon card-icon-gold">⏱️</div>
+              <div class="card-title">Rate Limiting</div>
+              <div class="card-desc" style="margin-bottom:1rem;">ORDS enforces rate limits per authenticated user to prevent abuse.</div>
+              <div class="api-meta-row">
+                <div class="api-meta-key" style="min-width:100px;">GET</div>
+                <div class="api-meta-val"><span class="tag">1,000 req / hour</span></div>
+              </div>
+              <div class="api-meta-row">
+                <div class="api-meta-key" style="min-width:100px;">POST/PUT</div>
+                <div class="api-meta-val"><span class="tag">200 req / hour</span></div>
+              </div>
+              <div class="api-meta-row">
+                <div class="api-meta-key" style="min-width:100px;">DELETE</div>
+                <div class="api-meta-val"><span class="tag">50 req / hour</span></div>
+              </div>
+              <div class="api-meta-row">
+                <div class="api-meta-key" style="min-width:100px;">Header</div>
+                <div class="api-meta-val"><code style="font-family:var(--font-mono);font-size:0.78rem;">X-RateLimit-Remaining</code></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-icon card-icon-green">🔐</div>
+              <div class="card-title">Authentication Flow</div>
+              <div class="card-desc" style="margin-bottom:1rem;">Obtain and use JWT tokens for all protected endpoints.</div>
+              <div class="api-meta-row">
+                <div class="api-meta-key" style="min-width:110px;">Login URL</div>
+                <div class="api-meta-val">/ords/inv/oauth/token</div>
+              </div>
+              <div class="api-meta-row">
+                <div class="api-meta-key" style="min-width:110px;">Grant Type</div>
+                <div class="api-meta-val"><span class="tag">client_credentials</span> <span class="tag">password</span></div>
+              </div>
+              <div class="api-meta-row">
+                <div class="api-meta-key" style="min-width:110px;">Token Type</div>
+                <div class="api-meta-val">Bearer JWT (RS256)</div>
+              </div>
+              <div class="api-meta-row">
+                <div class="api-meta-key" style="min-width:110px;">Expiry</div>
+                <div class="api-meta-val">3600 seconds (1 hour)</div>
+              </div>
+              <div class="api-meta-row">
+                <div class="api-meta-key" style="min-width:110px;">Header</div>
+                <div class="api-meta-val"><code style="font-family:var(--font-mono);font-size:0.78rem;">Authorization: Bearer &lt;token&gt;</code></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </main><!-- end main -->
+    </div><!-- end api-page-layout -->
+  </div><!-- end container -->
+</section>
+
+<!-- ════════════════════════════════════════════════ FOOTER ═══ -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="nav-logo" style="margin-bottom:1rem">
+          <div class="nav-logo-icon">IMS</div>
+          <div class="nav-logo-text">
+            <div class="nav-logo-title">InvenTrack Pro</div>
+            <div class="nav-logo-sub">Oracle APEX · DBMS</div>
+          </div>
+        </a>
+        <p>Enterprise-grade inventory management system built on Oracle APEX with AI-powered demand forecasting, multi-warehouse support, and real-time analytics.</p>
+        <div class="tech-grid">
+          <span class="tech-badge"><span class="tech-dot"></span>Oracle APEX</span>
+          <span class="tech-badge red"><span class="tech-dot red"></span>PL/SQL</span>
+          <span class="tech-badge green"><span class="tech-dot green"></span>FastAPI</span>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Modules</h4>
+        <ul>
+          <li><a href="modules.html#products">Product Management</a></li>
+          <li><a href="modules.html#warehouse">Warehouse Management</a></li>
+          <li><a href="modules.html#supplier">Supplier Management</a></li>
+          <li><a href="modules.html#purchase">Purchase Orders</a></li>
+          <li><a href="modules.html#sales">Sales &amp; Orders</a></li>
+          <li><a href="modules.html#alerts">Alert System</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Database</h4>
+        <ul>
+          <li><a href="schema.html">Schema Browser</a></li>
+          <li><a href="er-diagram.html">ER Diagram</a></li>
+          <li><a href="sql-scripts.html">SQL Scripts</a></li>
+          <li><a href="sql-scripts.html#triggers">Triggers</a></li>
+          <li><a href="sql-scripts.html#views">Views</a></li>
+          <li><a href="sql-scripts.html#sequences">Sequences</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="api-docs.html">API Documentation</a></li>
+          <li><a href="forecasting.html">AI Forecasting</a></li>
+          <li><a href="installation.html">Installation Guide</a></li>
+          <li><a href="dashboard.html">Live Dashboard</a></li>
+          <li><a href="https://github.com" target="_blank">GitHub Repository</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2025 InvenTrack Pro · Enterprise Inventory Management System · Oracle APEX DBMS Project</span>
+      <div class="footer-tags">
+        <span class="footer-tag">Oracle APEX</span>
+        <span class="footer-tag">PL/SQL</span>
+        <span class="footer-tag">FastAPI</span>
+        <span class="footer-tag">GitHub Pages</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+<script>
+/* ── API Docs specific JS ── */
+(function () {
+  'use strict';
+
+  // ── Tabbed endpoint panels ──
+  document.querySelectorAll('[data-tab-group]').forEach(function (group) {
+    var id = group.dataset.tabGroup;
+    var tabs   = group.querySelectorAll('.endpoint-tab');
+    var panels = group.closest('.endpoint-card-body')
+                  ? group.closest('.endpoint-card-body').querySelectorAll('.tab-panel')
+                  : [];
+
+    tabs.forEach(function (tab, idx) {
+      tab.addEventListener('click', function () {
+        tabs.forEach(function (t) { t.classList.remove('active'); });
+        tab.classList.add('active');
+        panels.forEach(function (p, pi) {
+          p.classList.toggle('active', pi === idx);
+        });
+      });
+    });
+
+    // activate first tab
+    if (tabs.length > 0) tabs[0].click();
+  });
+
+  // ── Sidebar active link on scroll ──
+  var sidebarLinks = document.querySelectorAll('.api-sidebar-link');
+  var sections = Array.from(document.querySelectorAll('[id]')).filter(function (el) {
+    return el.id && document.querySelector('.api-sidebar-link[href="#' + el.id + '"]');
+  });
+
+  function updateSidebarActive() {
+    var scrollY = window.scrollY + 120;
+    var current = '';
+    sections.forEach(function (sec) {
+      if (sec.offsetTop <= scrollY) {
+        current = sec.id;
+      }
+    });
+    sidebarLinks.forEach(function (link) {
+      var href = link.getAttribute('href');
+      link.classList.toggle('active', href === '#' + current);
+    });
+  }
+
+  window.addEventListener('scroll', updateSidebarActive, { passive: true });
+  updateSidebarActive();
+
+  // ── Try It button — visual feedback ──
+  document.querySelectorAll('.try-it-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var original = btn.textContent;
+      btn.textContent = '✓ Sent!';
+      btn.style.background = 'rgba(16,185,129,0.15)';
+      btn.style.borderColor = 'rgba(16,185,129,0.35)';
+      btn.style.color = '#34d399';
+      setTimeout(function () {
+        btn.textContent = original;
+        btn.style.background = '';
+        btn.style.borderColor = '';
+        btn.style.color = '';
+      }, 2000);
+    });
+  });
+
+  // ── Animated counter trigger ──
+  // (main.js already handles [data-counter] via initCounters)
+
+})();
+</script>
+</body>
+</html>

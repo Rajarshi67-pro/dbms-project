@@ -1,0 +1,2058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>System Modules — InvenTrack Pro | Oracle APEX Inventory Management</title>
+  <meta name="description" content="Explore all 8 integrated modules of InvenTrack Pro: Product Management, Warehouse, Supplier, Purchase Orders, Sales, Inventory, Alerts, and Analytics." />
+  <link rel="stylesheet" href="css/main.css" />
+  <style>
+    /* ── Module-page-specific styles ── */
+
+    /* Anchor Nav */
+    .module-anchor-nav {
+      background: var(--white);
+      border-bottom: 1px solid var(--gray-200);
+      position: sticky;
+      top: var(--header-height);
+      z-index: 90;
+      overflow-x: auto;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .module-anchor-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      gap: 0;
+      min-width: max-content;
+    }
+
+    .module-anchor-link {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 1rem 1.1rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--gray-500);
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: var(--transition-fast);
+      text-decoration: none;
+    }
+
+    .module-anchor-link:hover {
+      color: var(--blue-700);
+      border-bottom-color: var(--blue-300);
+      background: var(--blue-50);
+    }
+
+    .module-anchor-link.active {
+      color: var(--blue-700);
+      border-bottom-color: var(--blue-600);
+    }
+
+    /* Module Section Layout */
+    .module-section {
+      padding: 5rem 2rem;
+      scroll-margin-top: calc(var(--header-height) + 56px);
+    }
+
+    .module-section:nth-child(even) {
+      background: var(--gray-50);
+    }
+
+    .module-section:nth-child(odd) {
+      background: var(--white);
+    }
+
+    .module-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* Module header layout */
+    .module-header {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 4rem;
+      align-items: start;
+      margin-bottom: 3.5rem;
+    }
+
+    .module-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px; height: 36px;
+      background: var(--gradient-primary);
+      color: var(--white);
+      border-radius: var(--radius-md);
+      font-size: 0.85rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-blue);
+    }
+
+    .module-title-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .module-main-title {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 800;
+      color: var(--gray-900);
+      letter-spacing: -0.8px;
+      line-height: 1.15;
+    }
+
+    .module-desc {
+      font-size: 1rem;
+      color: var(--gray-600);
+      line-height: 1.7;
+      max-width: 580px;
+      margin-bottom: 1.75rem;
+    }
+
+    /* Feature list */
+    .feature-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      font-size: 0.88rem;
+      color: var(--gray-700);
+      line-height: 1.4;
+    }
+
+    .feature-item-icon {
+      width: 20px; height: 20px;
+      background: var(--blue-50);
+      border: 1px solid var(--blue-100);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      flex-shrink: 0;
+      margin-top: 1px;
+      color: var(--blue-600);
+    }
+
+    /* Info sidebar card */
+    .module-info-card {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: calc(var(--header-height) + 70px);
+    }
+
+    .module-section:nth-child(even) .module-info-card {
+      background: var(--white);
+    }
+
+    .module-info-card-header {
+      background: var(--blue-800);
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .module-info-card-header h4 {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--white);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .module-info-section {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    .module-info-section:last-child { border-bottom: none; }
+
+    .module-info-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--gray-500);
+      margin-bottom: 0.6rem;
+    }
+
+    .table-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      background: var(--blue-50);
+      border: 1px solid var(--blue-100);
+      color: var(--blue-700);
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.74rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      margin: 0.2rem 0.2rem 0.2rem 0;
+      display: inline-block;
+    }
+
+    .page-tag {
+      display: inline-block;
+      background: var(--gray-100);
+      border: 1px solid var(--gray-200);
+      color: var(--gray-700);
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.74rem;
+      font-weight: 600;
+      margin: 0.2rem 0.2rem 0.2rem 0;
+    }
+
+    /* Status Flow / Timeline horizontal */
+    .status-flow {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      flex-wrap: wrap;
+      margin: 2rem 0;
+    }
+
+    .status-step {
+      display: flex;
+      align-items: center;
+      gap: 0;
+    }
+
+    .status-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .status-bubble {
+      padding: 0.45rem 1rem;
+      border-radius: var(--radius-full);
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status-bubble.draft    { background: var(--gray-100);  color: var(--gray-700); border: 1px solid var(--gray-300); }
+    .status-bubble.pending  { background: #fef3c7;           color: #92400e;          border: 1px solid #fcd34d; }
+    .status-bubble.approved { background: #dbeafe;           color: var(--blue-700);  border: 1px solid #93c5fd; }
+    .status-bubble.transit  { background: #ede9fe;           color: #5b21b6;          border: 1px solid #c4b5fd; }
+    .status-bubble.delivered{ background: #d1fae5;           color: #065f46;          border: 1px solid #6ee7b7; }
+    .status-bubble.cancelled{ background: var(--red-100);   color: var(--red-700);   border: 1px solid var(--red-400); }
+
+    .status-arrow {
+      font-size: 1rem;
+      color: var(--gray-400);
+      margin: 0 0.4rem;
+      margin-bottom: 1rem;
+    }
+
+    .status-step-num {
+      font-size: 0.68rem;
+      color: var(--gray-400);
+      font-weight: 600;
+    }
+
+    /* Star rating */
+    .star-rating {
+      display: flex;
+      gap: 0.15rem;
+      color: var(--gold);
+      font-size: 1.1rem;
+    }
+
+    /* Roles table */
+    .roles-section {
+      padding: 5rem 2rem;
+      background: var(--blue-900);
+      scroll-margin-top: calc(var(--header-height) + 56px);
+    }
+
+    .roles-table-wrapper {
+      overflow-x: auto;
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: var(--shadow-xl);
+      margin-top: 2.5rem;
+    }
+
+    .roles-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: rgba(255,255,255,0.03);
+      min-width: 700px;
+    }
+
+    .roles-table thead th {
+      background: rgba(37,99,235,0.25);
+      color: var(--white);
+      padding: 1rem 1.25rem;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .roles-table thead th:first-child { text-align: left; }
+
+    .roles-table tbody td {
+      padding: 0.9rem 1.25rem;
+      color: rgba(255,255,255,0.7);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      text-align: center;
+      font-size: 0.88rem;
+      vertical-align: middle;
+    }
+
+    .roles-table tbody td:first-child {
+      text-align: left;
+      font-weight: 700;
+      color: var(--white);
+    }
+
+    .roles-table tbody tr:last-child td { border-bottom: none; }
+
+    .roles-table tbody tr:hover td {
+      background: rgba(37,99,235,0.08);
+    }
+
+    .role-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.3rem 0.7rem;
+      border-radius: var(--radius-full);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .role-badge.role-admin   { background: rgba(37,99,235,0.25); color: var(--blue-300); border: 1px solid rgba(37,99,235,0.4); }
+    .role-badge.role-mgr     { background: rgba(16,185,129,0.2); color: #34d399;           border: 1px solid rgba(16,185,129,0.3); }
+    .role-badge.role-staff   { background: rgba(245,158,11,0.2); color: var(--gold);       border: 1px solid rgba(245,158,11,0.3); }
+    .role-badge.role-view    { background: rgba(139,92,246,0.2); color: #a78bfa;           border: 1px solid rgba(139,92,246,0.3); }
+    .role-badge.role-supplier{ background: rgba(192,57,43,0.2);  color: var(--red-400);    border: 1px solid rgba(192,57,43,0.3); }
+
+    .perm-yes { font-size: 1.1rem; }
+    .perm-no  { font-size: 1.1rem; opacity: 0.35; }
+    .perm-lim { font-size: 0.85rem; color: var(--gold); font-weight: 700; }
+
+    /* Trigger code block callout */
+    .trigger-callout {
+      background: rgba(37,99,235,0.08);
+      border: 1px solid rgba(37,99,235,0.2);
+      border-left: 4px solid var(--blue-500);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+      font-size: 0.9rem;
+      color: var(--gray-700);
+      line-height: 1.6;
+    }
+
+    .trigger-callout strong { color: var(--blue-700); }
+
+    /* Alert type cards */
+    .alert-type-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .alert-type-card {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .alert-type-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+    }
+
+    .alert-type-card.alert-low::before    { background: var(--gradient-danger); }
+    .alert-type-card.alert-over::before   { background: linear-gradient(135deg, #d97706, #f59e0b); }
+    .alert-type-card.alert-expiry::before { background: linear-gradient(135deg, #7c3aed, #8b5cf6); }
+    .alert-type-card.alert-ship::before   { background: linear-gradient(135deg, #0369a1, #0284c7); }
+
+    .alert-type-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--blue-200);
+    }
+
+    .alert-type-icon {
+      font-size: 2rem;
+      margin-bottom: 0.75rem;
+      display: block;
+    }
+
+    .alert-type-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin-bottom: 0.4rem;
+    }
+
+    .alert-type-desc {
+      font-size: 0.83rem;
+      color: var(--gray-600);
+      line-height: 1.55;
+      margin-bottom: 0.75rem;
+    }
+
+    .alert-condition {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      background: var(--gray-100);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      padding: 0.3rem 0.6rem;
+      color: var(--blue-700);
+      display: inline-block;
+    }
+
+    /* Analytics report cards */
+    .report-card {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      transition: var(--transition);
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+
+    .report-card:hover {
+      border-color: var(--blue-300);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+
+    .report-card-icon {
+      width: 44px; height: 44px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .report-card-body { flex: 1; }
+
+    .report-card-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin-bottom: 0.3rem;
+    }
+
+    .report-card-desc {
+      font-size: 0.82rem;
+      color: var(--gray-600);
+      line-height: 1.5;
+    }
+
+    .report-exports {
+      display: flex;
+      gap: 0.4rem;
+      margin-top: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .export-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.15rem 0.45rem;
+      border-radius: var(--radius-sm);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .export-tag.pdf   { background: #fee2e2; color: #991b1b; }
+    .export-tag.excel { background: #d1fae5; color: #065f46; }
+    .export-tag.csv   { background: #dbeafe; color: var(--blue-700); }
+
+    /* Inventory stat strips */
+    .inventory-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .inv-stat {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      text-align: center;
+      transition: var(--transition);
+    }
+
+    .inv-stat:hover { box-shadow: var(--shadow-sm); transform: translateY(-2px); }
+
+    .inv-stat-val {
+      font-size: 1.8rem;
+      font-weight: 800;
+      letter-spacing: -1px;
+      line-height: 1;
+      margin-bottom: 0.3rem;
+    }
+
+    .inv-stat-lbl {
+      font-size: 0.75rem;
+      color: var(--gray-500);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Responsive module layout */
+    @media (max-width: 1024px) {
+      .module-header {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+
+      .module-info-card {
+        position: static;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .module-section { padding: 3.5rem 1.25rem; }
+      .feature-list   { grid-template-columns: 1fr; }
+      .module-anchor-inner { gap: 0; }
+      .roles-section  { padding: 3.5rem 1.25rem; }
+
+      .status-flow {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+      }
+
+      .status-arrow { transform: rotate(90deg); margin: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ================================================================
+     NAVBAR
+     ================================================================ -->
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">
+      <div class="nav-logo-icon">IMS</div>
+      <div class="nav-logo-text">
+        <div class="nav-logo-title">InvenTrack Pro</div>
+        <div class="nav-logo-sub">Oracle APEX · DBMS</div>
+      </div>
+    </a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="modules.html" class="active">Modules</a>
+      <a href="schema.html">Schema</a>
+      <a href="sql-scripts.html">SQL Scripts</a>
+      <a href="api-docs.html">API Docs</a>
+      <a href="forecasting.html">Forecasting</a>
+      <a href="installation.html">Install Guide</a>
+    </div>
+    <div class="nav-cta">
+      <a href="schema.html" class="btn btn-ghost btn-sm">Browse DB</a>
+      <a href="dashboard.html" class="btn btn-primary btn-sm">Live Demo →</a>
+    </div>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">🏠 Home</a>
+  <a href="dashboard.html">📊 Dashboard</a>
+  <a href="modules.html">🧩 Modules</a>
+  <a href="schema.html">🗄️ Schema</a>
+  <a href="sql-scripts.html">📝 SQL Scripts</a>
+  <a href="api-docs.html">🔌 API Docs</a>
+  <a href="forecasting.html">🤖 Forecasting</a>
+  <a href="installation.html">⚙️ Install Guide</a>
+</div>
+
+<!-- ================================================================
+     PAGE HERO
+     ================================================================ -->
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumb">
+      <a href="index.html">Home</a>
+      <span>›</span>
+      <span class="current">Modules</span>
+    </nav>
+    <div class="page-hero-title">System Modules</div>
+    <p class="page-hero-desc">8 integrated modules covering every aspect of enterprise inventory operations — from product cataloguing to AI-powered demand forecasting.</p>
+    <div style="display:flex;align-items:center;gap:1rem;margin-top:2rem;flex-wrap:wrap;">
+      <span class="badge badge-blue">8 Core Modules</span>
+      <span class="badge badge-green">Oracle APEX</span>
+      <span class="badge badge-purple" style="background:#ede9fe;color:#5b21b6;">PL/SQL Triggers</span>
+      <span class="badge badge-gold">Role-Based Access</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     ANCHOR NAVIGATION
+     ================================================================ -->
+<nav class="module-anchor-nav" id="moduleAnchorNav">
+  <div class="module-anchor-inner">
+    <a href="#products"  class="module-anchor-link active">📦 Products</a>
+    <a href="#warehouse" class="module-anchor-link">🏭 Warehouse</a>
+    <a href="#supplier"  class="module-anchor-link">🤝 Suppliers</a>
+    <a href="#purchase"  class="module-anchor-link">🛒 Purchase Orders</a>
+    <a href="#sales"     class="module-anchor-link">💼 Sales</a>
+    <a href="#inventory" class="module-anchor-link">📊 Inventory</a>
+    <a href="#alerts"    class="module-anchor-link">🔔 Alerts</a>
+    <a href="#analytics" class="module-anchor-link">📈 Analytics</a>
+    <a href="#roles"     class="module-anchor-link">🔐 Access Roles</a>
+  </div>
+</nav>
+
+<!-- ================================================================
+     MODULE 1 — PRODUCT MANAGEMENT
+     ================================================================ -->
+<section id="products" class="module-section reveal">
+  <div class="module-inner">
+    <div class="module-header">
+      <div>
+        <div class="section-label">Module 01</div>
+        <div class="module-title-row">
+          <div class="module-number">1</div>
+          <h2 class="module-main-title">Product Management</h2>
+        </div>
+        <p class="module-desc">
+          Centralized product catalogue with full lifecycle management. Create, update, and organize tens of thousands of SKUs with rich metadata, category taxonomies, multi-image support, and integrated barcode generation — all within a single Oracle APEX interface.
+        </p>
+
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1.75rem;">
+          <span class="badge badge-blue">Interactive Grid</span>
+          <span class="badge badge-green">Barcode Ready</span>
+          <span class="badge badge-purple" style="background:#ede9fe;color:#5b21b6;">Batch Import</span>
+        </div>
+
+        <h4 style="font-size:0.82rem;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--gray-500);margin-bottom:1rem;">Core Features</h4>
+        <div class="feature-list">
+          <div class="feature-item">
+            <div class="feature-item-icon">✓</div>
+            <span>Add, Edit &amp; Delete products with version history</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon">✓</div>
+            <span>SKU Management with auto-generation rules</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon">✓</div>
+            <span>Barcode &amp; QR code generation (Code-128, QR)</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon">✓</div>
+            <span>Hierarchical product categories &amp; sub-categories</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon">✓</div>
+            <span>Multi-image management with primary image flag</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon">✓</div>
+            <span>Barcode scanner integration via device camera</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon">✓</div>
+            <span>Batch CSV/Excel import with validation preview</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon">✓</div>
+            <span>Min/Max reorder levels per product per warehouse</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon">✓</div>
+            <span>Unit of measure &amp; conversion factor setup</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon">✓</div>
+            <span>Product status (Active, Discontinued, Draft)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Info sidebar -->
+      <div class="module-info-card">
+        <div class="module-info-card-header">
+          <span>🗄️</span>
+          <h4>Database &amp; APEX Pages</h4>
+        </div>
+        <div class="module-info-section">
+          <div class="module-info-label">Tables Used</div>
+          <span class="table-tag">PRODUCTS</span>
+          <span class="table-tag">PRODUCT_CATEGORIES</span>
+          <span class="table-tag">PRODUCT_IMAGES</span>
+        </div>
+        <div class="module-info-section">
+          <div class="module-info-label">Oracle APEX Pages</div>
+          <span class="page-tag">📊 Product Dashboard</span>
+          <span class="page-tag">📋 Interactive Report</span>
+          <span class="page-tag">🗂 Interactive Grid</span>
+          <span class="page-tag">📝 Product Form</span>
+          <span class="page-tag">🏷 Category Manager</span>
+          <span class="page-tag">📷 Barcode Scanner</span>
+        </div>
+        <div class="module-info-section">
+          <div class="module-info-label">Key Columns</div>
+          <div style="font-size:0.82rem;color:var(--gray-600);line-height:1.8;font-family:var(--font-mono);">
+            PRODUCT_ID <span style="color:var(--blue-600);">(PK)</span><br/>
+            SKU, PRODUCT_NAME<br/>
+            CATEGORY_ID <span style="color:var(--blue-600);">(FK)</span><br/>
+            UNIT_PRICE, REORDER_LEVEL<br/>
+            STATUS, CREATED_DATE
+          </div>
+        </div>
+        <div class="module-info-section">
+          <div class="module-info-label">Module Status</div>
+          <div style="display:flex;gap:0.5rem;align-items:center;">
+            <span class="badge badge-green" style="font-size:0.72rem;">● Live</span>
+            <span class="badge badge-blue" style="font-size:0.72rem;">v2.4.1</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom KPI strip -->
+    <div class="inventory-stats">
+      <div class="inv-stat">
+        <div class="inv-stat-val" style="color:var(--blue-600);">12,480</div>
+        <div class="inv-stat-lbl">Active Products</div>
+      </div>
+      <div class="inv-stat">
+        <div class="inv-stat-val" style="color:var(--green);">348</div>
+        <div class="inv-stat-lbl">Categories</div>
+      </div>
+      <div class="inv-stat">
+        <div class="inv-stat-val" style="color:var(--gold);">94%</div>
+        <div class="inv-stat-lbl">With Barcodes</div>
+      </div>
+      <div class="inv-stat">
+        <div class="inv-stat-val" style="color:var(--red-600);">126</div>
+        <div class="inv-stat-lbl">Low Stock SKUs</div>
+      </div>
+      <div class="inv-stat">
+        <div class="inv-stat-val" style="color:var(--purple);">2,100</div>
+        <div class="inv-stat-lbl">Product Images</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     MODULE 2 — WAREHOUSE MANAGEMENT
+     ================================================================ -->
+<section id="warehouse" class="module-section reveal">
+  <div class="module-inner">
+    <div class="module-header">
+      <div>
+        <div class="section-label">Module 02</div>
+        <div class="module-title-row">
+          <div class="module-number" style="background:linear-gradient(135deg,#059669,#10b981);">2</div>
+          <h2 class="module-main-title">Warehouse Management</h2>
+        </div>
+        <p class="module-desc">
+          Manage multiple warehouse facilities with fine-grained rack, bin, and zone-level tracking. Monitor storage capacity in real time, orchestrate inventory transfers between locations, and maintain a complete allocation log across your entire distribution network.
+        </p>
+
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1.75rem;">
+          <span class="badge badge-green">Multi-Warehouse</span>
+          <span class="badge badge-blue">Capacity Tracking</span>
+          <span class="badge badge-gold">Transfer Workflow</span>
+        </div>
+
+        <h4 style="font-size:0.82rem;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--gray-500);margin-bottom:1rem;">Core Features</h4>
+        <div class="feature-list">
+          <div class="feature-item">
+            <div class="feature-item-icon" style="background:#d1fae5;border-color:#a7f3d0;color:#059669;">✓</div>
+            <span>Unlimited warehouse location setup with GPS coordinates</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon" style="background:#d1fae5;border-color:#a7f3d0;color:#059669;">✓</div>
+            <span>Rack → Bay → Bin hierarchical storage mapping</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon" style="background:#d1fae5;border-color:#a7f3d0;color:#059669;">✓</div>
+            <span>Zone management (Cold, Flammable, General, Heavy)</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon" style="background:#d1fae5;border-color:#a7f3d0;color:#059669;">✓</div>
+            <span>Real-time capacity utilization percentage per zone</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon" style="background:#d1fae5;border-color:#a7f3d0;color:#059669;">✓</div>
+            <span>Inter-warehouse transfer requests &amp; approval workflow</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon" style="background:#d1fae5;border-color:#a7f3d0;color:#059669;">✓</div>
+            <span>Inventory allocation per bin with overflow alerts</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon" style="background:#d1fae5;border-color:#a7f3d0;color:#059669;">✓</div>
+            <span>Transfer history audit trail with timestamps</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon" style="background:#d1fae5;border-color:#a7f3d0;color:#059669;">✓</div>
+            <span>Capacity threshold alerts (80% / 95% / 100%)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="module-info-card">
+        <div class="module-info-card-header" style="background:linear-gradient(135deg,#065f46,#059669);">
+          <span>🗄️</span>
+          <h4>Database &amp; APEX Pages</h4>
+        </div>
+        <div class="module-info-section">
+          <div class="module-info-label">Tables Used</div>
+          <span class="table-tag">WAREHOUSES</span>
+          <span class="table-tag">RACKS</span>
+          <span class="table-tag">BINS</span>
+          <span class="table-tag">STOCK_TRANSFERS</span>
+        </div>
+        <div class="module-info-section">
+          <div class="module-info-label">Oracle APEX Pages</div>
+          <span class="page-tag">🏭 Warehouse Dashboard</span>
+          <span class="page-tag">🔄 Transfer Management</span>
+          <span class="page-tag">✅ Transfer Approval</span>
+          <span class="page-tag">📊 Capacity Monitor</span>
+          <span class="page-tag">🗺 Zone Map View</span>
+        </div>
+        <div class="module-info-section">
+          <div class="module-info-label">Key Columns</div>
+          <div style="font-size:0.82rem;color:var(--gray-600);line-height:1.8;font-family:var(--font-mono);">
+            WAREHOUSE_ID <span style="color:var(--blue-600);">(PK)</span><br/>
+            NAME, LOCATION, CAPACITY<br/>
+            CURRENT_STOCK, MANAGER_ID<br/>
+            RACK_ID → BIN_ID chain<br/>
+            TRANSFER_STATUS, DATE
+          </div>
+        </div>
+        <div class="module-info-section">
+          <div class="module-info-label">Module Status</div>
+          <div style="display:flex;gap:0.5rem;align-items:center;">
+            <span class="badge badge-green" style="font-size:0.72rem;">● Live</span>
+            <span class="badge badge-blue" style="font-size:0.72rem;">v2.1.0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="inventory-stats">
+      <div class="inv-stat">
+        <div class="inv-stat-val" style="color:#059669;">7</div>
+        <div class="inv-stat-lbl">Warehouses</div>
+      </div>
+      <div class="inv-stat">
+        <div class="inv-stat-val" style="color:var(--blue-600);">214</div>
+        <div class="inv-stat-lbl">Total Racks</div>
+      </div>
+      <div class="inv-stat">
+        <div class="inv-stat-val" style="color:var(--gold);">3,820</div>
+        <div class="inv-stat-lbl">Bin Locations</div>
+      </div>
+      <div class="inv-stat">
+        <div class="inv-stat-val" style="color:var(--purple);">68%</div>
+        <div class="inv-stat-lbl">Avg Utilization</div>
+      </div>
+      <div class="inv-stat">
+        <div class="inv-stat-val" style="color:var(--red-600);">42</div>
+        <div class="inv-stat-lbl">Active Transfers</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     MODULE 3 — SUPPLIER MANAGEMENT
+     ================================================================ -->
+<section id="supplier" class="module-section reveal">
+  <div class="module-inner">
+    <div class="module-header">
+      <div>
+        <div class="section-label">Module 03</div>
+        <div class="module-title-row">
+          <div class="module-number" style="background:linear-gradient(135deg,#d97706,#f59e0b);">3</div>
+          <h2 class="module-main-title">Supplier Management</h2>
+        </div>
+        <p class="module-desc">
+          Onboard and manage your entire supplier network with structured approval workflows, dynamic performance dashboards, and a 5-star rating system. Track delivery compliance, contract terms, lead times, and purchase history with full audit visibility.
+        </p>
+
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1.75rem;">
+          <span class="badge badge-gold">Approval Workflow</span>
+          <span class="badge badge-blue">Rating System</span>
+          <span class="badge badge-green">Performance KPIs</span>
+        </div>
+
+        <!-- Star rating example -->
+        <div style="background:var(--gray-50);border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:1.25rem;margin-bottom:1.75rem;">
+          <div style="font-size:0.8rem;font-weight:700;color:var(--gray-500);text-transform:uppercase;letter-spacing:0.7px;margin-bottom:0.75rem;">Supplier Rating Example</div>
+          <div style="display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;">
+            <div style="text-align:center;">
+              <div class="star-rating">★★★★★</div>
+              <div style="font-size:0.72rem;color:var(--gray-500);margin-top:0.3rem;">Tech Supplies Ltd</div>
+            </div>
+            <div style="text-align:center;">
+              <div class="star-rating">★★★★<span style="color:var(--gray-300);">★</span></div>
+              <div style="font-size:0.72rem;color:var(--gray-500);margin-top:0.3rem;">Global Parts Co</div>
+            </div>
+            <div style="text-align:center;">
+              <div class="star-rating">★★★<span style="color:var(--gray-300);">★★</span></div>
+              <div style="font-size:0.72rem;color:var(--gray-500);margin-top:0.3rem;">FastShip Inc</div>
+            </div>
+            <div style="margin-left:auto;text-align:right;">
+              <div style="font-size:1.5rem;font-weight:800;color:var(--gold);">4.3</div>
+              <div style="font-size:0.72rem;color:var(--gray-500);">Network Avg</div>
+            </div>
+          </div>
+        </div>
+
+        <h4 style="font-size:0.82rem;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--gray-500);margin-bottom:1rem;">Core Features</h4>
+        <div class="feature-list">
+          <div class="feature-item">
+            <div class="feature-item-icon" style="background:#fef3c7;border-color:#fcd34d;color:#d97706;">✓</div>
+            <span>Supplier registration with document upload portal</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon" style="background:#fef3c7;border-color:#fcd34d;color:#d97706;">✓</div>
+            <span>Multi-stage approval workflow (Pending → Active)</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon" style="background:#fef3c7;border-color:#fcd34d;color:#d97706;">✓</div>
+            <span>5-star performance rating system per order</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon" style="background:#fef3c7;border-color:#fcd34d;color:#d97706;">✓</div>
+            <span>Contract management with expiry notifications</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon" style="background:#fef3c7;border-color:#fcd34d;color:#d97706;">✓</div>
+            <span>On-time delivery rate &amp; quality score tracking</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon" style="background:#fef3c7;border-color:#fcd34d;color:#d97706;">✓</div>
+            <span>Preferred supplier flags per product category</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon" style="background:#fef3c7;border-color:#fcd34d;color:#d97706;">✓</div>
+            <span>Complete purchase &amp; payment history by supplier</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon" style="background:#fef3c7;border-color:#fcd34d;color:#d97706;">✓</div>
+            <span>Blacklist / suspend supplier with reason logging</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="module-info-card">
+        <div class="module-info-card-header" style="background:linear-gradient(135deg,#92400e,#d97706);">
+          <span>🗄️</span>
+          <h4>Database &amp; Reports</h4>
+        </div>
+        <div class="module-info-section">
+          <div class="module-info-label">Tables Used</div>
+          <span class="table-tag">SUPPLIERS</span>
+          <span class="table-tag">PRODUCT_SUPPLIERS</span>
+        </div>
+        <div class="module-info-section">
+          <div class="module-info-label">Oracle APEX Pages</div>
+          <span class="page-tag">🤝 Supplier Directory</span>
+          <span class="page-tag">📋 Supplier Form</span>
+          <span class="page-tag">✅ Approval Queue</span>
+          <span class="page-tag">⭐ Performance Dashboard</span>
+        </div>
+        <div class="module-info-section">
+          <div class="module-info-label">Business Reports</div>
+          <span class="page-tag">📊 Performance Report</span>
+          <span class="page-tag">🚚 Delivery Report</span>
+          <span class="page-tag">📜 Purchase History</span>
+          <span class="page-tag">⚖️ Comparison Report</span>
+        </div>
+        <div class="module-info-section">
+          <div class="module-info-label">Key Columns</div>
+          <div style="font-size:0.82rem;color:var(--gray-600);line-height:1.8;font-family:var(--font-mono);">
+            SUPPLIER_ID <span style="color:var(--blue-600);">(PK)</span><br/>
+            SUPPLIER_NAME, CONTACT<br/>
+            RATING (1–5), STATUS<br/>
+            LEAD_TIME_DAYS<br/>
+            CONTRACT_EXPIRY
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="inventory-stats">
+      <div class="inv-stat">
+        <div class="inv-stat-val" style="color:var(--gold);">184</div>
+        <div class="inv-stat-lbl">Active Suppliers</div>
+      </div>
+      <div class="inv-stat">
+        <div class="inv-stat-val" style="color:var(--green);">4.3 ★</div>
+        <div class="inv-stat-lbl">Avg Rating</div>
+      </div>
+      <div class="inv-stat">
+        <div class="inv-stat-val" style="color:var(--blue-600);">92%</div>
+        <div class="inv-stat-lbl">On-Time Delivery</div>
+      </div>
+      <div class="inv-stat">
+        <div class="inv-stat-val" style="color:var(--purple);">18</div>
+        <div class="inv-stat-lbl">Pending Approval</div>
+      </div>
+      <div class="inv-stat">
+        <div class="inv-stat-val" style="color:var(--red-600);">5</div>
+        <div class="inv-stat-lbl">Contracts Expiring</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     MODULE 4 — PURCHASE ORDER MANAGEMENT
+     ================================================================ -->
+<section id="purchase" class="module-section reveal">
+  <div class="module-inner">
+    <div class="module-header">
+      <div>
+        <div class="section-label">Module 04</div>
+        <div class="module-title-row">
+          <div class="module-number" style="background:linear-gradient(135deg,#7c3aed,#8b5cf6);">4</div>
+          <h2 class="module-main-title">Purchase Order Management</h2>
+        </div>
+        <p class="module-desc">
+          End-to-end purchase order lifecycle from requisition to goods receipt. Multi-level approval workflows ensure budgetary control, while automated PO generation from reorder triggers eliminates stock-outs before they happen.
+        </p>
+
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1.75rem;">
+          <span class="badge badge-purple" style="background:#ede9fe;color:#5b21b6;">6-Stage Workflow</span>
+          <span class="badge badge-blue">Auto PO Generation</span>
+          <span class="badge badge-green">Invoice Upload</span>
+        </div>
+
+        <!-- Status Flow Timeline -->
+        <h4 style="font-size:0.82rem;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--gray-500);margin-bottom:1rem;">Purchase Order Status Flow</h4>
+        <div class="status-flow" style="margin-bottom:2rem;">
+          <div class="status-step">
+            <div class="status-node">
+              <div class="status-bubble draft">📝 Draft</div>
+              <div class="status-step-num">Step 1</div>
+            </div>
+            <div class="status-arrow">→</div>
+          </div>
+          <div class="status-step">
+            <div class="status-node">
+              <div class="status-bubble pending">⏳ Pending Approval</div>
+              <div class="status-step-num">Step 2</div>
+            </div>
+            <div class="status-arrow">→</div>
+          </div>
+          <div class="status-step">
+            <div class="status-node">
+              <div class="status-bubble approved">✅ Approved</div>
+              <div class="status-step-num">Step 3</div>
+            </div>
+            <div class="status-arrow">→</div>
+          </div>
+          <div class="status-step">
+            <div class="status-node">
+              <div class="status-bubble transit">🚚 In Transit</div>
+              <div class="status-step-num">Step 4</div>
+            </div>
+            <div class="status-arrow">→</div>
+          </div>
+          <div class="status-step">
+            <div class="status-node">
+              <div class="status-bubble delivered">📦 Delivered</div>
+              <div class="status-step-num">Step 5</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.5rem;margin-left:1rem;padding-left:1rem;border-left:2px dashed var(--gray-300);">
+            <div class="status-node">
+              <div class="status-bubble cancelled">❌ Cancelled</div>
+              <div class="status-step-num">Any Stage</div>
+            </div>
+          </div>
+        </div>
+
+        <h4 style="font-size:0.82rem;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--gray-500);margin-bottom:1rem;">Core Features</h4>
+        <div class="feature-list">
+          <div class="feature-item">
+            <div class="feature-item-icon" style="background:#ede9fe;border-color:#c4b5fd;color:#7c3aed;">✓</div>
+            <span>Requisition-to-PO conversion with one click</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon" style="background:#ede9fe;border-color:#c4b5fd;color:#7c3aed;">✓</div>
+            <span>Multi-level approval (Manager → Finance → Director)</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon" style="background:#ede9fe;border-color:#c4b5fd;color:#7c3aed;">✓</div>
+            <span>Goods receiving note (GRN) with quantity variance</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon" style="background:#ede9fe;border-color:#c4b5fd;color:#7c3aed;">✓</div>
+            <span>Invoice upload &amp; 3-way matching (PO-GRN-Invoice)</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon" style="background:#ede9fe;border-color:#c4b5fd;color:#7c3aed;">✓</div>
+            <span>Shipment tracking with carrier integration</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon" style="background:#ede9fe;border-color:#c4b5fd;color:#7c3aed;">✓</div>
+            <span>Auto PO generation when stock falls below reorder</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon" style="background:#ede9fe;border-color:#c4b5fd;color:#7c3aed;">✓</div>
+            <span>Budget utilization tracking per department</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon" style="background:#ede9fe;border-color:#c4b5fd;color:#7c3aed;">✓</div>
+            <span>PDF PO generation &amp; email to supplier</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="module-info-card">
+        <div class="module-info-card-header" style="background:linear-gradient(135deg,#5b21b6,#7c3aed);">
+          <span>🗄️</span>
+          <h4>Database &amp; APEX Pages</h4>
+        </div>
+        <div class="module-info-section">
+          <div class="module-info-label">Tables Used</div>
+          <span class="table-tag">PURCHASE_ORDERS</span>
+          <span class="table-tag">PURCHASE_ORDER_ITEMS</span>
+        </div>
+        <div class="module-info-section">
+          <div class="module-info-label">Oracle APEX Pages</div>
+          <span class="page-tag">📋 PO Dashboard</span>
+          <span class="page-tag">✏️ Create PO</span>
+          <span class="page-tag">✅ Approval Queue</span>
+          <span class="page-tag">📦 Receiving Form</span>
+          <span class="page-tag">📊 PO Analytics</span>
+        </div>
+        <div class="module-info-section">
+          <div class="module-info-label">Key Columns</div>
+          <div style="font-size:0.82rem;color:var(--gray-600);line-height:1.8;font-family:var(--font-mono);">
+            PO_ID <span style="color:var(--blue-600);">(PK)</span><br/>
+            SUPPLIER_ID <span style="color:var(--blue-600);">(FK)</span><br/>
+            PO_DATE, EXPECTED_DATE<br/>
+            STATUS, TOTAL_AMOUNT<br/>
+            APPROVED_BY, APPROVED_DATE
+          </div>
+        </div>
+        <div class="module-info-section">
+          <div class="module-info-label">Module Status</div>
+          <div style="display:flex;gap:0.5rem;align-items:center;">
+            <span class="badge badge-green" style="font-size:0.72rem;">● Live</span>
+            <span class="badge badge-blue" style="font-size:0.72rem;">v3.0.2</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="inventory-stats">
+      <div class="inv-stat">
+        <div class="inv-stat-val" style="color:var(--purple);">1,248</div>
+        <div class="inv-stat-lbl">POs This Year</div>
+      </div>
+      <div class="inv-stat">
+        <div class="inv-stat-val" style="color:var(--gold);">34</div>
+        <div class="inv-stat-lbl">Pending Approval</div>
+      </div>
+      <div class="inv-stat">
+        <div class="inv-stat-val" style="color:var(--green);">₹48.2L</div>
+        <div class="inv-stat-lbl">Monthly Spend</div>
+      </div>
+      <div class="inv-stat">
+        <div class="inv-stat-val" style="color:var(--blue-600);">96%</div>
+        <div class="inv-stat-lbl">On-Time Delivery</div>
+      </div>
+      <div class="inv-stat">
+        <div class="inv-stat-val" style="color:var(--red-600);">8</div>
+        <div class="inv-stat-lbl">Overdue POs</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     MODULE 5 — SALES & ORDER MANAGEMENT
+     ================================================================ -->
+<section id="sales" class="module-section reveal">
+  <div class="module-inner">
+    <div class="module-header">
+      <div>
+        <div class="section-label">Module 05</div>
+        <div class="module-title-row">
+          <div class="module-number" style="background:linear-gradient(135deg,#c0392b,#e74c3c);">5</div>
+          <h2 class="module-main-title">Sales &amp; Order Management</h2>
+        </div>
+        <p class="module-desc">
+          Full-cycle order management covering customer order intake, automated invoice generation, real-time shipment tracking, and hassle-free returns processing. Maintain complete order history per customer with profit margin analysis.
+        </p>
+
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1.75rem;">
+          <span class="badge badge-red">Order Lifecycle</span>
+          <span class="badge badge-blue">Auto Invoicing</span>
+          <span class="badge badge-green">Shipment Tracking</span>
+          <span class="badge badge-gold">Returns (RMA)</span>
+        </div>
+
+        <h4 style="font-size:0.82rem;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--gray-500);margin-bottom:1rem;">Core Features</h4>
+        <div class="feature-list">
+          <div class="feature-item">
+            <div class="feature-item-icon" style="background:#fee2e2;border-color:#fca5a5;color:#c0392b;">✓</div>
+            <span>Customer order creation with product search &amp; basket</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon" style="background:#fee2e2;border-color:#fca5a5;color:#c0392b;">✓</div>
+            <span>Automated tax-compliant invoice generation (PDF)</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon" style="background:#fee2e2;border-color:#fca5a5;color:#c0392b;">✓</div>
+            <span>Shipment creation with tracking number assignment</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon" style="background:#fee2e2;border-color:#fca5a5;color:#c0392b;">✓</div>
+            <span>Real-time shipment status updates &amp; ETA tracking</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon" style="background:#fee2e2;border-color:#fca5a5;color:#c0392b;">✓</div>
+            <span>Return Merchandise Authorization (RMA) workflow</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon" style="background:#fee2e2;border-color:#fca5a5;color:#c0392b;">✓</div>
+            <span>Partial fulfilment &amp; backorder management</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon" style="background:#fee2e2;border-color:#fca5a5;color:#c0392b;">✓</div>
+            <span>Customer order history with lifetime value (LTV)</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon" style="background:#fee2e2;border-color:#fca5a5;color:#c0392b;">✓</div>
+            <span>Margin analysis: Cost vs Sale price per line item</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="module-info-card">
+        <div class="module-info-card-header" style="background:linear-gradient(135deg,#7f1d1d,#c0392b);">
+          <span>🗄️</span>
+          <h4>Database &amp; APEX Pages</h4>
+        </div>
+        <div class="module-info-section">
+          <div class="module-info-label">Tables Used</div>
+          <span class="table-tag">ORDERS</span>
+          <span class="table-tag">ORDER_ITEMS</span>
+          <span class="table-tag">SHIPMENTS</span>
+        </div>
+        <div class="module-info-section">
+          <div class="module-info-label">Oracle APEX Pages</div>
+          <span class="page-tag">💼 Order Dashboard</span>
+          <span class="page-tag">✏️ Order Form</span>
+          <span class="page-tag">🚚 Shipment Tracker</span>
+          <span class="page-tag">🧾 Invoice Generator</span>
+          <span class="page-tag">↩️ Returns (RMA)</span>
+        </div>
+        <div class="module-info-section">
+          <div class="module-info-label">Key Columns</div>
+          <div style="font-size:0.82rem;color:var(--gray-600);line-height:1.8;font-family:var(--font-mono);">
+            ORDER_ID <span style="color:var(--blue-600);">(PK)</span><br/>
+            CUSTOMER_ID <span style="color:var(--blue-600);">(FK)</span><br/>
+            ORDER_DATE, STATUS<br/>
+            TOTAL_AMOUNT, TAX<br/>
+            SHIPMENT_ID <span style="color:var(--blue-600);">(FK)</span>
+          </div>
+        </div>
+        <div class="module-info-section">
+          <div class="module-info-label">Module Status</div>
+          <div style="display:flex;gap:0.5rem;align-items:center;">
+            <span class="badge badge-green" style="font-size:0.72rem;">● Live</span>
+            <span class="badge badge-blue" style="font-size:0.72rem;">v2.8.0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="inventory-stats">
+      <div class="inv-stat">
+        <div class="inv-stat-val" style="color:var(--red-600);">3,842</div>
+        <div class="inv-stat-lbl">Orders This Month</div>
+      </div>
+      <div class="inv-stat">
+        <div class="inv-stat-val" style="color:var(--green);">₹2.1Cr</div>
+        <div class="inv-stat-lbl">Monthly Revenue</div>
+      </div>
+      <div class="inv-stat">
+        <div class="inv-stat-val" style="color:var(--blue-600);">98.4%</div>
+        <div class="inv-stat-lbl">Fulfilment Rate</div>
+      </div>
+      <div class="inv-stat">
+        <div class="inv-stat-val" style="color:var(--gold);">1.8%</div>
+        <div class="inv-stat-lbl">Return Rate</div>
+      </div>
+      <div class="inv-stat">
+        <div class="inv-stat-val" style="color:var(--purple);">28%</div>
+        <div class="inv-stat-lbl">Avg Margin</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     MODULE 6 — INVENTORY MANAGEMENT
+     ================================================================ -->
+<section id="inventory" class="module-section reveal">
+  <div class="module-inner">
+    <div class="module-header">
+      <div>
+        <div class="section-label">Module 06</div>
+        <div class="module-title-row">
+          <div class="module-number" style="background:linear-gradient(135deg,#0369a1,#0284c7);">6</div>
+          <h2 class="module-main-title">Inventory Management</h2>
+        </div>
+        <p class="module-desc">
+          Track every stock movement with precision — from goods receipt to dispatch. The <strong>AUTO_STOCK_UPDATE_TRIGGER</strong> automatically adjusts on-hand quantities on every IN/OUT transaction, eliminating manual reconciliation and ensuring real-time accuracy.
+        </p>
+
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1.75rem;">
+          <span class="badge badge-blue">Auto Trigger</span>
+          <span class="badge badge-green">FIFO / LIFO / Avg</span>
+          <span class="badge badge-gold">Stock Audit</span>
+          <span class="badge badge-purple" style="background:#ede9fe;color:#5b21b6;">Valuation</span>
+        </div>
+
+        <!-- Trigger callout -->
+        <div class="trigger-callout">
+          <strong>⚡ AUTO_STOCK_UPDATE_TRIGGER</strong> — fires on every INSERT into <code style="background:rgba(37,99,235,0.08);padding:0.1rem 0.4rem;border-radius:4px;font-family:var(--font-mono);font-size:0.85em;">STOCK_MOVEMENTS</code> and automatically updates the <code style="background:rgba(37,99,235,0.08);padding:0.1rem 0.4rem;border-radius:4px;font-family:var(--font-mono);font-size:0.85em;">CURRENT_STOCK</code> column in the <code style="background:rgba(37,99,235,0.08);padding:0.1rem 0.4rem;border-radius:4px;font-family:var(--font-mono);font-size:0.85em;">PRODUCTS</code> table. No manual reconciliation required.
+        </div>
+
+        <h4 style="font-size:0.82rem;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--gray-500);margin-bottom:1rem;">Core Features</h4>
+        <div class="feature-list">
+          <div class="feature-item">
+            <div class="feature-item-icon" style="background:#dbeafe;border-color:#93c5fd;color:#1d4ed8;">✓</div>
+            <span>Stock In recording from purchase order receipts</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon" style="background:#dbeafe;border-color:#93c5fd;color:#1d4ed8;">✓</div>
+            <span>Stock Out tracking against sales order dispatch</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon" style="background:#dbeafe;border-color:#93c5fd;color:#1d4ed8;">✓</div>
+            <span>Manual adjustment with reason codes &amp; authorization</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon" style="background:#dbeafe;border-color:#93c5fd;color:#1d4ed8;">✓</div>
+            <span>Complete movement history with user &amp; timestamp</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon" style="background:#dbeafe;border-color:#93c5fd;color:#1d4ed8;">✓</div>
+            <span>Inventory valuation: FIFO, LIFO &amp; Weighted Average</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon" style="background:#dbeafe;border-color:#93c5fd;color:#1d4ed8;">✓</div>
+            <span>Cycle count &amp; physical audit scheduling</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon" style="background:#dbeafe;border-color:#93c5fd;color:#1d4ed8;">✓</div>
+            <span>Dead stock identification &amp; write-off workflow</span>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon" style="background:#dbeafe;border-color:#93c5fd;color:#1d4ed8;">✓</div>
+            <span>Bin-level inventory variance report generation</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="module-info-card">
+        <div class="module-info-card-header" style="background:linear-gradient(135deg,#0c4a6e,#0369a1);">
+          <span>🗄️</span>
+          <h4>Database &amp; APEX Pages</h4>
+        </div>
+        <div class="module-info-section">
+          <div class="module-info-label">Tables Used</div>
+          <span class="table-tag">STOCK_MOVEMENTS</span>
+          <span class="table-tag">INVENTORY_ALERTS</span>
+        </div>
+        <div class="module-info-section">
+          <div class="module-info-label">Oracle APEX Pages</div>
+          <span class="page-tag">📊 Inventory Dashboard</span>
+          <span class="page-tag">📥 Stock In Form</span>
+          <span class="page-tag">📤 Stock Out Form</span>
+          <span class="page-tag">🔧 Adjustments</span>
+          <span class="page-tag">📜 Movement History</span>
+          <span class="page-tag">🧮 Valuation Report</span>
+        </div>
+        <div class="module-info-section">
+          <div class="module-info-label">Key Trigger</div>
+          <div style="font-size:0.82rem;font-family:var(--font-mono);color:var(--blue-700);background:var(--blue-50);border:1px solid var(--blue-100);border-radius:var(--radius-sm);padding:0.5rem 0.75rem;line-height:1.6;">
+            AUTO_STOCK_UPDATE_TRIGGER<br/>
+            <span style="color:var(--gray-500);">AFTER INSERT ON</span><br/>
+            STOCK_MOVEMENTS
+          </div>
+        </div>
+        <div class="module-info-section">
+          <div class="module-info-label">Module Status</div>
+          <div style="display:flex;gap:0.5rem;align-items:center;">
+            <span class="badge badge-green" style="font-size:0.72rem;">● Live</span>
+            <span class="badge badge-blue" style="font-size:0.72rem;">v3.1.0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="inventory-stats">
+      <div class="inv-stat">
+        <div class="inv-stat-val" style="color:var(--blue-600);">48,210</div>
+        <div class="inv-stat-lbl">Total SKUs Tracked</div>
+      </div>
+      <div class="inv-stat">
+        <div class="inv-stat-val" style="color:var(--green);">₹12.4Cr</div>
+        <div class="inv-stat-lbl">Inventory Value</div>
+      </div>
+      <div class="inv-stat">
+        <div class="inv-stat-val" style="color:var(--gold);">2,184</div>
+        <div class="inv-stat-lbl">Movements Today</div>
+      </div>
+      <div class="inv-stat">
+        <div class="inv-stat-val" style="color:var(--red-600);">0.3%</div>
+        <div class="inv-stat-lbl">Shrinkage Rate</div>
+      </div>
+      <div class="inv-stat">
+        <div class="inv-stat-val" style="color:var(--purple);">99.7%</div>
+        <div class="inv-stat-lbl">Accuracy Rate</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     MODULE 7 — ALERT SYSTEM
+     ================================================================ -->
+<section id="alerts" class="module-section reveal">
+  <div class="module-inner">
+    <div class="module-header">
+      <div>
+        <div class="section-label">Module 07</div>
+        <div class="module-title-row">
+          <div class="module-number" style="background:linear-gradient(135deg,#c0392b,#e74c3c);">7</div>
+          <h2 class="module-main-title">Alert System</h2>
+        </div>
+        <p class="module-desc">
+          Proactive alert engine powered by Oracle PL/SQL triggers. The system automatically fires alerts for low stock, overstock, product expiry, and delayed shipments — delivering notifications both in-app and via email with zero manual intervention.
+        </p>
+
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1.75rem;">
+          <span class="badge badge-red">PL/SQL Trigger</span>
+          <span class="badge badge-blue">In-App Alerts</span>
+          <span class="badge badge-green">Email Notifications</span>
+        </div>
+
+        <!-- Alert type cards -->
+        <div class="alert-type-grid">
+          <div class="alert-type-card alert-low">
+            <span class="alert-type-icon">🔴</span>
+            <div class="alert-type-title">Low Stock Alert</div>
+            <div class="alert-type-desc">Triggered when on-hand quantity falls below the configured reorder level. Severity: Critical.</div>
+            <span class="alert-condition">STOCK_QTY &lt; REORDER_LEVEL</span>
+          </div>
+          <div class="alert-type-card alert-over">
+            <span class="alert-type-icon">🟡</span>
+            <div class="alert-type-title">Overstock Alert</div>
+            <div class="alert-type-desc">Fired when quantity exceeds maximum capacity threshold, risking carrying cost overrun.</div>
+            <span class="alert-condition">STOCK_QTY &gt; MAX_STOCK_LEVEL</span>
+          </div>
+          <div class="alert-type-card alert-expiry">
+            <span class="alert-type-icon">🟣</span>
+            <div class="alert-type-title">Expiry Alert</div>
+            <div class="alert-type-desc">Warns when perishable or dated items approach expiry within the configured lead window.</div>
+            <span class="alert-condition">EXPIRY_DATE &lt;= SYSDATE + 30</span>
+          </div>
+          <div class="alert-type-card alert-ship">
+            <span class="alert-type-icon">🔵</span>
+            <div class="alert-type-title">Delayed Shipment</div>
+            <div class="alert-type-desc">Raised when a confirmed shipment passes its expected delivery date without confirmation.</div>
+            <span class="alert-condition">ETA &lt; SYSDATE AND STATUS != 'DELIVERED'</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="module-info-card">
+        <div class="module-info-card-header" style="background:linear-gradient(135deg,#7f1d1d,#c0392b);">
+          <span>🔔</span>
+          <h4>Trigger &amp; Tables</h4>
+        </div>
+        <div class="module-info-section">
+          <div class="module-info-label">Tables Used</div>
+          <span class="table-tag">INVENTORY_ALERTS</span>
+          <span class="table-tag">STOCK_MOVEMENTS</span>
+          <span class="table-tag">PRODUCTS</span>
+        </div>
+        <div class="module-info-section">
+          <div class="module-info-label">PL/SQL Trigger</div>
+          <div style="font-size:0.82rem;font-family:var(--font-mono);color:#c0392b;background:#fef2f2;border:1px solid #fca5a5;border-radius:var(--radius-sm);padding:0.5rem 0.75rem;line-height:1.6;">
+            TRG_LOW_STOCK<br/>
+            <span style="color:var(--gray-500);">AFTER UPDATE ON PRODUCTS</span><br/>
+            <span style="color:var(--gray-500);">FOR EACH ROW</span>
+          </div>
+        </div>
+        <div class="module-info-section">
+          <div class="module-info-label">Notification Channels</div>
+          <div style="display:flex;flex-direction:column;gap:0.4rem;">
+            <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.85rem;color:var(--gray-700);">
+              <span>🔔</span> <span>In-App notification badge</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.85rem;color:var(--gray-700);">
+              <span>📧</span> <span>Email via UTL_MAIL / APEX_MAIL</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.85rem;color:var(--gray-700);">
+              <span>📱</span> <span>Mobile push (PWA)</span>
+            </div>
+          </div>
+        </div>
+        <div class="module-info-section">
+          <div class="module-info-label">Module Status</div>
+          <div style="display:flex;gap:0.5rem;align-items:center;">
+            <span class="badge badge-green" style="font-size:0.72rem;">● Live</span>
+            <span class="badge badge-blue" style="font-size:0.72rem;">v1.9.3</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Trigger Code Block -->
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots">
+          <div class="code-dot"></div>
+          <div class="code-dot"></div>
+          <div class="code-dot"></div>
+        </div>
+        <span class="code-filename">TRG_LOW_STOCK — Oracle PL/SQL Trigger</span>
+        <button class="code-copy-btn" onclick="navigator.clipboard.writeText(this.closest('.code-block').querySelector('code').innerText);this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',2000)">Copy</button>
+      </div>
+      <div class="code-body">
+        <pre><code><span class="sql-comment">-- ================================================================
+-- TRIGGER: TRG_LOW_STOCK
+-- Fires after UPDATE on PRODUCTS to insert an alert when
+-- STOCK_QTY drops below REORDER_LEVEL
+-- ================================================================</span>
+
+<span class="sql-keyword">CREATE OR REPLACE TRIGGER</span> <span class="sql-func">TRG_LOW_STOCK</span>
+<span class="sql-keyword">AFTER UPDATE OF</span> <span class="sql-table">STOCK_QTY</span>
+<span class="sql-keyword">ON</span> <span class="sql-table">PRODUCTS</span>
+<span class="sql-keyword">FOR EACH ROW</span>
+<span class="sql-keyword">WHEN</span> (<span class="sql-table">NEW</span>.STOCK_QTY <span class="sql-keyword">&lt;</span> <span class="sql-table">NEW</span>.REORDER_LEVEL)
+<span class="sql-keyword">BEGIN</span>
+
+  <span class="sql-comment">-- Prevent duplicate alerts for the same product in the same day</span>
+  <span class="sql-keyword">DECLARE</span>
+    v_existing <span class="sql-type">NUMBER</span>;
+  <span class="sql-keyword">BEGIN</span>
+    <span class="sql-keyword">SELECT</span> <span class="sql-func">COUNT</span>(*) <span class="sql-keyword">INTO</span> v_existing
+    <span class="sql-keyword">FROM</span>   <span class="sql-table">INVENTORY_ALERTS</span>
+    <span class="sql-keyword">WHERE</span>  PRODUCT_ID  = :NEW.PRODUCT_ID
+    <span class="sql-keyword">AND</span>    ALERT_TYPE  = <span class="sql-string">'LOW_STOCK'</span>
+    <span class="sql-keyword">AND</span>    STATUS      = <span class="sql-string">'OPEN'</span>
+    <span class="sql-keyword">AND</span>    <span class="sql-func">TRUNC</span>(CREATED_DATE) = <span class="sql-func">TRUNC</span>(<span class="sql-func">SYSDATE</span>);
+
+    <span class="sql-keyword">IF</span> v_existing = <span class="sql-number">0</span> <span class="sql-keyword">THEN</span>
+      <span class="sql-keyword">INSERT INTO</span> <span class="sql-table">INVENTORY_ALERTS</span> (
+        ALERT_ID,
+        PRODUCT_ID,
+        ALERT_TYPE,
+        ALERT_MESSAGE,
+        CURRENT_STOCK,
+        REORDER_LEVEL,
+        STATUS,
+        SEVERITY,
+        CREATED_DATE
+      ) <span class="sql-keyword">VALUES</span> (
+        <span class="sql-table">INVENTORY_ALERTS_SEQ</span>.<span class="sql-func">NEXTVAL</span>,
+        :NEW.PRODUCT_ID,
+        <span class="sql-string">'LOW_STOCK'</span>,
+        <span class="sql-string">'Stock for '</span> || :NEW.PRODUCT_NAME ||
+          <span class="sql-string">' has dropped to '</span> || :NEW.STOCK_QTY ||
+          <span class="sql-string">' units (Reorder Level: '</span> || :NEW.REORDER_LEVEL || <span class="sql-string">')'</span>,
+        :NEW.STOCK_QTY,
+        :NEW.REORDER_LEVEL,
+        <span class="sql-string">'OPEN'</span>,
+        <span class="sql-keyword">CASE</span>
+          <span class="sql-keyword">WHEN</span> :NEW.STOCK_QTY = <span class="sql-number">0</span>                      <span class="sql-keyword">THEN</span> <span class="sql-string">'CRITICAL'</span>
+          <span class="sql-keyword">WHEN</span> :NEW.STOCK_QTY &lt; :NEW.REORDER_LEVEL * <span class="sql-number">0.5</span> <span class="sql-keyword">THEN</span> <span class="sql-string">'HIGH'</span>
+          <span class="sql-keyword">ELSE</span>                                                    <span class="sql-string">'MEDIUM'</span>
+        <span class="sql-keyword">END</span>,
+        <span class="sql-func">SYSDATE</span>
+      );
+
+      <span class="sql-comment">-- Send email notification via APEX_MAIL</span>
+      <span class="sql-func">APEX_MAIL.SEND</span>(
+        p_to      => <span class="sql-string">'inventory-team@company.com'</span>,
+        p_from    => <span class="sql-string">'noreply@inventrack.pro'</span>,
+        p_subj    => <span class="sql-string">'[LOW STOCK ALERT] '</span> || :NEW.PRODUCT_NAME,
+        p_body    => <span class="sql-string">'Product SKU: '</span> || :NEW.SKU || <span class="sql-func">CHR</span>(<span class="sql-number">10</span>) ||
+                     <span class="sql-string">'Current Stock: '</span> || :NEW.STOCK_QTY || <span class="sql-func">CHR</span>(<span class="sql-number">10</span>) ||
+                     <span class="sql-string">'Reorder Level: '</span> || :NEW.REORDER_LEVEL
+      );
+    <span class="sql-keyword">END IF</span>;
+  <span class="sql-keyword">END</span>;
+
+<span class="sql-keyword">END</span> <span class="sql-func">TRG_LOW_STOCK</span>;
+<span class="sql-keyword">/</span>
+</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     MODULE 8 — ANALYTICS & REPORTING
+     ================================================================ -->
+<section id="analytics" class="module-section reveal">
+  <div class="module-inner">
+    <div class="module-header">
+      <div>
+        <div class="section-label">Module 08</div>
+        <div class="module-title-row">
+          <div class="module-number" style="background:linear-gradient(135deg,#1a3a6b,#2563eb);">8</div>
+          <h2 class="module-main-title">Analytics &amp; Reporting</h2>
+        </div>
+        <p class="module-desc">
+          Comprehensive business intelligence suite built on Oracle APEX's native Interactive Reports, Interactive Grids, and Pivot Tables. Export-ready in PDF, Excel, and CSV formats — giving every stakeholder the data they need, in the format they want.
+        </p>
+
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1.75rem;">
+          <span class="badge badge-blue">Interactive Reports</span>
+          <span class="badge badge-green">Pivot Tables</span>
+          <span class="badge badge-red">PDF Export</span>
+          <span class="badge badge-gold">Excel / CSV</span>
+        </div>
+
+        <!-- Report cards grid -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;">
+          <div class="report-card">
+            <div class="report-card-icon" style="background:#fee2e2;">📊</div>
+            <div class="report-card-body">
+              <div class="report-card-title">Sales Performance Report</div>
+              <div class="report-card-desc">Revenue by product, customer, region &amp; period. Trend analysis with YoY comparison.</div>
+              <div class="report-exports">
+                <span class="export-tag pdf">PDF</span>
+                <span class="export-tag excel">Excel</span>
+                <span class="export-tag csv">CSV</span>
+              </div>
+            </div>
+          </div>
+          <div class="report-card">
+            <div class="report-card-icon" style="background:#fef3c7;">🤝</div>
+            <div class="report-card-body">
+              <div class="report-card-title">Supplier Performance Report</div>
+              <div class="report-card-desc">Delivery rates, quality scores, lead time averages, and cost benchmarks.</div>
+              <div class="report-exports">
+                <span class="export-tag pdf">PDF</span>
+                <span class="export-tag excel">Excel</span>
+                <span class="export-tag csv">CSV</span>
+              </div>
+            </div>
+          </div>
+          <div class="report-card">
+            <div class="report-card-icon" style="background:#d1fae5;">🏭</div>
+            <div class="report-card-body">
+              <div class="report-card-title">Warehouse Utilization Report</div>
+              <div class="report-card-desc">Capacity usage per warehouse, zone, and bin — with historical trend charts.</div>
+              <div class="report-exports">
+                <span class="export-tag pdf">PDF</span>
+                <span class="export-tag excel">Excel</span>
+                <span class="export-tag csv">CSV</span>
+              </div>
+            </div>
+          </div>
+          <div class="report-card">
+            <div class="report-card-icon" style="background:#ede9fe;">📦</div>
+            <div class="report-card-body">
+              <div class="report-card-title">Inventory Valuation Report</div>
+              <div class="report-card-desc">Total inventory value by category, FIFO/LIFO costing, and write-off tracking.</div>
+              <div class="report-exports">
+                <span class="export-tag pdf">PDF</span>
+                <span class="export-tag excel">Excel</span>
+                <span class="export-tag csv">CSV</span>
+              </div>
+            </div>
+          </div>
+          <div class="report-card">
+            <div class="report-card-icon" style="background:#dbeafe;">🛒</div>
+            <div class="report-card-body">
+              <div class="report-card-title">Purchase Order Summary</div>
+              <div class="report-card-desc">PO volume, spend by supplier, approval cycle time, and budget vs actual analysis.</div>
+              <div class="report-exports">
+                <span class="export-tag pdf">PDF</span>
+                <span class="export-tag excel">Excel</span>
+                <span class="export-tag csv">CSV</span>
+              </div>
+            </div>
+          </div>
+          <div class="report-card">
+            <div class="report-card-icon" style="background:#fce7f3;">📈</div>
+            <div class="report-card-body">
+              <div class="report-card-title">Demand Forecasting Report</div>
+              <div class="report-card-desc">AI-driven demand predictions by SKU with confidence bands and reorder recommendations.</div>
+              <div class="report-exports">
+                <span class="export-tag pdf">PDF</span>
+                <span class="export-tag excel">Excel</span>
+                <span class="export-tag csv">CSV</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="module-info-card">
+        <div class="module-info-card-header">
+          <span>📈</span>
+          <h4>APEX Report Types</h4>
+        </div>
+        <div class="module-info-section">
+          <div class="module-info-label">Oracle APEX Components</div>
+          <span class="page-tag">📊 Interactive Reports (IR)</span>
+          <span class="page-tag">🗂 Interactive Grids (IG)</span>
+          <span class="page-tag">📐 Pivot Reports</span>
+          <span class="page-tag">📉 Chart Regions</span>
+          <span class="page-tag">🗃 Classic Reports</span>
+          <span class="page-tag">📋 Faceted Search</span>
+        </div>
+        <div class="module-info-section">
+          <div class="module-info-label">Export Formats</div>
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+            <span class="export-tag pdf" style="font-size:0.82rem;padding:0.3rem 0.7rem;">📄 PDF</span>
+            <span class="export-tag excel" style="font-size:0.82rem;padding:0.3rem 0.7rem;">📗 Excel</span>
+            <span class="export-tag csv" style="font-size:0.82rem;padding:0.3rem 0.7rem;">📊 CSV</span>
+          </div>
+        </div>
+        <div class="module-info-section">
+          <div class="module-info-label">Scheduling</div>
+          <div style="font-size:0.85rem;color:var(--gray-700);line-height:1.65;">
+            Reports can be scheduled via <strong>DBMS_SCHEDULER</strong> to auto-generate and email to stakeholders daily, weekly, or monthly.
+          </div>
+        </div>
+        <div class="module-info-section">
+          <div class="module-info-label">Module Status</div>
+          <div style="display:flex;gap:0.5rem;align-items:center;">
+            <span class="badge badge-green" style="font-size:0.72rem;">● Live</span>
+            <span class="badge badge-blue" style="font-size:0.72rem;">v2.5.0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     ROLES & ACCESS CONTROL
+     ================================================================ -->
+<section id="roles" class="roles-section reveal">
+  <div class="container">
+    <div class="section-header centered">
+      <div class="section-label" style="background:rgba(37,99,235,0.2);border-color:rgba(37,99,235,0.35);color:var(--blue-300);">🔐 Access Control</div>
+      <h2 class="section-title" style="color:var(--white);">Role-Based Access Control</h2>
+      <p class="section-desc" style="color:rgba(255,255,255,0.6);margin:0 auto;">
+        Every user in InvenTrack Pro is assigned a role that precisely controls which modules and actions they can access — enforced at both the Oracle APEX page level and database row level.
+      </p>
+    </div>
+
+    <!-- Role legend -->
+    <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;justify-content:center;margin-bottom:1.5rem;">
+      <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.82rem;color:rgba(255,255,255,0.6);">
+        <span>✅</span> Full Access
+      </div>
+      <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.82rem;color:rgba(255,255,255,0.6);">
+        <span>🔒</span> Read-Only / Limited
+      </div>
+      <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.82rem;color:rgba(255,255,255,0.6);">
+        <span>❌</span> No Access
+      </div>
+    </div>
+
+    <div class="roles-table-wrapper">
+      <table class="roles-table">
+        <thead>
+          <tr>
+            <th style="min-width:160px;">Role</th>
+            <th>📦 Products</th>
+            <th>🏭 Warehouse</th>
+            <th>🤝 Suppliers</th>
+            <th>🛒 Purchase</th>
+            <th>💼 Sales</th>
+            <th>📈 Analytics</th>
+            <th>⚙️ Admin</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:0.6rem;">
+                <span class="role-badge role-admin">👑 Super Admin</span>
+              </div>
+            </td>
+            <td><span class="perm-yes">✅</span></td>
+            <td><span class="perm-yes">✅</span></td>
+            <td><span class="perm-yes">✅</span></td>
+            <td><span class="perm-yes">✅</span></td>
+            <td><span class="perm-yes">✅</span></td>
+            <td><span class="perm-yes">✅</span></td>
+            <td><span class="perm-yes">✅</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:0.6rem;">
+                <span class="role-badge role-mgr">🏢 Inventory Manager</span>
+              </div>
+            </td>
+            <td><span class="perm-yes">✅</span></td>
+            <td><span class="perm-yes">✅</span></td>
+            <td><span class="perm-lim">🔒 View</span></td>
+            <td><span class="perm-yes">✅</span></td>
+            <td><span class="perm-lim">🔒 View</span></td>
+            <td><span class="perm-yes">✅</span></td>
+            <td><span class="perm-no">❌</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:0.6rem;">
+                <span class="role-badge role-mgr">🏭 Warehouse Manager</span>
+              </div>
+            </td>
+            <td><span class="perm-lim">🔒 View</span></td>
+            <td><span class="perm-yes">✅</span></td>
+            <td><span class="perm-no">❌</span></td>
+            <td><span class="perm-lim">🔒 Receive</span></td>
+            <td><span class="perm-lim">🔒 Dispatch</span></td>
+            <td><span class="perm-lim">🔒 Warehouse</span></td>
+            <td><span class="perm-no">❌</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:0.6rem;">
+                <span class="role-badge role-staff">👷 Warehouse Staff</span>
+              </div>
+            </td>
+            <td><span class="perm-lim">🔒 View</span></td>
+            <td><span class="perm-lim">🔒 Bin Only</span></td>
+            <td><span class="perm-no">❌</span></td>
+            <td><span class="perm-lim">🔒 GRN Only</span></td>
+            <td><span class="perm-lim">🔒 Pick</span></td>
+            <td><span class="perm-no">❌</span></td>
+            <td><span class="perm-no">❌</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:0.6rem;">
+                <span class="role-badge role-staff">🧾 Purchase Manager</span>
+              </div>
+            </td>
+            <td><span class="perm-lim">🔒 View</span></td>
+            <td><span class="perm-no">❌</span></td>
+            <td><span class="perm-yes">✅</span></td>
+            <td><span class="perm-yes">✅</span></td>
+            <td><span class="perm-lim">🔒 View</span></td>
+            <td><span class="perm-lim">🔒 Purchase</span></td>
+            <td><span class="perm-no">❌</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:0.6rem;">
+                <span class="role-badge role-staff">💼 Sales Executive</span>
+              </div>
+            </td>
+            <td><span class="perm-lim">🔒 View</span></td>
+            <td><span class="perm-no">❌</span></td>
+            <td><span class="perm-no">❌</span></td>
+            <td><span class="perm-no">❌</span></td>
+            <td><span class="perm-yes">✅</span></td>
+            <td><span class="perm-lim">🔒 Sales</span></td>
+            <td><span class="perm-no">❌</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:0.6rem;">
+                <span class="role-badge role-supplier">🤝 Supplier Portal</span>
+              </div>
+            </td>
+            <td><span class="perm-no">❌</span></td>
+            <td><span class="perm-no">❌</span></td>
+            <td><span class="perm-lim">🔒 Own Only</span></td>
+            <td><span class="perm-lim">🔒 Own POs</span></td>
+            <td><span class="perm-no">❌</span></td>
+            <td><span class="perm-no">❌</span></td>
+            <td><span class="perm-no">❌</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:0.6rem;">
+                <span class="role-badge role-view">👁 Auditor / Viewer</span>
+              </div>
+            </td>
+            <td><span class="perm-lim">🔒 View</span></td>
+            <td><span class="perm-lim">🔒 View</span></td>
+            <td><span class="perm-lim">🔒 View</span></td>
+            <td><span class="perm-lim">🔒 View</span></td>
+            <td><span class="perm-lim">🔒 View</span></td>
+            <td><span class="perm-yes">✅</span></td>
+            <td><span class="perm-no">❌</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Implementation note -->
+    <div style="margin-top:2rem;background:rgba(37,99,235,0.1);border:1px solid rgba(37,99,235,0.25);border-radius:var(--radius-md);padding:1.25rem 1.5rem;display:flex;align-items:flex-start;gap:1rem;">
+      <span style="font-size:1.5rem;flex-shrink:0;">🛡️</span>
+      <div>
+        <div style="font-size:0.88rem;font-weight:700;color:var(--white);margin-bottom:0.3rem;">Implementation: Oracle APEX Authorization Schemes + VPD</div>
+        <div style="font-size:0.83rem;color:rgba(255,255,255,0.55);line-height:1.65;">
+          Roles are enforced via Oracle APEX <strong style="color:rgba(255,255,255,0.8);">Authorization Schemes</strong> at page and component level. Database-level enforcement uses Oracle <strong style="color:rgba(255,255,255,0.8);">Virtual Private Database (VPD)</strong> row-level security policies ensuring users can only query data within their authorized scope — even via direct SQL access.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     FOOTER
+     ================================================================ -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="nav-logo" style="margin-bottom:1rem">
+          <div class="nav-logo-icon">IMS</div>
+          <div class="nav-logo-text">
+            <div class="nav-logo-title">InvenTrack Pro</div>
+            <div class="nav-logo-sub">Oracle APEX · DBMS</div>
+          </div>
+        </a>
+        <p>Enterprise-grade inventory management system built on Oracle APEX with AI-powered demand forecasting, multi-warehouse support, and real-time analytics.</p>
+        <div class="tech-grid">
+          <span class="tech-badge"><span class="tech-dot"></span>Oracle APEX</span>
+          <span class="tech-badge red"><span class="tech-dot red"></span>PL/SQL</span>
+          <span class="tech-badge green"><span class="tech-dot green"></span>FastAPI</span>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Modules</h4>
+        <ul>
+          <li><a href="modules.html#products">Product Management</a></li>
+          <li><a href="modules.html#warehouse">Warehouse Management</a></li>
+          <li><a href="modules.html#supplier">Supplier Management</a></li>
+          <li><a href="modules.html#purchase">Purchase Orders</a></li>
+          <li><a href="modules.html#sales">Sales &amp; Orders</a></li>
+          <li><a href="modules.html#alerts">Alert System</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Database</h4>
+        <ul>
+          <li><a href="schema.html">Schema Browser</a></li>
+          <li><a href="er-diagram.html">ER Diagram</a></li>
+          <li><a href="sql-scripts.html">SQL Scripts</a></li>
+          <li><a href="sql-scripts.html#triggers">Triggers</a></li>
+          <li><a href="sql-scripts.html#views">Views</a></li>
+          <li><a href="sql-scripts.html#sequences">Sequences</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="api-docs.html">API Documentation</a></li>
+          <li><a href="forecasting.html">AI Forecasting</a></li>
+          <li><a href="installation.html">Installation Guide</a></li>
+          <li><a href="dashboard.html">Live Dashboard</a></li>
+          <li><a href="https://github.com" target="_blank">GitHub Repository</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2025 InvenTrack Pro · Enterprise Inventory Management System · Oracle APEX DBMS Project</span>
+      <div class="footer-tags">
+        <span class="footer-tag">Oracle APEX</span>
+        <span class="footer-tag">PL/SQL</span>
+        <span class="footer-tag">FastAPI</span>
+        <span class="footer-tag">GitHub Pages</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+<script>
+  // ── Anchor nav active state on scroll ──
+  (function () {
+    const anchors = document.querySelectorAll('.module-anchor-link');
+    const sections = ['products','warehouse','supplier','purchase','sales','inventory','alerts','analytics','roles'];
+
+    function getActive() {
+      const scrollY = window.scrollY + 140;
+      let active = sections[0];
+      for (const id of sections) {
+        const el = document.getElementById(id);
+        if (el && el.offsetTop <= scrollY) active = id;
+      }
+      return active;
+    }
+
+    function updateAnchors() {
+      const active = getActive();
+      anchors.forEach(a => {
+        const href = a.getAttribute('href').replace('#', '');
+        a.classList.toggle('active', href === active);
+      });
+    }
+
+    window.addEventListener('scroll', updateAnchors, { passive: true });
+    updateAnchors();
+  })();
+</script>
+</body>
+</html>

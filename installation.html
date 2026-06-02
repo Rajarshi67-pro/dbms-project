@@ -1,0 +1,1733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="InvenTrack Pro Installation Guide — Complete step-by-step instructions to deploy the Enterprise Inventory Management System on Oracle APEX with Oracle Database, ORDS, and Python Forecasting Service." />
+  <title>Installation Guide — InvenTrack Pro | Oracle APEX IMS</title>
+
+  <!-- Preconnect -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/main.css" />
+
+  <style>
+    /* ── Page-specific overrides ── */
+
+    /* Prerequisites grid */
+    .prereq-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+
+    .prereq-card {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: var(--white);
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .prereq-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 4px;
+      background: var(--gradient-primary);
+      border-radius: 0 2px 2px 0;
+    }
+
+    .prereq-card:hover {
+      border-color: var(--blue-400);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+
+    .prereq-check {
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+
+    .prereq-info { flex: 1; min-width: 0; }
+
+    .prereq-name {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--gray-900);
+      margin-bottom: 0.15rem;
+    }
+
+    .prereq-version {
+      font-size: 0.78rem;
+      color: var(--gray-500);
+      font-family: var(--font-mono);
+    }
+
+    /* Enhanced timeline for install steps */
+    .install-timeline { position: relative; }
+
+    .install-timeline::before {
+      content: '';
+      position: absolute;
+      left: 26px;
+      top: 0; bottom: 0;
+      width: 3px;
+      background: linear-gradient(to bottom, var(--blue-500), var(--blue-700), rgba(37,99,235,0.1));
+      border-radius: 2px;
+    }
+
+    .install-step {
+      display: flex;
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+      position: relative;
+    }
+
+    .install-step:last-child { margin-bottom: 0; }
+
+    .step-number {
+      flex-shrink: 0;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--gradient-primary);
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      font-weight: 900;
+      box-shadow: var(--shadow-blue);
+      position: relative;
+      z-index: 2;
+      border: 3px solid var(--white);
+    }
+
+    .step-content {
+      flex: 1;
+      min-width: 0;
+      padding-top: 0.75rem;
+    }
+
+    .step-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--blue-600);
+      background: var(--blue-50);
+      border: 1px solid rgba(37,99,235,0.15);
+      padding: 0.2rem 0.6rem;
+      border-radius: var(--radius-full);
+      margin-bottom: 0.5rem;
+    }
+
+    .step-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--gray-900);
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.3px;
+    }
+
+    .step-desc {
+      font-size: 0.9rem;
+      color: var(--gray-600);
+      line-height: 1.65;
+      margin-bottom: 1.25rem;
+    }
+
+    .step-instructions {
+      background: var(--gray-50);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .step-instructions li {
+      font-size: 0.88rem;
+      color: var(--gray-700);
+      padding: 0.3rem 0;
+      padding-left: 1.25rem;
+      position: relative;
+    }
+
+    .step-instructions li::before {
+      content: '→';
+      position: absolute;
+      left: 0;
+      color: var(--blue-500);
+      font-weight: 700;
+    }
+
+    .step-instructions li + li {
+      border-top: 1px solid var(--gray-100);
+    }
+
+    .order-warning {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1.1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .order-warning .warn-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 0.05rem; }
+
+    .order-warning-text {
+      font-size: 0.875rem;
+      color: #92400e;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .endpoint-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    .endpoint-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: var(--gray-50);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-md);
+      padding: 0.7rem 1rem;
+      font-size: 0.875rem;
+    }
+
+    .endpoint-method {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--radius-sm);
+      flex-shrink: 0;
+    }
+
+    .endpoint-method.get  { background: #d1fae5; color: #065f46; }
+    .endpoint-method.post { background: #dbeafe; color: #1e40af; }
+
+    .endpoint-path {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--gray-800);
+      font-weight: 600;
+    }
+
+    .endpoint-desc {
+      color: var(--gray-500);
+      font-size: 0.82rem;
+      margin-left: auto;
+    }
+
+    /* Verification checklist */
+    .checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: var(--white);
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1.25rem;
+      cursor: pointer;
+      transition: var(--transition);
+      user-select: none;
+    }
+
+    .checklist-item:hover {
+      border-color: var(--blue-300);
+      background: var(--blue-50);
+    }
+
+    .checklist-item.checked {
+      border-color: var(--green);
+      background: #f0fdf4;
+    }
+
+    .checklist-checkbox {
+      width: 22px;
+      height: 22px;
+      border: 2px solid var(--gray-300);
+      border-radius: 6px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition-fast);
+      font-size: 0.75rem;
+      color: transparent;
+    }
+
+    .checklist-item.checked .checklist-checkbox {
+      background: var(--green);
+      border-color: var(--green);
+      color: var(--white);
+    }
+
+    .checklist-label {
+      flex: 1;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--gray-800);
+      transition: var(--transition-fast);
+    }
+
+    .checklist-item.checked .checklist-label {
+      color: var(--gray-500);
+      text-decoration: line-through;
+    }
+
+    .checklist-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--radius-full);
+      background: var(--gray-100);
+      color: var(--gray-600);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      transition: var(--transition-fast);
+    }
+
+    .checklist-item.checked .checklist-badge {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .checklist-progress {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      gap: 1rem;
+    }
+
+    .checklist-progress-bar-wrap {
+      flex: 1;
+      height: 8px;
+      background: var(--gray-200);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .checklist-progress-bar {
+      height: 100%;
+      background: var(--gradient-primary);
+      border-radius: var(--radius-full);
+      transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      width: 0%;
+    }
+
+    .checklist-count {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--blue-700);
+      white-space: nowrap;
+      min-width: 64px;
+      text-align: right;
+    }
+
+    /* Troubleshooting accordion - dark variant */
+    .trouble-accordion { display: flex; flex-direction: column; gap: 0.6rem; }
+
+    .trouble-item {
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .trouble-header {
+      width: 100%;
+      padding: 1.1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      cursor: pointer;
+      background: rgba(255,255,255,0.04);
+      transition: var(--transition-fast);
+      text-align: left;
+      border: none;
+    }
+
+    .trouble-header:hover { background: rgba(255,255,255,0.07); }
+
+    .trouble-header.open { background: rgba(37,99,235,0.2); border-bottom: 1px solid rgba(37,99,235,0.25); }
+
+    .trouble-error {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--red-400);
+      background: rgba(192,57,43,0.12);
+      padding: 0.2rem 0.6rem;
+      border-radius: var(--radius-sm);
+      flex-shrink: 0;
+      max-width: 340px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .trouble-title-wrap { flex: 1; display: flex; align-items: center; gap: 0.75rem; }
+
+    .trouble-summary {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: rgba(255,255,255,0.85);
+    }
+
+    .trouble-icon {
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.4);
+      transition: var(--transition-fast);
+      flex-shrink: 0;
+    }
+
+    .trouble-header.open .trouble-icon { transform: rotate(180deg); color: var(--blue-300); }
+
+    .trouble-body {
+      display: none;
+      padding: 1.25rem 1.5rem;
+      background: rgba(0,0,0,0.15);
+      border-top: 1px solid rgba(255,255,255,0.04);
+    }
+
+    .trouble-body.open { display: block; }
+
+    .trouble-body p {
+      font-size: 0.875rem;
+      color: rgba(255,255,255,0.65);
+      line-height: 1.65;
+      margin-bottom: 0.75rem;
+    }
+
+    .trouble-fix {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      background: rgba(16,185,129,0.08);
+      border: 1px solid rgba(16,185,129,0.2);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1.1rem;
+    }
+
+    .trouble-fix-icon { font-size: 1rem; flex-shrink: 0; margin-top: 0.05rem; }
+
+    .trouble-fix-text {
+      font-size: 0.875rem;
+      color: #6ee7b7;
+      font-weight: 500;
+      line-height: 1.55;
+    }
+
+    /* APEX pages table */
+    .pages-table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--gray-200);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pages-table { width: 100%; border-collapse: collapse; background: var(--white); }
+
+    .pages-table thead th {
+      background: var(--blue-800);
+      color: var(--white);
+      padding: 0.85rem 1.1rem;
+      text-align: left;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      white-space: nowrap;
+    }
+
+    .pages-table thead th:first-child { border-radius: var(--radius-sm) 0 0 0; }
+    .pages-table thead th:last-child  { border-radius: 0 var(--radius-sm) 0 0; }
+
+    .pages-table tbody td {
+      padding: 0.75rem 1.1rem;
+      font-size: 0.85rem;
+      color: var(--gray-700);
+      border-bottom: 1px solid var(--gray-100);
+      vertical-align: middle;
+    }
+
+    .pages-table tbody tr:last-child td { border-bottom: none; }
+    .pages-table tbody tr:hover { background: var(--blue-50); }
+
+    .page-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      background: var(--gradient-primary);
+      color: var(--white);
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .page-num.zero { background: var(--gradient-danger); }
+
+    .auth-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--radius-full);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .auth-required { background: #dbeafe; color: #1e40af; }
+    .auth-none     { background: var(--gray-100); color: var(--gray-600); }
+
+    .region-badge {
+      font-size: 0.75rem;
+      color: var(--gray-500);
+      background: var(--gray-100);
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+    }
+
+    /* Section: download ribbon */
+    .install-ribbon {
+      background: var(--gradient-primary);
+      border-radius: var(--radius-lg);
+      padding: 2rem 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 4rem;
+      box-shadow: var(--shadow-blue);
+    }
+
+    .install-ribbon-text h3 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--white);
+      margin-bottom: 0.3rem;
+    }
+
+    .install-ribbon-text p {
+      font-size: 0.875rem;
+      color: rgba(255,255,255,0.7);
+    }
+
+    /* Step group header */
+    .sql-group-label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: rgba(255,255,255,0.45);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin: 1.25rem 0 0.5rem;
+      font-family: var(--font-mono);
+    }
+
+    .sql-group-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(255,255,255,0.08);
+    }
+
+    /* Reset/clear checklist button */
+    .btn-outline-sm {
+      padding: 0.35rem 0.85rem;
+      font-size: 0.78rem;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--gray-300);
+      color: var(--gray-600);
+      background: transparent;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition-fast);
+      font-family: var(--font-sans);
+    }
+
+    .btn-outline-sm:hover {
+      border-color: var(--red-500);
+      color: var(--red-600);
+      background: var(--red-50);
+    }
+
+    @media (max-width: 768px) {
+      .install-timeline::before { left: 22px; }
+      .step-number { width: 46px; height: 46px; font-size: 1rem; }
+      .install-ribbon { flex-direction: column; }
+      .trouble-error { max-width: 200px; }
+      .endpoint-desc { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ============================================================
+     NAVBAR
+     ============================================================ -->
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">
+      <div class="nav-logo-icon">IMS</div>
+      <div class="nav-logo-text">
+        <div class="nav-logo-title">InvenTrack Pro</div>
+        <div class="nav-logo-sub">Oracle APEX · DBMS</div>
+      </div>
+    </a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="modules.html">Modules</a>
+      <a href="schema.html">Schema</a>
+      <a href="sql-scripts.html">SQL Scripts</a>
+      <a href="api-docs.html">API Docs</a>
+      <a href="forecasting.html">Forecasting</a>
+      <a href="installation.html" class="active">Install Guide</a>
+    </div>
+    <div class="nav-cta">
+      <a href="schema.html" class="btn btn-ghost btn-sm">Browse DB</a>
+      <a href="dashboard.html" class="btn btn-primary btn-sm">Live Demo →</a>
+    </div>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">🏠 Home</a>
+  <a href="dashboard.html">📊 Dashboard</a>
+  <a href="modules.html">🧩 Modules</a>
+  <a href="schema.html">🗄️ Schema</a>
+  <a href="sql-scripts.html">📝 SQL Scripts</a>
+  <a href="api-docs.html">🔌 API Docs</a>
+  <a href="forecasting.html">🤖 Forecasting</a>
+  <a href="installation.html">⚙️ Install Guide</a>
+</div>
+
+<!-- ============================================================
+     PAGE HERO
+     ============================================================ -->
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="breadcrumb">
+      <a href="index.html">Home</a>
+      <span>›</span>
+      <span class="current">Installation Guide</span>
+    </nav>
+    <div class="reveal">
+      <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.75rem;">
+        <span class="section-label" style="margin-bottom:0;">⚙️ Setup</span>
+        <span style="font-size:0.78rem;color:rgba(255,255,255,0.4);font-family:var(--font-mono);">v2.1.0 · Oracle APEX 22.1+</span>
+      </div>
+      <h1 class="page-hero-title">⚙️ Installation Guide</h1>
+      <p class="page-hero-desc" style="margin-bottom:2rem;">
+        Complete step-by-step guide to deploy <strong style="color:var(--blue-300);">InvenTrack Pro</strong> on Oracle APEX with Oracle Database, ORDS, and the AI-powered Python Forecasting Service.
+      </p>
+      <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+        <a href="#step-1" class="btn btn-primary btn-lg">🚀 Start Installation</a>
+        <a href="docs/InvenTrack-Pro-Installation-Guide.pdf" download class="btn btn-outline btn-lg">📥 Download Full Guide (PDF)</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     OVERVIEW & PREREQUISITES
+     ============================================================ -->
+<section class="section section-light reveal" id="overview">
+  <div class="container">
+    <!-- Quick-stats ribbon -->
+    <div class="install-ribbon reveal">
+      <div class="install-ribbon-text">
+        <h3>📦 InvenTrack Pro — Deployment Overview</h3>
+        <p>Oracle APEX + PL/SQL backend · FastAPI forecasting service · 8 installation steps · ~30 min setup time</p>
+      </div>
+      <div style="display:flex;gap:2rem;flex-shrink:0;">
+        <div style="text-align:center;">
+          <div style="font-size:1.6rem;font-weight:900;color:var(--white);line-height:1;">8</div>
+          <div style="font-size:0.7rem;color:rgba(255,255,255,0.65);text-transform:uppercase;letter-spacing:0.5px;margin-top:0.2rem;">Steps</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-size:1.6rem;font-weight:900;color:var(--white);line-height:1;">23</div>
+          <div style="font-size:0.7rem;color:rgba(255,255,255,0.65);text-transform:uppercase;letter-spacing:0.5px;margin-top:0.2rem;">Tables</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-size:1.6rem;font-weight:900;color:var(--white);line-height:1;">35</div>
+          <div style="font-size:0.7rem;color:rgba(255,255,255,0.65);text-transform:uppercase;letter-spacing:0.5px;margin-top:0.2rem;">APEX Pages</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-size:1.6rem;font-weight:900;color:var(--white);line-height:1;">~30m</div>
+          <div style="font-size:0.7rem;color:rgba(255,255,255,0.65);text-transform:uppercase;letter-spacing:0.5px;margin-top:0.2rem;">Deploy Time</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Prerequisites header -->
+    <div class="section-header reveal">
+      <span class="section-label">✅ Prerequisites</span>
+      <h2 class="section-title">System Requirements</h2>
+      <p class="section-desc">
+        Ensure the following software and dependencies are installed and properly configured before proceeding with the installation steps.
+      </p>
+    </div>
+
+    <div class="prereq-grid reveal">
+      <div class="prereq-card">
+        <div class="prereq-check">✅</div>
+        <div class="prereq-info">
+          <div class="prereq-name">Oracle Database</div>
+          <div class="prereq-version">19c or higher · Enterprise / Standard Edition</div>
+        </div>
+      </div>
+      <div class="prereq-card">
+        <div class="prereq-check">✅</div>
+        <div class="prereq-info">
+          <div class="prereq-name">Oracle APEX</div>
+          <div class="prereq-version">22.1 or higher · apex.oracle.com compatible</div>
+        </div>
+      </div>
+      <div class="prereq-card">
+        <div class="prereq-check">✅</div>
+        <div class="prereq-info">
+          <div class="prereq-name">Oracle REST Data Services</div>
+          <div class="prereq-version">ORDS 22.x · Required for REST APIs</div>
+        </div>
+      </div>
+      <div class="prereq-card">
+        <div class="prereq-check">✅</div>
+        <div class="prereq-info">
+          <div class="prereq-name">Python</div>
+          <div class="prereq-version">3.9+ · For AI forecasting service</div>
+        </div>
+      </div>
+      <div class="prereq-card">
+        <div class="prereq-check">✅</div>
+        <div class="prereq-info">
+          <div class="prereq-name">pip / FastAPI / uvicorn</div>
+          <div class="prereq-version">Latest stable · + pandas, scikit-learn, xgboost, prophet</div>
+        </div>
+      </div>
+      <div class="prereq-card">
+        <div class="prereq-check">✅</div>
+        <div class="prereq-info">
+          <div class="prereq-name">Git</div>
+          <div class="prereq-version">2.x+ · To clone the repository</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     INSTALLATION STEPS
+     ============================================================ -->
+<section class="section section-white" id="step-1">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label">📋 Step-by-Step</span>
+      <h2 class="section-title">Installation Steps</h2>
+      <p class="section-desc">
+        Follow these 8 steps in order to deploy InvenTrack Pro. Pay particular attention to the SQL script execution order to avoid foreign key constraint errors.
+      </p>
+    </div>
+
+    <div class="install-timeline">
+
+      <!-- ── STEP 1 ── -->
+      <div class="install-step reveal">
+        <div class="step-number">1</div>
+        <div class="step-content">
+          <div class="step-label">⚡ First Step</div>
+          <h3 class="step-title">Clone the Repository</h3>
+          <p class="step-desc">
+            Clone the InvenTrack Pro repository from GitHub and navigate into the project directory. This will download all source files including SQL scripts, APEX export, and the Python forecasting service.
+          </p>
+          <div class="code-block">
+            <div class="code-header">
+              <div style="display:flex;align-items:center;gap:0.75rem;">
+                <div class="code-dots">
+                  <div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div>
+                </div>
+                <span class="code-filename">bash · terminal</span>
+              </div>
+              <button class="code-copy-btn">📋 Copy</button>
+            </div>
+            <div class="code-body">
+              <pre><code>git clone https://github.com/your-username/dbms-project.git
+cd dbms-project</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── STEP 2 ── -->
+      <div class="install-step reveal" id="step-2">
+        <div class="step-number">2</div>
+        <div class="step-content">
+          <div class="step-label">🗄️ Database</div>
+          <h3 class="step-title">Connect to Oracle Database</h3>
+          <p class="step-desc">
+            Open SQL*Plus or your preferred Oracle client and connect to your database using your credentials. Ensure the target schema has sufficient privileges to create tables, sequences, triggers, and views.
+          </p>
+          <div class="code-block">
+            <div class="code-header">
+              <div style="display:flex;align-items:center;gap:0.75rem;">
+                <div class="code-dots">
+                  <div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div>
+                </div>
+                <span class="code-filename">sql*plus · connection</span>
+              </div>
+              <button class="code-copy-btn">📋 Copy</button>
+            </div>
+            <div class="code-body">
+              <pre><code>sqlplus your_username/your_password@localhost:1521/ORCL</code></pre>
+            </div>
+          </div>
+          <div class="step-instructions">
+            <ul>
+              <li>Replace <code style="font-family:var(--font-mono);font-size:0.82rem;background:var(--gray-200);padding:0 4px;border-radius:3px;">your_username</code> and <code style="font-family:var(--font-mono);font-size:0.82rem;background:var(--gray-200);padding:0 4px;border-radius:3px;">your_password</code> with your Oracle credentials</li>
+              <li>The connection string <code style="font-family:var(--font-mono);font-size:0.82rem;background:var(--gray-200);padding:0 4px;border-radius:3px;">localhost:1521/ORCL</code> uses TNS alias — adjust for your environment</li>
+              <li>Ensure the schema user has <code style="font-family:var(--font-mono);font-size:0.82rem;background:var(--gray-200);padding:0 4px;border-radius:3px;">CREATE TABLE, CREATE TRIGGER, CREATE VIEW, CREATE SEQUENCE</code> privileges</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── STEP 3 ── -->
+      <div class="install-step reveal" id="step-3">
+        <div class="step-number">3</div>
+        <div class="step-content">
+          <div class="step-label">📝 SQL Scripts</div>
+          <h3 class="step-title">Execute SQL Scripts</h3>
+          <p class="step-desc">
+            Run all SQL scripts in the exact order shown below. The order is critical — sequences must be created first, followed by base tables, then tables with foreign key dependencies, and finally triggers and views.
+          </p>
+          <div class="order-warning">
+            <div class="warn-icon">⚠️</div>
+            <div class="order-warning-text">
+              CRITICAL: Execute scripts in the exact order listed. Creating tables before sequences, or FK tables before base tables, will result in ORA-00942 / ORA-02270 errors that require a full teardown to fix.
+            </div>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div style="display:flex;align-items:center;gap:0.75rem;">
+                <div class="code-dots">
+                  <div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div>
+                </div>
+                <span class="code-filename">sql*plus · execution order</span>
+              </div>
+              <button class="code-copy-btn">📋 Copy</button>
+            </div>
+            <div class="code-body" style="max-height: 560px;">
+              <pre><code><span class="sql-comment">-- ─────────────────────────────────────────────────</span>
+<span class="sql-comment">-- STEP 3.1: Create Sequences first (required by all tables)</span>
+<span class="sql-comment">-- ─────────────────────────────────────────────────</span>
+<span class="sql-keyword">@sql/</span>createSequences.sql
+
+<span class="sql-comment">-- ─────────────────────────────────────────────────</span>
+<span class="sql-comment">-- STEP 3.2: Create base tables (no FK dependencies)</span>
+<span class="sql-comment">-- ─────────────────────────────────────────────────</span>
+<span class="sql-keyword">@sql/</span>createProductCategoriesTable.sql
+<span class="sql-keyword">@sql/</span>createWarehouseTable.sql
+<span class="sql-keyword">@sql/</span>createUsersTable.sql
+<span class="sql-keyword">@sql/</span>createSuppliersTable.sql
+
+<span class="sql-comment">-- ─────────────────────────────────────────────────</span>
+<span class="sql-comment">-- STEP 3.3: Create tables with Foreign Key dependencies</span>
+<span class="sql-comment">-- ─────────────────────────────────────────────────</span>
+<span class="sql-keyword">@sql/</span>createProductsTable.sql
+<span class="sql-keyword">@sql/</span>createPurchaseOrdersTable.sql
+<span class="sql-keyword">@sql/</span>createCusOrders.sql
+<span class="sql-keyword">@sql/</span>createPro_SupTable.sql
+<span class="sql-keyword">@sql/</span>createPurOrderItems.sql
+<span class="sql-keyword">@sql/</span>createOrderItems.sql
+<span class="sql-keyword">@sql/</span>createShipments.sql
+<span class="sql-keyword">@sql/</span>createStockMovements.sql
+<span class="sql-keyword">@sql/</span>createAuditLog.sql
+<span class="sql-keyword">@sql/</span>createInvAlerts.sql
+<span class="sql-keyword">@sql/</span>createDemandForTable.sql
+<span class="sql-keyword">@sql/</span>createMissingAlertSeq.sql
+
+<span class="sql-comment">-- ─────────────────────────────────────────────────</span>
+<span class="sql-comment">-- STEP 3.4: Create Triggers</span>
+<span class="sql-comment">-- ─────────────────────────────────────────────────</span>
+<span class="sql-keyword">@sql/</span>createStockUpdateTrigger.sql
+<span class="sql-keyword">@sql/</span>createLowStockAlertTrigger.sql
+<span class="sql-keyword">@sql/</span>triggerForLowStock.sql
+
+<span class="sql-comment">-- ─────────────────────────────────────────────────</span>
+<span class="sql-comment">-- STEP 3.5: Create Views</span>
+<span class="sql-comment">-- ─────────────────────────────────────────────────</span>
+<span class="sql-keyword">@sql/</span>viewInventoryDashboard.sql
+
+<span class="sql-comment">-- ─────────────────────────────────────────────────</span>
+<span class="sql-comment">-- STEP 3.6: Insert Sample Data</span>
+<span class="sql-comment">-- ─────────────────────────────────────────────────</span>
+<span class="sql-keyword">@sql/</span>SampleAdminUser.sql</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── STEP 4 ── -->
+      <div class="install-step reveal" id="step-4">
+        <div class="step-number">4</div>
+        <div class="step-content">
+          <div class="step-label">🖥️ Oracle APEX</div>
+          <h3 class="step-title">Import Oracle APEX Application</h3>
+          <p class="step-desc">
+            Import the exported APEX application file into your Oracle APEX workspace. The application includes all 35 pages, shared components, navigation menus, and page-level authorization schemes.
+          </p>
+          <div class="step-instructions" style="list-style:none;">
+            <ul>
+              <li>Log in to your Oracle APEX workspace at <code style="font-family:var(--font-mono);font-size:0.82rem;background:var(--gray-200);padding:0 4px;border-radius:3px;">https://apex.oracle.com/</code> or your local APEX instance</li>
+              <li>Navigate to <strong>App Builder</strong> → click <strong>Import</strong> from the top menu</li>
+              <li>Click <strong>Browse</strong> and select the exported APEX <code style="font-family:var(--font-mono);font-size:0.82rem;background:var(--gray-200);padding:0 4px;border-radius:3px;">.sql</code> application file from the repository</li>
+              <li>Set <strong>File Character Set</strong> to UTF-8 and click <strong>Next</strong></li>
+              <li>Choose <strong>Install Application</strong> — set the <strong>Parsing Schema</strong> to your database schema</li>
+              <li>Set <strong>Authentication Scheme</strong> to <strong>Oracle APEX Accounts</strong></li>
+              <li>Click <strong>Install Application</strong> to complete the import</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── STEP 5 ── -->
+      <div class="install-step reveal" id="step-5">
+        <div class="step-number">5</div>
+        <div class="step-content">
+          <div class="step-label">🔌 ORDS</div>
+          <h3 class="step-title">Configure Oracle REST Data Services</h3>
+          <p class="step-desc">
+            Enable ORDS for your database schema to expose the inventory data as RESTful endpoints. This is required for the Python forecasting service to read/write demand forecast data.
+          </p>
+          <div class="code-block">
+            <div class="code-header">
+              <div style="display:flex;align-items:center;gap:0.75rem;">
+                <div class="code-dots">
+                  <div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div>
+                </div>
+                <span class="code-filename">sql · ORDS configuration</span>
+              </div>
+              <button class="code-copy-btn">📋 Copy</button>
+            </div>
+            <div class="code-body">
+              <pre><code><span class="sql-comment">-- Enable ORDS for schema</span>
+<span class="sql-keyword">BEGIN</span>
+  ORDS.<span class="sql-func">ENABLE_SCHEMA</span>(
+    p_enabled             <span class="sql-keyword">=></span> <span class="sql-type">TRUE</span>,
+    p_schema              <span class="sql-keyword">=></span> <span class="sql-string">'YOUR_SCHEMA'</span>,
+    p_url_mapping_type    <span class="sql-keyword">=></span> <span class="sql-string">'BASE_PATH'</span>,
+    p_url_mapping_pattern <span class="sql-keyword">=></span> <span class="sql-string">'inv'</span>,
+    p_auto_rest_auth      <span class="sql-keyword">=></span> <span class="sql-type">FALSE</span>
+  );
+  <span class="sql-keyword">COMMIT</span>;
+<span class="sql-keyword">END</span>;
+<span class="sql-keyword">/</span></code></pre>
+            </div>
+          </div>
+          <div class="step-instructions">
+            <ul>
+              <li>Replace <code style="font-family:var(--font-mono);font-size:0.82rem;background:var(--gray-200);padding:0 4px;border-radius:3px;">'YOUR_SCHEMA'</code> with your actual Oracle schema name (e.g., <code style="font-family:var(--font-mono);font-size:0.82rem;background:var(--gray-200);padding:0 4px;border-radius:3px;">'INVENTRACK'</code>)</li>
+              <li>Verify ORDS is running: <code style="font-family:var(--font-mono);font-size:0.82rem;background:var(--gray-200);padding:0 4px;border-radius:3px;">http://localhost:8080/ords/inv/</code> should return a response</li>
+              <li>For production, set <code style="font-family:var(--font-mono);font-size:0.82rem;background:var(--gray-200);padding:0 4px;border-radius:3px;">p_auto_rest_auth => TRUE</code> to require OAuth tokens</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── STEP 6 ── -->
+      <div class="install-step reveal" id="step-6">
+        <div class="step-number">6</div>
+        <div class="step-content">
+          <div class="step-label">🤖 AI Forecasting</div>
+          <h3 class="step-title">Set Up Python Forecasting Service</h3>
+          <p class="step-desc">
+            Install the Python dependencies and launch the FastAPI-based demand forecasting microservice. This service provides machine learning-powered inventory predictions via REST API on port 8000.
+          </p>
+          <div class="code-block" style="margin-bottom:1.25rem;">
+            <div class="code-header">
+              <div style="display:flex;align-items:center;gap:0.75rem;">
+                <div class="code-dots">
+                  <div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div>
+                </div>
+                <span class="code-filename">bash · forecasting-service/</span>
+              </div>
+              <button class="code-copy-btn">📋 Copy</button>
+            </div>
+            <div class="code-body">
+              <pre><code>cd forecasting-service
+pip install fastapi uvicorn pandas scikit-learn xgboost prophet
+uvicorn main:app --host 0.0.0.0 --port 8000</code></pre>
+            </div>
+          </div>
+
+          <p style="font-size:0.875rem;font-weight:700;color:var(--gray-700);margin-bottom:0.6rem;">Available FastAPI Endpoints:</p>
+          <div class="endpoint-list">
+            <div class="endpoint-item">
+              <span class="endpoint-method get">GET</span>
+              <span class="endpoint-path">/forecast/{product_id}</span>
+              <span class="endpoint-desc">Get demand forecast for a product</span>
+            </div>
+            <div class="endpoint-item">
+              <span class="endpoint-method post">POST</span>
+              <span class="endpoint-path">/train</span>
+              <span class="endpoint-desc">Retrain model with latest sales data</span>
+            </div>
+            <div class="endpoint-item">
+              <span class="endpoint-method get">GET</span>
+              <span class="endpoint-path">/health</span>
+              <span class="endpoint-desc">Service health check &amp; model status</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── STEP 7 ── -->
+      <div class="install-step reveal" id="step-7">
+        <div class="step-number">7</div>
+        <div class="step-content">
+          <div class="step-label">🔗 Integration</div>
+          <h3 class="step-title">Configure APEX REST Integration</h3>
+          <p class="step-desc">
+            Register the Python forecasting service as a Web Source Module in Oracle APEX so that the Demand Forecast pages can fetch predictions directly without leaving the APEX application.
+          </p>
+          <div class="step-instructions">
+            <ul>
+              <li>In APEX, go to <strong>App Builder</strong> → Select your application → <strong>Shared Components</strong></li>
+              <li>Under <strong>Data Sources</strong>, click <strong>Web Source Modules</strong> → <strong>Create</strong></li>
+              <li>Set the <strong>Base URL</strong> to <code style="font-family:var(--font-mono);font-size:0.82rem;background:var(--gray-200);padding:0 4px;border-radius:3px;">http://localhost:8000/forecast</code></li>
+              <li>Set <strong>HTTP Method</strong> to <strong>GET</strong></li>
+              <li>Add a URL parameter: <strong>Name</strong> = <code style="font-family:var(--font-mono);font-size:0.82rem;background:var(--gray-200);padding:0 4px;border-radius:3px;">product_id</code>, <strong>Bind Variable</strong> = <code style="font-family:var(--font-mono);font-size:0.82rem;background:var(--gray-200);padding:0 4px;border-radius:3px;">:product_id</code></li>
+              <li>Click <strong>Apply Changes</strong> and test the connection using the built-in <strong>Test</strong> button</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── STEP 8 ── -->
+      <div class="install-step reveal" id="step-8">
+        <div class="step-number">8</div>
+        <div class="step-content">
+          <div class="step-label">✅ Final Step</div>
+          <h3 class="step-title">Login to Application</h3>
+          <p class="step-desc">
+            Navigate to your Oracle APEX application URL and log in with the default administrator credentials. You will be prompted to change the password on first login. Verify that sample data is visible in the dashboard.
+          </p>
+          <div class="step-instructions">
+            <ul>
+              <li>Navigate to your APEX application URL, e.g., <code style="font-family:var(--font-mono);font-size:0.82rem;background:var(--gray-200);padding:0 4px;border-radius:3px;">https://apex.oracle.com/pls/apex/r/your_workspace/inventrack/</code></li>
+              <li>Use the default admin credentials: <strong>Email</strong> = <code style="font-family:var(--font-mono);font-size:0.82rem;background:var(--gray-200);padding:0 4px;border-radius:3px;">admin@company.com</code></li>
+              <li><strong>Password</strong> = <code style="font-family:var(--font-mono);font-size:0.82rem;background:var(--gray-200);padding:0 4px;border-radius:3px;">Admin123!</code> — change this on first login</li>
+              <li>Verify the Admin Dashboard (Page 2) shows sample inventory data and chart widgets load correctly</li>
+              <li>Navigate to <strong>Inventory Alerts</strong> (Page 12) to confirm low-stock triggers are active</li>
+            </ul>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div style="display:flex;align-items:center;gap:0.75rem;">
+                <div class="code-dots">
+                  <div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div>
+                </div>
+                <span class="code-filename">Default credentials (change immediately!)</span>
+              </div>
+            </div>
+            <div class="code-body">
+              <pre><code>Email    : admin@company.com
+Password : Admin123!
+Role     : ADMIN (full access to all 35 pages)</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end install-timeline -->
+  </div>
+</section>
+
+<!-- ============================================================
+     VERIFICATION CHECKLIST
+     ============================================================ -->
+<section class="section section-light" id="checklist">
+  <div class="container container-narrow">
+    <div class="section-header centered reveal">
+      <span class="section-label">☑️ Verification</span>
+      <h2 class="section-title">Deployment Checklist</h2>
+      <p class="section-desc">
+        Check off each item as you complete it. Your progress is automatically saved in the browser so you can resume anytime.
+      </p>
+    </div>
+
+    <div class="reveal">
+      <div class="checklist-progress">
+        <div class="checklist-progress-bar-wrap">
+          <div class="checklist-progress-bar" id="checklistProgressBar"></div>
+        </div>
+        <div class="checklist-count" id="checklistCount">0 / 10</div>
+        <button class="btn-outline-sm" id="checklistReset" title="Reset all checks">↺ Reset</button>
+      </div>
+
+      <div class="checklist" id="deployChecklist">
+        <div class="checklist-item" data-check="db-connect">
+          <div class="checklist-checkbox">✓</div>
+          <span class="checklist-label">Database connection successful via SQL*Plus or client tool</span>
+          <span class="checklist-badge">Step 2</span>
+        </div>
+        <div class="checklist-item" data-check="tables-created">
+          <div class="checklist-checkbox">✓</div>
+          <span class="checklist-label">All 23 tables created without errors</span>
+          <span class="checklist-badge">Step 3</span>
+        </div>
+        <div class="checklist-item" data-check="sequences-created">
+          <div class="checklist-checkbox">✓</div>
+          <span class="checklist-label">All 9 sequences created and verified</span>
+          <span class="checklist-badge">Step 3.1</span>
+        </div>
+        <div class="checklist-item" data-check="triggers-compiled">
+          <div class="checklist-checkbox">✓</div>
+          <span class="checklist-label">All 3 triggers compiled successfully (no invalid objects)</span>
+          <span class="checklist-badge">Step 3.4</span>
+        </div>
+        <div class="checklist-item" data-check="view-created">
+          <div class="checklist-checkbox">✓</div>
+          <span class="checklist-label">INVENTORY_SUMMARY view created and queryable</span>
+          <span class="checklist-badge">Step 3.5</span>
+        </div>
+        <div class="checklist-item" data-check="apex-imported">
+          <div class="checklist-checkbox">✓</div>
+          <span class="checklist-label">APEX application imported — all 35 pages visible in App Builder</span>
+          <span class="checklist-badge">Step 4</span>
+        </div>
+        <div class="checklist-item" data-check="ords-running">
+          <div class="checklist-checkbox">✓</div>
+          <span class="checklist-label">ORDS configured, schema enabled, REST endpoints responding</span>
+          <span class="checklist-badge">Step 5</span>
+        </div>
+        <div class="checklist-item" data-check="forecast-running">
+          <div class="checklist-checkbox">✓</div>
+          <span class="checklist-label">Python forecasting service running on port 8000 — /health returns 200 OK</span>
+          <span class="checklist-badge">Step 6</span>
+        </div>
+        <div class="checklist-item" data-check="admin-login">
+          <div class="checklist-checkbox">✓</div>
+          <span class="checklist-label">Admin login working — APEX application accessible, password changed</span>
+          <span class="checklist-badge">Step 8</span>
+        </div>
+        <div class="checklist-item" data-check="sample-data">
+          <div class="checklist-checkbox">✓</div>
+          <span class="checklist-label">Sample data visible in the Admin Dashboard with charts loading correctly</span>
+          <span class="checklist-badge">Step 8</span>
+        </div>
+      </div>
+
+      <!-- Success message -->
+      <div id="checklistSuccess" style="display:none;margin-top:1.5rem;padding:1.25rem 1.5rem;background:linear-gradient(135deg,#d1fae5,#a7f3d0);border:1px solid #6ee7b7;border-radius:var(--radius-lg);text-align:center;">
+        <div style="font-size:2rem;margin-bottom:0.5rem;">🎉</div>
+        <div style="font-weight:800;font-size:1.05rem;color:#065f46;margin-bottom:0.25rem;">InvenTrack Pro Deployment Complete!</div>
+        <div style="font-size:0.875rem;color:#047857;">All 10 checks passed. Your system is ready for use.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     TROUBLESHOOTING
+     ============================================================ -->
+<section class="section section-dark" id="troubleshooting">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label" style="background:rgba(37,99,235,0.2);border-color:rgba(37,99,235,0.35);color:var(--blue-300);">🔧 Troubleshooting</span>
+      <h2 class="section-title" style="color:var(--white);">Common Issues &amp; Fixes</h2>
+      <p class="section-desc" style="color:rgba(255,255,255,0.6);">
+        Encountering an error? Expand the relevant issue below for the root cause analysis and step-by-step resolution.
+      </p>
+    </div>
+
+    <div class="trouble-accordion accordion-group reveal">
+
+      <!-- Issue 1 -->
+      <div class="trouble-item">
+        <button class="trouble-header" type="button">
+          <div class="trouble-title-wrap">
+            <span class="trouble-error">ORA-00942</span>
+            <span class="trouble-summary">Table or view does not exist</span>
+          </div>
+          <span class="trouble-icon">▼</span>
+        </button>
+        <div class="trouble-body">
+          <p><strong style="color:rgba(255,255,255,0.85);">Root Cause:</strong> A table is referencing another table (via foreign key) that hasn't been created yet, or a trigger references a table that doesn't exist. This happens when scripts are run out of order.</p>
+          <p>The most common scenario is running <code style="font-family:var(--font-mono);font-size:0.82rem;background:rgba(255,255,255,0.08);padding:0 4px;border-radius:3px;color:#93c5fd;">createProductsTable.sql</code> before <code style="font-family:var(--font-mono);font-size:0.82rem;background:rgba(255,255,255,0.08);padding:0 4px;border-radius:3px;color:#93c5fd;">createProductCategoriesTable.sql</code>, or running triggers before their referenced tables exist.</p>
+          <div class="trouble-fix">
+            <span class="trouble-fix-icon">✅</span>
+            <span class="trouble-fix-text"><strong>Fix:</strong> Drop all created objects and re-run scripts in the exact order specified in Step 3. Use <code style="font-family:var(--font-mono);background:rgba(255,255,255,0.08);padding:0 3px;border-radius:3px;">SELECT object_name, object_type, status FROM user_objects ORDER BY object_type;</code> to check which objects were created successfully.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Issue 2 -->
+      <div class="trouble-item">
+        <button class="trouble-header" type="button">
+          <div class="trouble-title-wrap">
+            <span class="trouble-error">ORA-00001</span>
+            <span class="trouble-summary">Unique constraint violated on alert sequence</span>
+          </div>
+          <span class="trouble-icon">▼</span>
+        </button>
+        <div class="trouble-body">
+          <p><strong style="color:rgba(255,255,255,0.85);">Root Cause:</strong> The inventory alerts table was created before <code style="font-family:var(--font-mono);font-size:0.82rem;background:rgba(255,255,255,0.08);padding:0 4px;border-radius:3px;color:#93c5fd;">createMissingAlertSeq.sql</code> was executed. When triggers try to insert using the sequence, they generate duplicate primary key values because the sequence starts from 1 but rows already exist.</p>
+          <p>This typically occurs when sample data is re-inserted multiple times without clearing the tables first.</p>
+          <div class="trouble-fix">
+            <span class="trouble-fix-icon">✅</span>
+            <span class="trouble-fix-text"><strong>Fix:</strong> Run <code style="font-family:var(--font-mono);background:rgba(255,255,255,0.08);padding:0 3px;border-radius:3px;">@sql/createMissingAlertSeq.sql</code> to recreate the sequence with the correct starting value. Then truncate the INV_ALERTS table and re-run <code style="font-family:var(--font-mono);background:rgba(255,255,255,0.08);padding:0 3px;border-radius:3px;">SampleAdminUser.sql</code>.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Issue 3 -->
+      <div class="trouble-item">
+        <button class="trouble-header" type="button">
+          <div class="trouble-title-wrap">
+            <span class="trouble-error">ORDS 404</span>
+            <span class="trouble-summary">ORDS not connecting — REST endpoints return 404</span>
+          </div>
+          <span class="trouble-icon">▼</span>
+        </button>
+        <div class="trouble-body">
+          <p><strong style="color:rgba(255,255,255,0.85);">Root Cause:</strong> Either the ORDS service is not running, the schema has not been enabled for REST access, or the URL mapping pattern is incorrect. The schema name in the ORDS configuration must exactly match the Oracle schema name (case-sensitive in some versions).</p>
+          <p>Another common cause is ORDS using a different port than expected (default 8080) or a firewall blocking the connection.</p>
+          <div class="trouble-fix">
+            <span class="trouble-fix-icon">✅</span>
+            <span class="trouble-fix-text"><strong>Fix:</strong> Verify ORDS is running with <code style="font-family:var(--font-mono);background:rgba(255,255,255,0.08);padding:0 3px;border-radius:3px;">java -jar ords.war standalone</code> or check the ORDS service status. Test with <code style="font-family:var(--font-mono);background:rgba(255,255,255,0.08);padding:0 3px;border-radius:3px;">curl http://localhost:8080/ords/inv/</code>. Re-run the ORDS.ENABLE_SCHEMA block if needed.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Issue 4 -->
+      <div class="trouble-item">
+        <button class="trouble-header" type="button">
+          <div class="trouble-title-wrap">
+            <span class="trouble-error">HTTP 500</span>
+            <span class="trouble-summary">Python forecasting service returning 500 Internal Server Error</span>
+          </div>
+          <span class="trouble-icon">▼</span>
+        </button>
+        <div class="trouble-body">
+          <p><strong style="color:rgba(255,255,255,0.85);">Root Cause:</strong> One or more Python packages are missing from the environment, port 8000 is already in use by another process, or the ML model hasn't been trained yet (empty demand forecast table).</p>
+          <p>The <code style="font-family:var(--font-mono);font-size:0.82rem;background:rgba(255,255,255,0.08);padding:0 4px;border-radius:3px;color:#93c5fd;">prophet</code> library in particular can have installation issues on some systems and requires <code style="font-family:var(--font-mono);font-size:0.82rem;background:rgba(255,255,255,0.08);padding:0 4px;border-radius:3px;color:#93c5fd;">pystan</code> as a dependency.</p>
+          <div class="trouble-fix">
+            <span class="trouble-fix-icon">✅</span>
+            <span class="trouble-fix-text"><strong>Fix:</strong> Check the uvicorn console for the actual traceback. Run <code style="font-family:var(--font-mono);background:rgba(255,255,255,0.08);padding:0 3px;border-radius:3px;">pip install --upgrade fastapi uvicorn pandas scikit-learn xgboost prophet pystan</code>. Check port: <code style="font-family:var(--font-mono);background:rgba(255,255,255,0.08);padding:0 3px;border-radius:3px;">lsof -ti:8000 | xargs kill -9</code> then restart.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Issue 5 -->
+      <div class="trouble-item">
+        <button class="trouble-header" type="button">
+          <div class="trouble-title-wrap">
+            <span class="trouble-error">APEX Login</span>
+            <span class="trouble-summary">APEX login fails — invalid credentials or workspace error</span>
+          </div>
+          <span class="trouble-icon">▼</span>
+        </button>
+        <div class="trouble-body">
+          <p><strong style="color:rgba(255,255,255,0.85);">Root Cause:</strong> The admin user record in the USERS table doesn't match the APEX workspace account, or the SampleAdminUser.sql script was not executed, or the APEX authentication scheme is set to <em>Database Accounts</em> instead of <em>Oracle APEX Accounts</em>.</p>
+          <p>If you're on APEX 22.1+, ensure that the application was imported into the correct workspace and the parsing schema matches the schema where all tables were created.</p>
+          <div class="trouble-fix">
+            <span class="trouble-fix-icon">✅</span>
+            <span class="trouble-fix-text"><strong>Fix:</strong> Confirm that <code style="font-family:var(--font-mono);background:rgba(255,255,255,0.08);padding:0 3px;border-radius:3px;">SampleAdminUser.sql</code> was executed successfully. In APEX Admin, verify the workspace name and create the APEX account manually if needed via <strong>Manage Users and Groups</strong>. Check authentication scheme in <strong>Shared Components → Authentication Schemes</strong>.</span>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end trouble-accordion -->
+  </div>
+</section>
+
+<!-- ============================================================
+     APEX PAGES REFERENCE
+     ============================================================ -->
+<section class="section section-white" id="apex-pages">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label">📄 Reference</span>
+      <h2 class="section-title">Oracle APEX Pages Reference</h2>
+      <p class="section-desc">
+        Complete reference for all 35 APEX application pages, including page numbers, names, functional regions, and authentication requirements.
+      </p>
+    </div>
+
+    <div class="pages-table-wrap reveal">
+      <table class="pages-table">
+        <thead>
+          <tr>
+            <th>Page #</th>
+            <th>Page Name</th>
+            <th>Region / Module</th>
+            <th>Auth Required</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="page-num zero">0</span></td>
+            <td><strong>Login</strong></td>
+            <td><span class="region-badge">Authentication</span></td>
+            <td><span class="auth-badge auth-none">Public</span></td>
+          </tr>
+          <tr>
+            <td><span class="page-num">1</span></td>
+            <td><strong>Home</strong></td>
+            <td><span class="region-badge">Dashboard</span></td>
+            <td><span class="auth-badge auth-required">🔒 Required</span></td>
+          </tr>
+          <tr>
+            <td><span class="page-num">2</span></td>
+            <td><strong>Admin Dashboard</strong></td>
+            <td><span class="region-badge">Analytics</span></td>
+            <td><span class="auth-badge auth-required">🔒 ADMIN</span></td>
+          </tr>
+          <tr>
+            <td><span class="page-num">3</span></td>
+            <td><strong>User Management</strong></td>
+            <td><span class="region-badge">Administration</span></td>
+            <td><span class="auth-badge auth-required">🔒 ADMIN</span></td>
+          </tr>
+          <tr>
+            <td><span class="page-num">4</span></td>
+            <td><strong>Product List</strong></td>
+            <td><span class="region-badge">Products</span></td>
+            <td><span class="auth-badge auth-required">🔒 Required</span></td>
+          </tr>
+          <tr>
+            <td><span class="page-num">5</span></td>
+            <td><strong>Product Form</strong></td>
+            <td><span class="region-badge">Products</span></td>
+            <td><span class="auth-badge auth-required">🔒 Required</span></td>
+          </tr>
+          <tr>
+            <td><span class="page-num">6</span></td>
+            <td><strong>Product Categories</strong></td>
+            <td><span class="region-badge">Products</span></td>
+            <td><span class="auth-badge auth-required">🔒 Required</span></td>
+          </tr>
+          <tr>
+            <td><span class="page-num">7</span></td>
+            <td><strong>Warehouses</strong></td>
+            <td><span class="region-badge">Warehouse</span></td>
+            <td><span class="auth-badge auth-required">🔒 Required</span></td>
+          </tr>
+          <tr>
+            <td><span class="page-num">8</span></td>
+            <td><strong>Racks &amp; Bins</strong></td>
+            <td><span class="region-badge">Warehouse</span></td>
+            <td><span class="auth-badge auth-required">🔒 Required</span></td>
+          </tr>
+          <tr>
+            <td><span class="page-num">9</span></td>
+            <td><strong>Stock In</strong></td>
+            <td><span class="region-badge">Inventory</span></td>
+            <td><span class="auth-badge auth-required">🔒 Required</span></td>
+          </tr>
+          <tr>
+            <td><span class="page-num">10</span></td>
+            <td><strong>Stock Out</strong></td>
+            <td><span class="region-badge">Inventory</span></td>
+            <td><span class="auth-badge auth-required">🔒 Required</span></td>
+          </tr>
+          <tr>
+            <td><span class="page-num">11</span></td>
+            <td><strong>Stock Adjustments</strong></td>
+            <td><span class="region-badge">Inventory</span></td>
+            <td><span class="auth-badge auth-required">🔒 Required</span></td>
+          </tr>
+          <tr>
+            <td><span class="page-num">12</span></td>
+            <td><strong>Inventory Alerts</strong></td>
+            <td><span class="region-badge">Alerts</span></td>
+            <td><span class="auth-badge auth-required">🔒 Required</span></td>
+          </tr>
+          <tr>
+            <td><span class="page-num">13</span></td>
+            <td><strong>Suppliers</strong></td>
+            <td><span class="region-badge">Suppliers</span></td>
+            <td><span class="auth-badge auth-required">🔒 Required</span></td>
+          </tr>
+          <tr>
+            <td><span class="page-num">14</span></td>
+            <td><strong>Supplier Rating</strong></td>
+            <td><span class="region-badge">Suppliers</span></td>
+            <td><span class="auth-badge auth-required">🔒 Required</span></td>
+          </tr>
+          <tr>
+            <td><span class="page-num">15</span></td>
+            <td><strong>Purchase Orders</strong></td>
+            <td><span class="region-badge">Procurement</span></td>
+            <td><span class="auth-badge auth-required">🔒 Required</span></td>
+          </tr>
+          <tr>
+            <td><span class="page-num">16</span></td>
+            <td><strong>PO Approval</strong></td>
+            <td><span class="region-badge">Procurement</span></td>
+            <td><span class="auth-badge auth-required">🔒 MANAGER</span></td>
+          </tr>
+          <tr>
+            <td><span class="page-num">17</span></td>
+            <td><strong>Goods Receiving</strong></td>
+            <td><span class="region-badge">Procurement</span></td>
+            <td><span class="auth-badge auth-required">🔒 Required</span></td>
+          </tr>
+          <tr>
+            <td><span class="page-num">18</span></td>
+            <td><strong>Customer Orders</strong></td>
+            <td><span class="region-badge">Sales</span></td>
+            <td><span class="auth-badge auth-required">🔒 Required</span></td>
+          </tr>
+          <tr>
+            <td><span class="page-num">19</span></td>
+            <td><strong>Order Details</strong></td>
+            <td><span class="region-badge">Sales</span></td>
+            <td><span class="auth-badge auth-required">🔒 Required</span></td>
+          </tr>
+          <tr>
+            <td><span class="page-num">20</span></td>
+            <td><strong>Shipments</strong></td>
+            <td><span class="region-badge">Logistics</span></td>
+            <td><span class="auth-badge auth-required">🔒 Required</span></td>
+          </tr>
+          <tr>
+            <td><span class="page-num">21</span></td>
+            <td><strong>Shipment Tracking</strong></td>
+            <td><span class="region-badge">Logistics</span></td>
+            <td><span class="auth-badge auth-required">🔒 Required</span></td>
+          </tr>
+          <tr>
+            <td><span class="page-num">22</span></td>
+            <td><strong>Returns</strong></td>
+            <td><span class="region-badge">Logistics</span></td>
+            <td><span class="auth-badge auth-required">🔒 Required</span></td>
+          </tr>
+          <tr>
+            <td><span class="page-num">23</span></td>
+            <td><strong>Demand Forecast</strong></td>
+            <td><span class="region-badge">AI / ML</span></td>
+            <td><span class="auth-badge auth-required">🔒 Required</span></td>
+          </tr>
+          <tr>
+            <td><span class="page-num">24</span></td>
+            <td><strong>Forecast Report</strong></td>
+            <td><span class="region-badge">AI / ML</span></td>
+            <td><span class="auth-badge auth-required">🔒 Required</span></td>
+          </tr>
+          <tr>
+            <td><span class="page-num">25</span></td>
+            <td><strong>Sales Reports</strong></td>
+            <td><span class="region-badge">Reports</span></td>
+            <td><span class="auth-badge auth-required">🔒 Required</span></td>
+          </tr>
+          <tr>
+            <td><span class="page-num">26</span></td>
+            <td><strong>Inventory Reports</strong></td>
+            <td><span class="region-badge">Reports</span></td>
+            <td><span class="auth-badge auth-required">🔒 Required</span></td>
+          </tr>
+          <tr>
+            <td><span class="page-num">27</span></td>
+            <td><strong>Supplier Reports</strong></td>
+            <td><span class="region-badge">Reports</span></td>
+            <td><span class="auth-badge auth-required">🔒 Required</span></td>
+          </tr>
+          <tr>
+            <td><span class="page-num">28</span></td>
+            <td><strong>Warehouse Reports</strong></td>
+            <td><span class="region-badge">Reports</span></td>
+            <td><span class="auth-badge auth-required">🔒 Required</span></td>
+          </tr>
+          <tr>
+            <td><span class="page-num">29</span></td>
+            <td><strong>Purchase Reports</strong></td>
+            <td><span class="region-badge">Reports</span></td>
+            <td><span class="auth-badge auth-required">🔒 Required</span></td>
+          </tr>
+          <tr>
+            <td><span class="page-num">30</span></td>
+            <td><strong>Audit Logs</strong></td>
+            <td><span class="region-badge">Administration</span></td>
+            <td><span class="auth-badge auth-required">🔒 ADMIN</span></td>
+          </tr>
+          <tr>
+            <td><span class="page-num">31</span></td>
+            <td><strong>Users Admin</strong></td>
+            <td><span class="region-badge">Administration</span></td>
+            <td><span class="auth-badge auth-required">🔒 ADMIN</span></td>
+          </tr>
+          <tr>
+            <td><span class="page-num">32</span></td>
+            <td><strong>Roles Admin</strong></td>
+            <td><span class="region-badge">Administration</span></td>
+            <td><span class="auth-badge auth-required">🔒 ADMIN</span></td>
+          </tr>
+          <tr>
+            <td><span class="page-num">33</span></td>
+            <td><strong>System Config</strong></td>
+            <td><span class="region-badge">Administration</span></td>
+            <td><span class="auth-badge auth-required">🔒 ADMIN</span></td>
+          </tr>
+          <tr>
+            <td><span class="page-num">34</span></td>
+            <td><strong>Profile</strong></td>
+            <td><span class="region-badge">Account</span></td>
+            <td><span class="auth-badge auth-required">🔒 Required</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Page count summary -->
+    <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:1.5rem;" class="reveal">
+      <span class="badge badge-blue">📄 35 Total Pages</span>
+      <span class="badge badge-red">🔒 30 Auth Required</span>
+      <span class="badge badge-green">🌐 1 Public</span>
+      <span class="badge badge-purple">🤖 2 AI / ML Pages</span>
+      <span class="badge badge-gold">📊 5 Report Pages</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="nav-logo" style="margin-bottom:1rem">
+          <div class="nav-logo-icon">IMS</div>
+          <div class="nav-logo-text">
+            <div class="nav-logo-title">InvenTrack Pro</div>
+            <div class="nav-logo-sub">Oracle APEX · DBMS</div>
+          </div>
+        </a>
+        <p>Enterprise-grade inventory management system built on Oracle APEX with AI-powered demand forecasting, multi-warehouse support, and real-time analytics.</p>
+        <div class="tech-grid">
+          <span class="tech-badge"><span class="tech-dot"></span>Oracle APEX</span>
+          <span class="tech-badge red"><span class="tech-dot red"></span>PL/SQL</span>
+          <span class="tech-badge green"><span class="tech-dot green"></span>FastAPI</span>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Modules</h4>
+        <ul>
+          <li><a href="modules.html#products">Product Management</a></li>
+          <li><a href="modules.html#warehouse">Warehouse Management</a></li>
+          <li><a href="modules.html#supplier">Supplier Management</a></li>
+          <li><a href="modules.html#purchase">Purchase Orders</a></li>
+          <li><a href="modules.html#sales">Sales &amp; Orders</a></li>
+          <li><a href="modules.html#alerts">Alert System</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Database</h4>
+        <ul>
+          <li><a href="schema.html">Schema Browser</a></li>
+          <li><a href="er-diagram.html">ER Diagram</a></li>
+          <li><a href="sql-scripts.html">SQL Scripts</a></li>
+          <li><a href="sql-scripts.html#triggers">Triggers</a></li>
+          <li><a href="sql-scripts.html#views">Views</a></li>
+          <li><a href="sql-scripts.html#sequences">Sequences</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="api-docs.html">API Documentation</a></li>
+          <li><a href="forecasting.html">AI Forecasting</a></li>
+          <li><a href="installation.html">Installation Guide</a></li>
+          <li><a href="dashboard.html">Live Dashboard</a></li>
+          <li><a href="https://github.com" target="_blank">GitHub Repository</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2025 InvenTrack Pro · Enterprise Inventory Management System · Oracle APEX DBMS Project</span>
+      <div class="footer-tags">
+        <span class="footer-tag">Oracle APEX</span>
+        <span class="footer-tag">PL/SQL</span>
+        <span class="footer-tag">FastAPI</span>
+        <span class="footer-tag">GitHub Pages</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ============================================================
+     SCRIPTS
+     ============================================================ -->
+<script src="js/main.js"></script>
+
+<script>
+/* ── Installation Page: Verification Checklist with localStorage ── */
+(function () {
+  'use strict';
+
+  const STORAGE_KEY = 'inventrack_install_checklist';
+  const checklist   = document.getElementById('deployChecklist');
+  const progressBar = document.getElementById('checklistProgressBar');
+  const countEl     = document.getElementById('checklistCount');
+  const resetBtn    = document.getElementById('checklistReset');
+  const successEl   = document.getElementById('checklistSuccess');
+
+  if (!checklist) return;
+
+  const items = Array.from(checklist.querySelectorAll('.checklist-item'));
+  const total = items.length;
+
+  /* Load saved state */
+  function loadState() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    } catch {
+      return {};
+    }
+  }
+
+  /* Save state */
+  function saveState(state) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch { /* storage full or disabled */ }
+  }
+
+  /* Update progress bar and counter */
+  function updateProgress() {
+    const checked = items.filter(el => el.classList.contains('checked')).length;
+    const pct     = total > 0 ? (checked / total) * 100 : 0;
+    progressBar.style.width = pct + '%';
+    countEl.textContent     = checked + ' / ' + total;
+
+    if (checked === total && total > 0) {
+      successEl.style.display = 'block';
+      successEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } else {
+      successEl.style.display = 'none';
+    }
+  }
+
+  /* Apply saved state to DOM */
+  function applyState(state) {
+    items.forEach(item => {
+      const key = item.dataset.check;
+      if (state[key]) {
+        item.classList.add('checked');
+      } else {
+        item.classList.remove('checked');
+      }
+    });
+    updateProgress();
+  }
+
+  /* Init: load from storage */
+  applyState(loadState());
+
+  /* Click handler */
+  items.forEach(item => {
+    item.addEventListener('click', () => {
+      item.classList.toggle('checked');
+      const state = loadState();
+      state[item.dataset.check] = item.classList.contains('checked');
+      saveState(state);
+      updateProgress();
+
+      /* Subtle animation */
+      item.style.transform = 'scale(0.985)';
+      setTimeout(() => { item.style.transform = ''; }, 150);
+    });
+
+    /* Keyboard accessibility */
+    item.setAttribute('role', 'checkbox');
+    item.setAttribute('tabindex', '0');
+    item.setAttribute('aria-checked', item.classList.contains('checked') ? 'true' : 'false');
+    item.addEventListener('keydown', e => {
+      if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        item.click();
+      }
+    });
+  });
+
+  /* Reset button */
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      if (!confirm('Reset all checklist items?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      applyState({});
+    });
+  }
+})();
+
+/* ── Troubleshooting accordion (custom, dark variant) ── */
+(function () {
+  'use strict';
+  document.querySelectorAll('.trouble-header').forEach(header => {
+    header.addEventListener('click', () => {
+      const body    = header.nextElementSibling;
+      const isOpen  = header.classList.contains('open');
+      const group   = header.closest('.trouble-accordion');
+
+      /* Close all others in group */
+      if (group) {
+        group.querySelectorAll('.trouble-header').forEach(h => {
+          h.classList.remove('open');
+          const b = h.nextElementSibling;
+          if (b) b.classList.remove('open');
+        });
+      }
+
+      if (!isOpen) {
+        header.classList.add('open');
+        if (body) body.classList.add('open');
+      }
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

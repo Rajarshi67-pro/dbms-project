@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Database Schema | InvenTrack Pro — Oracle APEX IMS</title>
+  <meta name="description" content="Browse the complete Oracle database schema with 23 tables, 3 views, triggers, sequences and relationships for the Enterprise Inventory Management System.">
+  <link rel="stylesheet" href="css/main.css">
+  <style>
+    .schema-card {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 0.75rem;
+      transition: var(--transition);
+    }
+    .schema-card:hover { box-shadow: var(--shadow-md); }
+    .schema-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.1rem 1.5rem;
+      cursor: pointer;
+      transition: var(--transition-fast);
+      gap: 1rem;
+    }
+    .schema-card-header:hover { background: var(--gray-50); }
+    .schema-card-left { display: flex; align-items: center; gap: 1rem; flex: 1; min-width: 0; }
+    .schema-card-right { display: flex; align-items: center; gap: 0.75rem; flex-shrink: 0; }
+    .schema-table-icon {
+      width: 42px; height: 42px;
+      background: var(--blue-50);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .schema-table-name {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--blue-800);
+    }
+    .schema-table-meta { font-size: 0.78rem; color: var(--gray-500); margin-top: 0.15rem; }
+    .schema-expand-icon {
+      font-size: 0.7rem;
+      color: var(--gray-400);
+      transition: var(--transition-fast);
+      display: inline-block;
+    }
+    .schema-detail {
+      padding: 1.25rem 1.5rem;
+      border-top: 1px solid var(--gray-100);
+      background: var(--gray-50);
+    }
+    .schema-desc {
+      font-size: 0.875rem;
+      color: var(--gray-600);
+      line-height: 1.65;
+      margin-bottom: 0;
+    }
+    .schema-relations { margin-top: 0; }
+    .schema-relations-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--gray-700);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 0.35rem;
+    }
+    .schema-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .schema-stat-box {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      text-align: center;
+      transition: var(--transition);
+    }
+    .schema-stat-box:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .schema-stat-box-value {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--blue-700);
+      letter-spacing: -1px;
+      line-height: 1;
+      margin-bottom: 0.35rem;
+    }
+    .schema-stat-box-label { font-size: 0.78rem; color: var(--gray-500); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+    .tab-nav {
+      display: flex;
+      gap: 0.25rem;
+      background: var(--gray-100);
+      padding: 0.3rem;
+      border-radius: var(--radius-lg);
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+    .tab-nav-btn {
+      flex: 1;
+      min-width: 100px;
+      padding: 0.6rem 1rem;
+      border-radius: var(--radius-md);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--gray-600);
+      text-align: center;
+      cursor: pointer;
+      transition: var(--transition-fast);
+      border: none;
+      background: transparent;
+    }
+    .tab-nav-btn.active {
+      background: var(--white);
+      color: var(--blue-700);
+      box-shadow: var(--shadow-sm);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .er-mini {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+    }
+    .er-node {
+      background: var(--white);
+      border: 2px solid var(--blue-200);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      font-family: var(--font-mono);
+    }
+    .er-node-name { font-weight: 800; font-size: 0.88rem; color: var(--blue-800); margin-bottom: 0.5rem; border-bottom: 1px solid var(--gray-200); padding-bottom: 0.4rem; }
+    .er-field { font-size: 0.75rem; color: var(--gray-600); padding: 0.15rem 0; display: flex; justify-content: space-between; gap: 0.5rem; }
+    .er-field.pk { color: var(--blue-700); font-weight: 700; }
+    .er-field.fk { color: var(--red-600); }
+    .er-field-type { color: var(--gray-400); font-size: 0.7rem; }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">
+      <div class="nav-logo-icon">IMS</div>
+      <div class="nav-logo-text">
+        <div class="nav-logo-title">InvenTrack Pro</div>
+        <div class="nav-logo-sub">Oracle APEX · DBMS</div>
+      </div>
+    </a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="modules.html">Modules</a>
+      <a href="schema.html" class="active">Schema</a>
+      <a href="sql-scripts.html">SQL Scripts</a>
+      <a href="api-docs.html">API Docs</a>
+      <a href="forecasting.html">Forecasting</a>
+      <a href="installation.html">Install Guide</a>
+    </div>
+    <div class="nav-cta">
+      <a href="sql-scripts.html" class="btn btn-ghost btn-sm">📥 Download SQL</a>
+      <a href="dashboard.html" class="btn btn-primary btn-sm">Live Demo →</a>
+    </div>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">🏠 Home</a>
+  <a href="dashboard.html">📊 Dashboard</a>
+  <a href="modules.html">🧩 Modules</a>
+  <a href="schema.html">🗄️ Schema</a>
+  <a href="sql-scripts.html">📝 SQL Scripts</a>
+  <a href="api-docs.html">🔌 API Docs</a>
+  <a href="forecasting.html">🤖 Forecasting</a>
+  <a href="installation.html">⚙️ Install Guide</a>
+</div>
+
+<!-- Page Hero -->
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumb">
+      <a href="index.html">Home</a>
+      <span>›</span>
+      <span class="current">Database Schema</span>
+    </nav>
+    <div class="page-hero-title">🗄️ Database Schema</div>
+    <div class="page-hero-desc">Complete Oracle database schema with 23 tables, 3 views, 3 triggers, 9 sequences, and full relationship mapping.</div>
+    <div style="display:flex;gap:0.75rem;margin-top:1.5rem;flex-wrap:wrap">
+      <a href="sql-scripts.html" class="btn btn-primary btn-sm">📝 Browse SQL Scripts</a>
+      <a href="er-diagram.html" class="btn btn-ghost btn-sm">📐 ER Diagram</a>
+      <a href="sql-scripts.html#download" class="btn btn-ghost btn-sm">📥 Download schema.sql</a>
+    </div>
+  </div>
+</section>
+
+<!-- Main Content -->
+<section class="section-sm section-light">
+  <div class="container">
+
+    <!-- Stats -->
+    <div class="schema-stats-grid reveal">
+      <div class="schema-stat-box">
+        <div class="schema-stat-box-value" data-counter data-target="23">23</div>
+        <div class="schema-stat-box-label">Tables</div>
+      </div>
+      <div class="schema-stat-box">
+        <div class="schema-stat-box-value" data-counter data-target="3">3</div>
+        <div class="schema-stat-box-label">Views</div>
+      </div>
+      <div class="schema-stat-box">
+        <div class="schema-stat-box-value" data-counter data-target="3">3</div>
+        <div class="schema-stat-box-label">Triggers</div>
+      </div>
+      <div class="schema-stat-box">
+        <div class="schema-stat-box-value" data-counter data-target="9">9</div>
+        <div class="schema-stat-box-label">Sequences</div>
+      </div>
+      <div class="schema-stat-box">
+        <div class="schema-stat-box-value" data-counter data-target="15">15</div>
+        <div class="schema-stat-box-label">Foreign Keys</div>
+      </div>
+      <div class="schema-stat-box">
+        <div class="schema-stat-box-value" data-counter data-target="8">8</div>
+        <div class="schema-stat-box-label">Modules</div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tab-nav reveal">
+      <button class="tab-nav-btn active" id="tabTables" onclick="switchTab('tables')">🗄️ Tables (23)</button>
+      <button class="tab-nav-btn" id="tabViews" onclick="switchTab('views')">👁 Views (3)</button>
+      <button class="tab-nav-btn" id="tabTriggers" onclick="switchTab('triggers')">⚡ Triggers (3)</button>
+      <button class="tab-nav-btn" id="tabSequences" onclick="switchTab('sequences')">🔢 Sequences (9)</button>
+      <button class="tab-nav-btn" id="tabER" onclick="switchTab('er')">📐 Quick ER</button>
+    </div>
+
+    <!-- Tab: Tables -->
+    <div class="tab-panel active" id="panel-tables">
+      <!-- Search + Filter -->
+      <div style="display:flex;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap" class="reveal">
+        <div class="search-bar" style="flex:1;min-width:200px">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="schemaSearch" placeholder="Search tables, columns…" autocomplete="off">
+        </div>
+        <div class="filter-tabs">
+          <button class="filter-tab active" onclick="filterSchema('all')">All</button>
+          <button class="filter-tab" onclick="filterSchema('auth')">Auth</button>
+          <button class="filter-tab" onclick="filterSchema('inventory')">Inventory</button>
+          <button class="filter-tab" onclick="filterSchema('warehouse')">Warehouse</button>
+          <button class="filter-tab" onclick="filterSchema('supplier')">Supplier</button>
+          <button class="filter-tab" onclick="filterSchema('purchase')">Purchase</button>
+          <button class="filter-tab" onclick="filterSchema('sales')">Sales</button>
+          <button class="filter-tab" onclick="filterSchema('alerts')">Alerts</button>
+          <button class="filter-tab" onclick="filterSchema('forecast')">Forecast</button>
+          <button class="filter-tab" onclick="filterSchema('admin')">Admin</button>
+        </div>
+      </div>
+
+      <div id="schemaTables" class="reveal reveal-delay-1">
+        <!-- Populated by schema-browser.js -->
+        <div style="text-align:center;padding:3rem;color:var(--gray-400)">Loading schema…</div>
+      </div>
+    </div>
+
+    <!-- Tab: Views -->
+    <div class="tab-panel" id="panel-views">
+      <div id="viewsList" class="reveal">
+        <!-- Populated by schema-browser.js -->
+      </div>
+    </div>
+
+    <!-- Tab: Triggers -->
+    <div class="tab-panel" id="panel-triggers">
+      <div id="triggersList" class="reveal">
+        <!-- Populated by schema-browser.js -->
+      </div>
+    </div>
+
+    <!-- Tab: Sequences -->
+    <div class="tab-panel" id="panel-sequences">
+      <div class="card reveal">
+        <div class="code-block">
+          <div class="code-header">
+            <div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div>
+            <span class="code-filename">createSequences.sql</span>
+            <button class="code-copy-btn">Copy All</button>
+          </div>
+          <div class="code-body">
+            <pre><code><span class="sql-comment">-- ================================================
+-- SEQUENCES: Auto-increment primary keys
+-- Oracle SQL*Plus compatible
+-- ================================================</span>
+
+<span class="sql-keyword">CREATE SEQUENCE</span> <span class="sql-table">USER_SEQ</span>         <span class="sql-keyword">START WITH</span> <span class="sql-number">1</span> <span class="sql-keyword">INCREMENT BY</span> <span class="sql-number">1</span>;
+<span class="sql-keyword">CREATE SEQUENCE</span> <span class="sql-table">PRODUCT_SEQ</span>      <span class="sql-keyword">START WITH</span> <span class="sql-number">1</span> <span class="sql-keyword">INCREMENT BY</span> <span class="sql-number">1</span>;
+<span class="sql-keyword">CREATE SEQUENCE</span> <span class="sql-table">WAREHOUSE_SEQ</span>    <span class="sql-keyword">START WITH</span> <span class="sql-number">1</span> <span class="sql-keyword">INCREMENT BY</span> <span class="sql-number">1</span>;
+<span class="sql-keyword">CREATE SEQUENCE</span> <span class="sql-table">SUPPLIER_SEQ</span>     <span class="sql-keyword">START WITH</span> <span class="sql-number">1</span> <span class="sql-keyword">INCREMENT BY</span> <span class="sql-number">1</span>;
+<span class="sql-keyword">CREATE SEQUENCE</span> <span class="sql-table">ORDER_SEQ</span>        <span class="sql-keyword">START WITH</span> <span class="sql-number">1</span> <span class="sql-keyword">INCREMENT BY</span> <span class="sql-number">1</span>;
+<span class="sql-keyword">CREATE SEQUENCE</span> <span class="sql-table">ORDER_ITEM_SEQ</span>   <span class="sql-keyword">START WITH</span> <span class="sql-number">1</span> <span class="sql-keyword">INCREMENT BY</span> <span class="sql-number">1</span>;
+<span class="sql-keyword">CREATE SEQUENCE</span> <span class="sql-table">STOCK_MOVEMENT_SEQ</span> <span class="sql-keyword">START WITH</span> <span class="sql-number">1</span> <span class="sql-keyword">INCREMENT BY</span> <span class="sql-number">1</span>;
+<span class="sql-keyword">CREATE SEQUENCE</span> <span class="sql-table">CATEGORY_SEQ</span>     <span class="sql-keyword">START WITH</span> <span class="sql-number">1</span> <span class="sql-keyword">INCREMENT BY</span> <span class="sql-number">1</span>;
+<span class="sql-keyword">CREATE SEQUENCE</span> <span class="sql-table">PURCHASE_ORDER_SEQ</span> <span class="sql-keyword">START WITH</span> <span class="sql-number">1</span> <span class="sql-keyword">INCREMENT BY</span> <span class="sql-number">1</span>;
+<span class="sql-keyword">CREATE SEQUENCE</span> <span class="sql-table">INVENTORY_ALERT_SEQ</span> <span class="sql-keyword">START WITH</span> <span class="sql-number">1</span> <span class="sql-keyword">INCREMENT BY</span> <span class="sql-number">1</span>;</code></pre>
+          </div>
+        </div>
+        <div style="margin-top:1.5rem">
+          <h4 style="font-size:0.95rem;font-weight:700;color:var(--gray-800);margin-bottom:1rem">Sequence Summary</h4>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr><th>Sequence Name</th><th>Used In Table</th><th>Start</th><th>Increment</th><th>Usage</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="font-mono text-sm" style="color:var(--blue-700)">USER_SEQ</td><td>USERS</td><td>1</td><td>1</td><td><span class="badge badge-blue">USER_ID</span></td></tr>
+                <tr><td class="font-mono text-sm" style="color:var(--blue-700)">PRODUCT_SEQ</td><td>PRODUCTS</td><td>1</td><td>1</td><td><span class="badge badge-blue">PRODUCT_ID</span></td></tr>
+                <tr><td class="font-mono text-sm" style="color:var(--blue-700)">WAREHOUSE_SEQ</td><td>WAREHOUSES</td><td>1</td><td>1</td><td><span class="badge badge-blue">WAREHOUSE_ID</span></td></tr>
+                <tr><td class="font-mono text-sm" style="color:var(--blue-700)">SUPPLIER_SEQ</td><td>SUPPLIERS</td><td>1</td><td>1</td><td><span class="badge badge-blue">SUPPLIER_ID</span></td></tr>
+                <tr><td class="font-mono text-sm" style="color:var(--blue-700)">ORDER_SEQ</td><td>ORDERS</td><td>1</td><td>1</td><td><span class="badge badge-blue">ORDER_ID</span></td></tr>
+                <tr><td class="font-mono text-sm" style="color:var(--blue-700)">ORDER_ITEM_SEQ</td><td>ORDER_ITEMS</td><td>1</td><td>1</td><td><span class="badge badge-blue">ORDER_ITEM_ID</span></td></tr>
+                <tr><td class="font-mono text-sm" style="color:var(--blue-700)">STOCK_MOVEMENT_SEQ</td><td>STOCK_MOVEMENTS</td><td>1</td><td>1</td><td><span class="badge badge-blue">MOVEMENT_ID</span></td></tr>
+                <tr><td class="font-mono text-sm" style="color:var(--blue-700)">CATEGORY_SEQ</td><td>PRODUCT_CATEGORIES</td><td>1</td><td>1</td><td><span class="badge badge-blue">CATEGORY_ID</span></td></tr>
+                <tr><td class="font-mono text-sm" style="color:var(--blue-700)">PURCHASE_ORDER_SEQ</td><td>PURCHASE_ORDERS</td><td>1</td><td>1</td><td><span class="badge badge-blue">PURCHASE_ORDER_ID</span></td></tr>
+                <tr><td class="font-mono text-sm" style="color:var(--blue-700)">INVENTORY_ALERT_SEQ</td><td>INVENTORY_ALERTS</td><td>1</td><td>1</td><td><span class="badge badge-red">ALERT_ID</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: Quick ER -->
+    <div class="tab-panel" id="panel-er">
+      <div class="card reveal" style="margin-bottom:1.5rem">
+        <p style="font-size:0.9rem;color:var(--gray-600);margin-bottom:1.5rem">Quick entity overview — click <a href="er-diagram.html" style="color:var(--blue-600)">ER Diagram page</a> for full interactive SVG diagram.</p>
+        <div class="er-mini">
+          <div class="er-node">
+            <div class="er-node-name">🔐 USERS</div>
+            <div class="er-field pk"><span>USER_ID</span><span class="er-field-type">PK</span></div>
+            <div class="er-field"><span>FULL_NAME</span><span class="er-field-type">VARCHAR2</span></div>
+            <div class="er-field"><span>EMAIL</span><span class="er-field-type">UNIQUE</span></div>
+            <div class="er-field"><span>ROLE</span><span class="er-field-type">CHECK</span></div>
+          </div>
+          <div class="er-node">
+            <div class="er-node-name">📦 PRODUCTS</div>
+            <div class="er-field pk"><span>PRODUCT_ID</span><span class="er-field-type">PK</span></div>
+            <div class="er-field fk"><span>CATEGORY_ID</span><span class="er-field-type">FK</span></div>
+            <div class="er-field fk"><span>WAREHOUSE_ID</span><span class="er-field-type">FK</span></div>
+            <div class="er-field"><span>SKU, BARCODE</span><span class="er-field-type">UNIQUE</span></div>
+            <div class="er-field"><span>STOCK_QTY</span><span class="er-field-type">NUM</span></div>
+            <div class="er-field"><span>REORDER_LEVEL</span><span class="er-field-type">NUM</span></div>
+          </div>
+          <div class="er-node">
+            <div class="er-node-name">🏭 WAREHOUSES</div>
+            <div class="er-field pk"><span>WAREHOUSE_ID</span><span class="er-field-type">PK</span></div>
+            <div class="er-field"><span>WAREHOUSE_NAME</span><span class="er-field-type">VARCHAR2</span></div>
+            <div class="er-field"><span>LOCATION</span><span class="er-field-type">VARCHAR2</span></div>
+            <div class="er-field"><span>MANAGER_NAME</span><span class="er-field-type">VARCHAR2</span></div>
+          </div>
+          <div class="er-node">
+            <div class="er-node-name">🤝 SUPPLIERS</div>
+            <div class="er-field pk"><span>SUPPLIER_ID</span><span class="er-field-type">PK</span></div>
+            <div class="er-field"><span>SUPPLIER_NAME</span><span class="er-field-type">VARCHAR2</span></div>
+            <div class="er-field"><span>RATING</span><span class="er-field-type">NUMBER(2,1)</span></div>
+            <div class="er-field"><span>CITY, COUNTRY</span><span class="er-field-type">VARCHAR2</span></div>
+          </div>
+          <div class="er-node">
+            <div class="er-node-name">📋 PURCHASE_ORDERS</div>
+            <div class="er-field pk"><span>PURCHASE_ORDER_ID</span><span class="er-field-type">PK</span></div>
+            <div class="er-field fk"><span>SUPPLIER_ID</span><span class="er-field-type">FK</span></div>
+            <div class="er-field"><span>STATUS</span><span class="er-field-type">VARCHAR2</span></div>
+            <div class="er-field"><span>EXPECTED_DELIVERY</span><span class="er-field-type">DATE</span></div>
+          </div>
+          <div class="er-node">
+            <div class="er-node-name">🛒 ORDERS</div>
+            <div class="er-field pk"><span>ORDER_ID</span><span class="er-field-type">PK</span></div>
+            <div class="er-field fk"><span>USER_ID</span><span class="er-field-type">FK</span></div>
+            <div class="er-field"><span>STATUS</span><span class="er-field-type">VARCHAR2</span></div>
+            <div class="er-field"><span>TOTAL_AMOUNT</span><span class="er-field-type">NUMBER</span></div>
+          </div>
+          <div class="er-node">
+            <div class="er-node-name">📊 STOCK_MOVEMENTS</div>
+            <div class="er-field pk"><span>MOVEMENT_ID</span><span class="er-field-type">PK</span></div>
+            <div class="er-field fk"><span>PRODUCT_ID</span><span class="er-field-type">FK</span></div>
+            <div class="er-field"><span>MOVEMENT_TYPE</span><span class="er-field-type">IN/OUT</span></div>
+            <div class="er-field"><span>QUANTITY</span><span class="er-field-type">NUMBER</span></div>
+          </div>
+          <div class="er-node">
+            <div class="er-node-name">⚠️ INVENTORY_ALERTS</div>
+            <div class="er-field pk"><span>ALERT_ID</span><span class="er-field-type">PK</span></div>
+            <div class="er-field fk"><span>PRODUCT_ID</span><span class="er-field-type">FK</span></div>
+            <div class="er-field"><span>ALERT_TYPE</span><span class="er-field-type">VARCHAR2</span></div>
+            <div class="er-field"><span>MESSAGE</span><span class="er-field-type">VARCHAR2</span></div>
+          </div>
+          <div class="er-node">
+            <div class="er-node-name">🤖 DEMAND_FORECASTS</div>
+            <div class="er-field pk"><span>FORECAST_ID</span><span class="er-field-type">PK</span></div>
+            <div class="er-field fk"><span>PRODUCT_ID</span><span class="er-field-type">FK</span></div>
+            <div class="er-field"><span>FORECAST_MONTH</span><span class="er-field-type">VARCHAR2</span></div>
+            <div class="er-field"><span>PREDICTED_DEMAND</span><span class="er-field-type">NUMBER</span></div>
+          </div>
+          <div class="er-node">
+            <div class="er-node-name">📝 AUDIT_LOGS</div>
+            <div class="er-field pk"><span>LOG_ID</span><span class="er-field-type">PK</span></div>
+            <div class="er-field fk"><span>USER_ID</span><span class="er-field-type">FK</span></div>
+            <div class="er-field"><span>ACTION</span><span class="er-field-type">VARCHAR2</span></div>
+            <div class="er-field"><span>ACTION_DATE</span><span class="er-field-type">DATE</span></div>
+          </div>
+        </div>
+        <div style="margin-top:1.5rem;padding:1rem;background:var(--blue-50);border-radius:var(--radius-md);border:1px solid var(--blue-100)">
+          <strong style="color:var(--blue-700)">Legend:</strong>
+          <span style="font-family:var(--font-mono);font-size:0.8rem;color:var(--blue-700);margin-left:0.75rem">🔵 PK = Primary Key</span>
+          <span style="font-family:var(--font-mono);font-size:0.8rem;color:var(--red-600);margin-left:0.75rem">🔴 FK = Foreign Key (Reference)</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="nav-logo" style="margin-bottom:1rem">
+          <div class="nav-logo-icon">IMS</div>
+          <div class="nav-logo-text">
+            <div class="nav-logo-title">InvenTrack Pro</div>
+            <div class="nav-logo-sub">Oracle APEX · DBMS</div>
+          </div>
+        </a>
+        <p>Enterprise-grade inventory management system built on Oracle APEX with AI-powered demand forecasting, multi-warehouse support, and real-time analytics.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Schema</h4>
+        <ul>
+          <li><a href="schema.html">Tables</a></li>
+          <li><a href="schema.html#views">Views</a></li>
+          <li><a href="schema.html#triggers">Triggers</a></li>
+          <li><a href="schema.html#sequences">Sequences</a></li>
+          <li><a href="er-diagram.html">ER Diagram</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="dashboard.html">Dashboard</a></li>
+          <li><a href="modules.html">Modules</a></li>
+          <li><a href="sql-scripts.html">SQL Scripts</a></li>
+          <li><a href="installation.html">Install Guide</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="api-docs.html">API Docs</a></li>
+          <li><a href="forecasting.html">Forecasting</a></li>
+          <li><a href="https://github.com" target="_blank">GitHub Repo</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2025 InvenTrack Pro · Enterprise Inventory Management System · Oracle APEX DBMS Project</span>
+      <div class="footer-tags">
+        <span class="footer-tag">Oracle APEX</span>
+        <span class="footer-tag">PL/SQL</span>
+        <span class="footer-tag">GitHub Pages</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+<script src="js/schema-browser.js"></script>
+<script>
+function switchTab(tab) {
+  ['tables','views','triggers','sequences','er'].forEach(t => {
+    document.getElementById('panel-' + t).classList.toggle('active', t === tab);
+    document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+  });
+}
+// Init filter tab styling
+document.querySelectorAll('.filter-tab').forEach(t => {
+  t.addEventListener('click', () => {
+    document.querySelectorAll('.filter-tab').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>

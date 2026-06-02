@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="InvenTrack Pro — Enterprise Inventory Management System built on Oracle APEX with AI-powered demand forecasting, multi-warehouse support, and real-time analytics." />
+  <meta name="keywords" content="Oracle APEX, Inventory Management, DBMS, PL/SQL, Enterprise, FastAPI, AI Forecasting" />
+  <meta name="author" content="InvenTrack Pro Team" />
+  <meta property="og:title" content="InvenTrack Pro — Enterprise Inventory Intelligence Platform" />
+  <meta property="og:description" content="AI-powered multi-warehouse inventory management built on Oracle APEX." />
+  <meta property="og:type" content="website" />
+  <title>InvenTrack Pro — Enterprise Inventory Intelligence Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="css/main.css" />
+  <style>
+    /* ── Index-page specific styles ── */
+
+    /* Stats Strip */
+    .stats-strip {
+      background: var(--blue-700);
+      background: linear-gradient(90deg, var(--blue-900) 0%, var(--blue-700) 50%, var(--blue-900) 100%);
+      border-top: 1px solid rgba(255,255,255,0.06);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      padding: 2.5rem 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .stats-strip::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 120px,
+        rgba(255,255,255,0.02) 120px,
+        rgba(255,255,255,0.02) 121px
+      );
+    }
+    .stats-strip-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2rem;
+      position: relative;
+      z-index: 1;
+    }
+    .stat-item {
+      text-align: center;
+      position: relative;
+    }
+    .stat-item:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      right: 0; top: 10%;
+      height: 80%;
+      width: 1px;
+      background: rgba(255,255,255,0.1);
+    }
+    .stat-number {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 900;
+      color: var(--white);
+      line-height: 1;
+      letter-spacing: -2px;
+      background: linear-gradient(135deg, #93c5fd, #3b82f6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+    }
+    .stat-label {
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.5);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+    .stat-icon {
+      font-size: 1.6rem;
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+
+    /* Tech Stack */
+    .tech-stack-section {
+      background: var(--white);
+      padding: 6rem 2rem;
+    }
+    .tech-cols {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      margin-top: 3.5rem;
+    }
+    .tech-col-card {
+      background: var(--gray-50);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    .tech-col-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+    }
+    .tech-col-card.col-blue::before { background: var(--gradient-primary); }
+    .tech-col-card.col-red::before { background: var(--gradient-danger); }
+    .tech-col-card.col-green::before { background: linear-gradient(135deg, #059669, #10b981); }
+    .tech-col-card:hover {
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-4px);
+      border-color: var(--blue-300);
+    }
+    .tech-col-icon {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+    }
+    .tech-col-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin-bottom: 0.4rem;
+    }
+    .tech-col-subtitle {
+      font-size: 0.8rem;
+      color: var(--gray-500);
+      margin-bottom: 1.5rem;
+    }
+    .tech-item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+    .tech-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--gray-700);
+      padding: 0.5rem 0.75rem;
+      background: var(--white);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--gray-200);
+      transition: var(--transition-fast);
+    }
+    .tech-item:hover {
+      border-color: var(--blue-300);
+      background: var(--blue-50);
+      color: var(--blue-700);
+    }
+    .tech-item-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dot-blue { background: var(--blue-500); }
+    .dot-red { background: var(--red-600); }
+    .dot-green { background: var(--green); }
+
+    /* Roles Section */
+    .roles-section {
+      background: var(--blue-950);
+      padding: 6rem 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .roles-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(37,99,235,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(37,99,235,0.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+    .roles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+      margin-top: 3.5rem;
+      position: relative;
+      z-index: 1;
+    }
+    .role-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+      cursor: default;
+    }
+    .role-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 3px;
+      opacity: 0;
+      transition: var(--transition);
+    }
+    .role-card.role-admin::after { background: linear-gradient(90deg, var(--blue-500), var(--blue-400)); }
+    .role-card.role-manager::after { background: linear-gradient(90deg, var(--green), #34d399); }
+    .role-card.role-supplier::after { background: linear-gradient(90deg, var(--gold), #fbbf24); }
+    .role-card.role-exec::after { background: linear-gradient(90deg, var(--purple), #a78bfa); }
+    .role-card.role-customer::after { background: linear-gradient(90deg, var(--red-500), var(--red-400)); }
+    .role-card:hover { 
+      border-color: rgba(37,99,235,0.3); 
+      background: rgba(255,255,255,0.06);
+      transform: translateY(-6px);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    }
+    .role-card:hover::after { opacity: 1; }
+    .role-avatar {
+      width: 56px; height: 56px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      margin-bottom: 1.25rem;
+      flex-shrink: 0;
+    }
+    .role-avatar.bg-blue { background: rgba(37,99,235,0.2); border: 1px solid rgba(37,99,235,0.3); }
+    .role-avatar.bg-green { background: rgba(16,185,129,0.2); border: 1px solid rgba(16,185,129,0.3); }
+    .role-avatar.bg-gold { background: rgba(245,158,11,0.2); border: 1px solid rgba(245,158,11,0.3); }
+    .role-avatar.bg-purple { background: rgba(139,92,246,0.2); border: 1px solid rgba(139,92,246,0.3); }
+    .role-avatar.bg-red { background: rgba(192,57,43,0.2); border: 1px solid rgba(192,57,43,0.3); }
+    .role-name {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 0.35rem;
+    }
+    .role-badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.15rem 0.6rem;
+      border-radius: var(--radius-full);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 0.9rem;
+    }
+    .badge-blue { background: rgba(37,99,235,0.2); color: var(--blue-300); border: 1px solid rgba(37,99,235,0.3); }
+    .badge-green { background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+    .badge-gold { background: rgba(245,158,11,0.2); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
+    .badge-purple { background: rgba(139,92,246,0.2); color: #a78bfa; border: 1px solid rgba(139,92,246,0.3); }
+    .badge-red { background: rgba(192,57,43,0.2); color: var(--red-400); border: 1px solid rgba(192,57,43,0.3); }
+    .role-desc {
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.5);
+      line-height: 1.6;
+      margin-bottom: 1rem;
+    }
+    .role-perms {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .role-perm {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.4);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .role-perm::before { content: '✓'; color: var(--green); font-size: 0.7rem; font-weight: 700; }
+
+    /* DB Preview Section */
+    .db-preview-section {
+      background: var(--blue-900);
+      padding: 6rem 2rem;
+    }
+    .db-table-wrapper {
+      overflow-x: auto;
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: var(--shadow-xl);
+      margin-top: 3.5rem;
+    }
+    .db-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+    }
+    .db-table thead tr {
+      background: rgba(37,99,235,0.15);
+      border-bottom: 1px solid rgba(37,99,235,0.3);
+    }
+    .db-table thead th {
+      padding: 1rem 1.25rem;
+      text-align: left;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--blue-300);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      white-space: nowrap;
+    }
+    .db-table tbody tr {
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      transition: var(--transition-fast);
+    }
+    .db-table tbody tr:last-child { border-bottom: none; }
+    .db-table tbody tr:hover { background: rgba(37,99,235,0.08); }
+    .db-table td {
+      padding: 1rem 1.25rem;
+      color: rgba(255,255,255,0.8);
+      vertical-align: top;
+    }
+    .db-table-name {
+      font-weight: 700;
+      color: var(--blue-300);
+      letter-spacing: 0.5px;
+    }
+    .db-col-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px; height: 28px;
+      background: rgba(37,99,235,0.2);
+      border: 1px solid rgba(37,99,235,0.3);
+      border-radius: var(--radius-sm);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--blue-300);
+    }
+    .db-keys {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .db-key {
+      font-size: 0.72rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: rgba(255,255,255,0.55);
+      white-space: nowrap;
+    }
+    .db-key.pk { background: rgba(245,158,11,0.15); border-color: rgba(245,158,11,0.3); color: #fbbf24; }
+    .db-key.fk { background: rgba(139,92,246,0.15); border-color: rgba(139,92,246,0.3); color: #a78bfa; }
+    .db-type-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.72rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: var(--radius-full);
+      font-weight: 600;
+    }
+    .db-type-core { background: rgba(37,99,235,0.15); color: var(--blue-300); border: 1px solid rgba(37,99,235,0.25); }
+    .db-type-trans { background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.25); }
+    .db-type-alert { background: rgba(192,57,43,0.15); color: var(--red-400); border: 1px solid rgba(192,57,43,0.25); }
+
+    /* CTA Section */
+    .cta-section {
+      background: var(--gradient-hero);
+      padding: 7rem 2rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(37,99,235,0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(37,99,235,0.06) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+    .cta-orb-1 {
+      position: absolute;
+      width: 500px; height: 500px;
+      border-radius: 50%;
+      background: var(--blue-500);
+      filter: blur(120px);
+      opacity: 0.1;
+      top: -200px; right: -100px;
+    }
+    .cta-orb-2 {
+      position: absolute;
+      width: 400px; height: 400px;
+      border-radius: 50%;
+      background: var(--red-600);
+      filter: blur(100px);
+      opacity: 0.08;
+      bottom: -150px; left: -100px;
+    }
+    .cta-content {
+      position: relative;
+      z-index: 2;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+    .cta-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(37,99,235,0.15);
+      border: 1px solid rgba(37,99,235,0.3);
+      color: var(--blue-300);
+      padding: 0.4rem 1rem;
+      border-radius: var(--radius-full);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+    .cta-title {
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 900;
+      color: var(--white);
+      letter-spacing: -2px;
+      line-height: 1.1;
+      margin-bottom: 1.25rem;
+    }
+    .cta-desc {
+      font-size: 1.05rem;
+      color: rgba(255,255,255,0.6);
+      line-height: 1.7;
+      margin-bottom: 2.5rem;
+    }
+    .cta-buttons {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .cta-meta {
+      margin-top: 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+    .cta-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.4);
+      font-weight: 500;
+    }
+    .cta-meta-item span { font-size: 1rem; }
+
+    /* Mobile menu */
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      top: var(--header-height);
+      left: 0; right: 0;
+      background: rgba(6,13,31,0.98);
+      backdrop-filter: blur(20px);
+      padding: 1rem;
+      z-index: 999;
+      flex-direction: column;
+      gap: 0.25rem;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      transform: translateY(-100%);
+      transition: transform 0.3s ease;
+    }
+    .mobile-menu.open {
+      display: flex;
+      transform: translateY(0);
+    }
+    .mobile-menu a {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-md);
+      color: rgba(255,255,255,0.8);
+      font-weight: 500;
+      font-size: 0.95rem;
+      transition: var(--transition-fast);
+    }
+    .mobile-menu a:hover, .mobile-menu a.active {
+      background: rgba(37,99,235,0.15);
+      color: var(--white);
+    }
+
+    /* Footer */
+    footer {
+      background: var(--blue-950);
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding: 4rem 2rem 2rem;
+    }
+    .footer-inner { max-width: 1400px; margin: 0 auto; }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 3rem;
+      margin-bottom: 3rem;
+    }
+    .footer-brand p {
+      font-size: 0.875rem;
+      color: rgba(255,255,255,0.45);
+      line-height: 1.7;
+      margin-bottom: 1.5rem;
+      max-width: 320px;
+    }
+    .tech-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .tech-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.25rem 0.7rem;
+      border-radius: var(--radius-full);
+      background: rgba(37,99,235,0.15);
+      border: 1px solid rgba(37,99,235,0.25);
+      color: var(--blue-300);
+    }
+    .tech-badge.red { background: rgba(192,57,43,0.15); border-color: rgba(192,57,43,0.25); color: var(--red-400); }
+    .tech-badge.green { background: rgba(16,185,129,0.15); border-color: rgba(16,185,129,0.25); color: #34d399; }
+    .tech-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .tech-dot.red { background: var(--red-400); }
+    .tech-dot.green { background: #34d399; }
+    .footer-col h4 {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--white);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 1.25rem;
+    }
+    .footer-col ul { display: flex; flex-direction: column; gap: 0.6rem; }
+    .footer-col ul li a {
+      font-size: 0.875rem;
+      color: rgba(255,255,255,0.45);
+      transition: var(--transition-fast);
+    }
+    .footer-col ul li a:hover { color: var(--blue-300); }
+    .footer-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding-top: 2rem;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    .footer-copy { font-size: 0.78rem; color: rgba(255,255,255,0.3); }
+    .footer-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .footer-tag {
+      font-size: 0.7rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: var(--radius-full);
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: rgba(255,255,255,0.35);
+    }
+
+    /* Scroll Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+
+    /* Hero stat override for 4-col */
+    .hero-stats-4 {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .tech-cols { grid-template-columns: 1fr; gap: 1.25rem; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 768px) {
+      .nav-links, .nav-cta { display: none; }
+      .nav-toggle { display: flex; }
+      .stats-strip-inner { grid-template-columns: repeat(2, 1fr); }
+      .stat-item:nth-child(2)::after { display: none; }
+      .roles-grid { grid-template-columns: 1fr 1fr; }
+      .footer-grid { grid-template-columns: 1fr; gap: 2rem; }
+      .hero-stats-4 { grid-template-columns: repeat(2, 1fr); }
+      .hero-content { grid-template-columns: 1fr; }
+      .hero-visual { display: none; }
+      .cta-meta { flex-direction: column; gap: 0.75rem; }
+    }
+    @media (max-width: 480px) {
+      .roles-grid { grid-template-columns: 1fr; }
+      .stats-strip-inner { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ================================================================
+     NAVBAR
+     ================================================================ -->
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">
+      <div class="nav-logo-icon">IMS</div>
+      <div class="nav-logo-text">
+        <div class="nav-logo-title">InvenTrack Pro</div>
+        <div class="nav-logo-sub">Oracle APEX · DBMS</div>
+      </div>
+    </a>
+    <div class="nav-links">
+      <a href="index.html" class="active">Home</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="modules.html">Modules</a>
+      <a href="schema.html">Schema</a>
+      <a href="sql-scripts.html">SQL Scripts</a>
+      <a href="api-docs.html">API Docs</a>
+      <a href="forecasting.html">Forecasting</a>
+      <a href="installation.html">Install Guide</a>
+    </div>
+    <div class="nav-cta">
+      <a href="schema.html" class="btn btn-ghost btn-sm">Browse DB</a>
+      <a href="dashboard.html" class="btn btn-primary btn-sm">Live Demo →</a>
+    </div>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">🏠 Home</a>
+  <a href="dashboard.html">📊 Dashboard</a>
+  <a href="modules.html">🧩 Modules</a>
+  <a href="schema.html">🗄️ Schema</a>
+  <a href="sql-scripts.html">📝 SQL Scripts</a>
+  <a href="api-docs.html">🔌 API Docs</a>
+  <a href="forecasting.html">🤖 Forecasting</a>
+  <a href="installation.html">⚙️ Install Guide</a>
+</div>
+
+<!-- ================================================================
+     HERO SECTION
+     ================================================================ -->
+<section class="hero" id="hero">
+  <!-- Canvas Particles -->
+  <canvas id="particles-canvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;"></canvas>
+
+  <!-- Grid Background -->
+  <div class="hero-bg-grid"></div>
+
+  <!-- Ambient orbs -->
+  <div class="hero-orbs">
+    <div class="hero-orb hero-orb-1"></div>
+    <div class="hero-orb hero-orb-2"></div>
+    <div class="hero-orb hero-orb-3"></div>
+  </div>
+
+  <div class="hero-content">
+    <!-- Left: Text content -->
+    <div class="hero-text">
+      <div class="hero-badge">
+        <span class="dot"></span>
+        Oracle APEX · DBMS Project
+      </div>
+
+      <h1 class="hero-title">
+        Enterprise <span class="highlight">Inventory</span><br/>
+        <span class="highlight-red">Intelligence</span> Platform
+      </h1>
+
+      <p class="hero-desc">
+        A production-grade inventory management system built on Oracle APEX with AI-powered demand forecasting,
+        real-time multi-warehouse tracking, PL/SQL automation, and a Python FastAPI microservice for intelligent
+        stock predictions using XGBoost, ARIMA, and Prophet models.
+      </p>
+
+      <div class="hero-actions">
+        <a href="dashboard.html" class="btn btn-primary btn-xl">Explore Dashboard →</a>
+        <a href="schema.html" class="btn btn-outline btn-xl">Browse Schema</a>
+      </div>
+
+      <!-- Stats row -->
+      <div class="hero-stats hero-stats-4">
+        <div class="hero-stat">
+          <div class="hero-stat-value">23</div>
+          <div class="hero-stat-label">DB Tables</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-value">44</div>
+          <div class="hero-stat-label">SQL Scripts</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-value">5</div>
+          <div class="hero-stat-label">User Roles</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-value">8</div>
+          <div class="hero-stat-label">Modules</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Dashboard preview card -->
+    <div class="hero-visual">
+      <div class="hero-dashboard-card">
+        <div class="hero-card-header">
+          <div class="hero-card-title">📊 Live Dashboard</div>
+          <span class="status-dot-live">Live</span>
+        </div>
+
+        <!-- 4 KPI Boxes -->
+        <div class="hero-kpi-grid">
+          <div class="hero-kpi kpi-blue">
+            <div class="hero-kpi-value">1,247</div>
+            <div class="hero-kpi-label">Total Products</div>
+          </div>
+          <div class="hero-kpi kpi-red">
+            <div class="hero-kpi-value">23</div>
+            <div class="hero-kpi-label">⚠ Low Stock Alerts</div>
+          </div>
+          <div class="hero-kpi kpi-green">
+            <div class="hero-kpi-value">₹48.7L</div>
+            <div class="hero-kpi-label">💰 Revenue (MTD)</div>
+          </div>
+          <div class="hero-kpi kpi-gold">
+            <div class="hero-kpi-value">156</div>
+            <div class="hero-kpi-label">📦 Orders Today</div>
+          </div>
+        </div>
+
+        <!-- Mini Bar Chart -->
+        <div style="padding: 0.25rem 0;">
+          <div style="font-size:0.7rem;color:rgba(255,255,255,0.35);margin-bottom:0.5rem;display:flex;justify-content:space-between;">
+            <span>Monthly Stock Movement</span>
+            <span style="color:var(--blue-400);">▲ 18.2%</span>
+          </div>
+          <div class="hero-bar-chart">
+            <div class="hero-bar"></div>
+            <div class="hero-bar"></div>
+            <div class="hero-bar"></div>
+            <div class="hero-bar"></div>
+            <div class="hero-bar"></div>
+            <div class="hero-bar"></div>
+            <div class="hero-bar"></div>
+            <div class="hero-bar"></div>
+            <div class="hero-bar"></div>
+            <div class="hero-bar"></div>
+            <div class="hero-bar"></div>
+            <div class="hero-bar"></div>
+          </div>
+          <div class="hero-chart-label">Jan · Feb · Mar · Apr · May · Jun · Jul · Aug · Sep · Oct · Nov · Dec</div>
+        </div>
+
+        <!-- Bottom info -->
+        <div style="margin-top:1rem;padding-top:0.75rem;border-top:1px solid rgba(255,255,255,0.06);display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:0.72rem;color:rgba(255,255,255,0.3);">3 Warehouses Active</span>
+          <span style="font-size:0.72rem;color:var(--green);font-weight:600;">● System Healthy</span>
+        </div>
+      </div>
+    </div>
+  </div><!-- end hero-content -->
+
+  <!-- Scroll indicator -->
+  <div style="position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);z-index:5;text-align:center;animation:bounce 2s ease-in-out infinite;">
+    <div style="font-size:0.72rem;color:rgba(255,255,255,0.3);letter-spacing:2px;text-transform:uppercase;margin-bottom:0.5rem;">Scroll</div>
+    <div style="width:1px;height:40px;background:linear-gradient(to bottom,rgba(255,255,255,0.3),transparent);margin:0 auto;"></div>
+  </div>
+</section>
+
+<style>
+  @keyframes bounce {
+    0%,100%{transform:translateX(-50%) translateY(0);}
+    50%{transform:translateX(-50%) translateY(8px);}
+  }
+</style>
+
+<!-- ================================================================
+     STATS STRIP
+     ================================================================ -->
+<div class="stats-strip" id="stats">
+  <div class="stats-strip-inner">
+    <div class="stat-item reveal">
+      <span class="stat-icon">🗄️</span>
+      <div class="stat-number" data-counter data-target="23">0</div>
+      <div class="stat-label">Database Tables</div>
+    </div>
+    <div class="stat-item reveal reveal-delay-1">
+      <span class="stat-icon">📝</span>
+      <div class="stat-number" data-counter data-target="44">0</div>
+      <div class="stat-label">SQL Scripts</div>
+    </div>
+    <div class="stat-item reveal reveal-delay-2">
+      <span class="stat-icon">🧩</span>
+      <div class="stat-number" data-counter data-target="8">0</div>
+      <div class="stat-label">Core Modules</div>
+    </div>
+    <div class="stat-item reveal reveal-delay-3">
+      <span class="stat-icon">👥</span>
+      <div class="stat-number" data-counter data-target="5">0</div>
+      <div class="stat-label">User Roles</div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     FEATURES / MODULES SECTION
+     ================================================================ -->
+<section class="section section-dark" id="modules">
+  <div class="container">
+    <div class="section-header centered reveal">
+      <span class="section-label">⚡ Core Modules</span>
+      <h2 class="section-title">Everything Your Enterprise Needs</h2>
+      <p class="section-desc">
+        Eight tightly integrated modules covering the complete inventory lifecycle — from procurement to delivery —
+        with real-time alerts, AI forecasting, and enterprise-grade reporting built in.
+      </p>
+    </div>
+
+    <div class="feature-grid">
+      <!-- Module 1 -->
+      <div class="feature-card reveal">
+        <div class="card-icon">📦</div>
+        <div class="card-title">Product Management</div>
+        <div class="card-desc">
+          Manage SKUs, barcodes, QR codes, product images, and category hierarchies. Supports bulk import/export,
+          unit of measure conversions, custom attributes, and complete product lifecycle from active to discontinued.
+        </div>
+        <div style="margin-top:1.25rem;display:flex;flex-wrap:wrap;gap:0.4rem;">
+          <span style="font-size:0.7rem;padding:0.2rem 0.5rem;background:rgba(37,99,235,0.15);border:1px solid rgba(37,99,235,0.25);border-radius:4px;color:var(--blue-300);">SKU Tracking</span>
+          <span style="font-size:0.7rem;padding:0.2rem 0.5rem;background:rgba(37,99,235,0.15);border:1px solid rgba(37,99,235,0.25);border-radius:4px;color:var(--blue-300);">Barcode/QR</span>
+          <span style="font-size:0.7rem;padding:0.2rem 0.5rem;background:rgba(37,99,235,0.15);border:1px solid rgba(37,99,235,0.25);border-radius:4px;color:var(--blue-300);">Categories</span>
+        </div>
+        <a href="modules.html#products" style="display:inline-flex;align-items:center;gap:0.4rem;margin-top:1.25rem;font-size:0.8rem;color:var(--blue-400);font-weight:600;transition:var(--transition-fast);">View Module →</a>
+      </div>
+
+      <!-- Module 2 -->
+      <div class="feature-card reveal reveal-delay-1">
+        <div class="card-icon card-icon-green">🏭</div>
+        <div class="card-title">Warehouse Management</div>
+        <div class="card-desc">
+          Multi-warehouse operations with rack, bin, and zone-level tracking. Monitor capacity utilization,
+          set storage rules, manage inter-warehouse transfers, and visualize floor layouts with real-time
+          occupancy dashboards.
+        </div>
+        <div style="margin-top:1.25rem;display:flex;flex-wrap:wrap;gap:0.4rem;">
+          <span style="font-size:0.7rem;padding:0.2rem 0.5rem;background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.25);border-radius:4px;color:#34d399;">Multi-Site</span>
+          <span style="font-size:0.7rem;padding:0.2rem 0.5rem;background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.25);border-radius:4px;color:#34d399;">Rack/Bin</span>
+          <span style="font-size:0.7rem;padding:0.2rem 0.5rem;background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.25);border-radius:4px;color:#34d399;">Capacity</span>
+        </div>
+        <a href="modules.html#warehouse" style="display:inline-flex;align-items:center;gap:0.4rem;margin-top:1.25rem;font-size:0.8rem;color:#34d399;font-weight:600;">View Module →</a>
+      </div>
+
+      <!-- Module 3 -->
+      <div class="feature-card reveal reveal-delay-2">
+        <div class="card-icon card-icon-gold">🏪</div>
+        <div class="card-title">Supplier Management</div>
+        <div class="card-desc">
+          Maintain comprehensive supplier profiles with performance ratings, SLA contracts, and on-time delivery
+          scorecards. Compare supplier pricing, track payment terms, and receive AI-assisted supplier
+          recommendations based on historical reliability.
+        </div>
+        <div style="margin-top:1.25rem;display:flex;flex-wrap:wrap;gap:0.4rem;">
+          <span style="font-size:0.7rem;padding:0.2rem 0.5rem;background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.25);border-radius:4px;color:#fbbf24;">Ratings</span>
+          <span style="font-size:0.7rem;padding:0.2rem 0.5rem;background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.25);border-radius:4px;color:#fbbf24;">Contracts</span>
+          <span style="font-size:0.7rem;padding:0.2rem 0.5rem;background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.25);border-radius:4px;color:#fbbf24;">KPI Dashboard</span>
+        </div>
+        <a href="modules.html#supplier" style="display:inline-flex;align-items:center;gap:0.4rem;margin-top:1.25rem;font-size:0.8rem;color:#fbbf24;font-weight:600;">View Module →</a>
+      </div>
+
+      <!-- Module 4 -->
+      <div class="feature-card reveal">
+        <div class="card-icon card-icon-red">🛒</div>
+        <div class="card-title">Purchase Orders</div>
+        <div class="card-desc">
+          Full PO lifecycle from Draft → Pending Approval → Approved → Shipped → Delivered.
+          Multi-level approval workflows, GRN (Goods Received Note) matching, invoice reconciliation,
+          and automated reorder triggers based on stock thresholds.
+        </div>
+        <div style="margin-top:1.25rem;display:flex;flex-wrap:wrap;gap:0.4rem;">
+          <span style="font-size:0.7rem;padding:0.2rem 0.5rem;background:rgba(192,57,43,0.15);border:1px solid rgba(192,57,43,0.25);border-radius:4px;color:var(--red-400);">Workflows</span>
+          <span style="font-size:0.7rem;padding:0.2rem 0.5rem;background:rgba(192,57,43,0.15);border:1px solid rgba(192,57,43,0.25);border-radius:4px;color:var(--red-400);">GRN Matching</span>
+          <span style="font-size:0.7rem;padding:0.2rem 0.5rem;background:rgba(192,57,43,0.15);border:1px solid rgba(192,57,43,0.25);border-radius:4px;color:var(--red-400);">Auto Reorder</span>
+        </div>
+        <a href="modules.html#purchase" style="display:inline-flex;align-items:center;gap:0.4rem;margin-top:1.25rem;font-size:0.8rem;color:var(--red-400);font-weight:600;">View Module →</a>
+      </div>
+
+      <!-- Module 5 -->
+      <div class="feature-card reveal reveal-delay-1">
+        <div class="card-icon card-icon-purple">📊</div>
+        <div class="card-title">Sales &amp; Orders</div>
+        <div class="card-desc">
+          End-to-end customer order management — from order placement to shipment and returns.
+          Integrated invoicing with GST support, partial delivery handling, courier tracking integration,
+          and automated customer notification workflows.
+        </div>
+        <div style="margin-top:1.25rem;display:flex;flex-wrap:wrap;gap:0.4rem;">
+          <span style="font-size:0.7rem;padding:0.2rem 0.5rem;background:rgba(139,92,246,0.15);border:1px solid rgba(139,92,246,0.25);border-radius:4px;color:#a78bfa;">Invoicing</span>
+          <span style="font-size:0.7rem;padding:0.2rem 0.5rem;background:rgba(139,92,246,0.15);border:1px solid rgba(139,92,246,0.25);border-radius:4px;color:#a78bfa;">Shipment</span>
+          <span style="font-size:0.7rem;padding:0.2rem 0.5rem;background:rgba(139,92,246,0.15);border:1px solid rgba(139,92,246,0.25);border-radius:4px;color:#a78bfa;">Returns</span>
+        </div>
+        <a href="modules.html#sales" style="display:inline-flex;align-items:center;gap:0.4rem;margin-top:1.25rem;font-size:0.8rem;color:#a78bfa;font-weight:600;">View Module →</a>
+      </div>
+
+      <!-- Module 6 -->
+      <div class="feature-card reveal reveal-delay-2">
+        <div class="card-icon card-icon-red">🔔</div>
+        <div class="card-title">Alert System</div>
+        <div class="card-desc">
+          Rule-based alert engine with configurable thresholds. Triggers for low stock, overstock,
+          near-expiry items, delayed shipments, and supplier SLA breaches. Alerts delivered via APEX
+          notifications, email, and in-app dashboards with severity classification.
+        </div>
+        <div style="margin-top:1.25rem;display:flex;flex-wrap:wrap;gap:0.4rem;">
+          <span style="font-size:0.7rem;padding:0.2rem 0.5rem;background:rgba(192,57,43,0.15);border:1px solid rgba(192,57,43,0.25);border-radius:4px;color:var(--red-400);">Low Stock</span>
+          <span style="font-size:0.7rem;padding:0.2rem 0.5rem;background:rgba(192,57,43,0.15);border:1px solid rgba(192,57,43,0.25);border-radius:4px;color:var(--red-400);">Expiry</span>
+          <span style="font-size:0.7rem;padding:0.2rem 0.5rem;background:rgba(192,57,43,0.15);border:1px solid rgba(192,57,43,0.25);border-radius:4px;color:var(--red-400);">SLA Breach</span>
+        </div>
+        <a href="modules.html#alerts" style="display:inline-flex;align-items:center;gap:0.4rem;margin-top:1.25rem;font-size:0.8rem;color:var(--red-400);font-weight:600;">View Module →</a>
+      </div>
+
+      <!-- Module 7 -->
+      <div class="feature-card reveal">
+        <div class="card-icon" style="background:linear-gradient(135deg,#7c3aed,#8b5cf6);box-shadow:0 8px 32px rgba(139,92,246,0.35);">🤖</div>
+        <div class="card-title">AI Forecasting</div>
+        <div class="card-desc">
+          Python FastAPI microservice integrating XGBoost, ARIMA, and Facebook Prophet for multi-horizon
+          demand forecasting. REST API delivers 30/60/90-day predictions with confidence intervals, seasonal
+          decomposition, and reorder recommendations directly into APEX dashboards.
+        </div>
+        <div style="margin-top:1.25rem;display:flex;flex-wrap:wrap;gap:0.4rem;">
+          <span style="font-size:0.7rem;padding:0.2rem 0.5rem;background:rgba(139,92,246,0.15);border:1px solid rgba(139,92,246,0.25);border-radius:4px;color:#a78bfa;">XGBoost</span>
+          <span style="font-size:0.7rem;padding:0.2rem 0.5rem;background:rgba(139,92,246,0.15);border:1px solid rgba(139,92,246,0.25);border-radius:4px;color:#a78bfa;">ARIMA</span>
+          <span style="font-size:0.7rem;padding:0.2rem 0.5rem;background:rgba(139,92,246,0.15);border:1px solid rgba(139,92,246,0.25);border-radius:4px;color:#a78bfa;">Prophet</span>
+        </div>
+        <a href="forecasting.html" style="display:inline-flex;align-items:center;gap:0.4rem;margin-top:1.25rem;font-size:0.8rem;color:#a78bfa;font-weight:600;">View Module →</a>
+      </div>
+
+      <!-- Module 8 -->
+      <div class="feature-card reveal reveal-delay-1">
+        <div class="card-icon card-icon-green">📈</div>
+        <div class="card-title">Analytics &amp; Reports</div>
+        <div class="card-desc">
+          Interactive APEX Interactive Reports and dashboards with drill-down capabilities. Export to PDF,
+          Excel, and CSV. Pre-built reports for stock valuation, turnover ratios, ABC analysis,
+          supplier performance, and financial reconciliation with scheduled email delivery.
+        </div>
+        <div style="margin-top:1.25rem;display:flex;flex-wrap:wrap;gap:0.4rem;">
+          <span style="font-size:0.7rem;padding:0.2rem 0.5rem;background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.25);border-radius:4px;color:#34d399;">PDF/Excel</span>
+          <span style="font-size:0.7rem;padding:0.2rem 0.5rem;background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.25);border-radius:4px;color:#34d399;">ABC Analysis</span>
+          <span style="font-size:0.7rem;padding:0.2rem 0.5rem;background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.25);border-radius:4px;color:#34d399;">KPI Dashboards</span>
+        </div>
+        <a href="dashboard.html" style="display:inline-flex;align-items:center;gap:0.4rem;margin-top:1.25rem;font-size:0.8rem;color:#34d399;font-weight:600;">View Module →</a>
+      </div>
+    </div><!-- end feature-grid -->
+  </div>
+</section>
+
+<!-- ================================================================
+     TECH STACK SECTION
+     ================================================================ -->
+<section class="tech-stack-section" id="tech">
+  <div class="container">
+    <div class="section-header centered reveal">
+      <span class="section-label" style="background:rgba(37,99,235,0.08);border-color:rgba(37,99,235,0.15);color:var(--blue-600);">🛠 Technology Stack</span>
+      <h2 class="section-title">Built on Enterprise-Grade Technologies</h2>
+      <p class="section-desc">
+        InvenTrack Pro combines Oracle's industry-leading database platform with modern Python ML frameworks,
+        delivering a robust, scalable architecture designed for enterprise deployments of any scale.
+      </p>
+    </div>
+
+    <div class="tech-cols">
+      <!-- Application Layer -->
+      <div class="tech-col-card col-blue reveal">
+        <div class="tech-col-icon">🖥️</div>
+        <div class="tech-col-title">Application Layer</div>
+        <div class="tech-col-subtitle">Oracle APEX Low-Code Platform</div>
+        <div class="tech-item-list">
+          <div class="tech-item">
+            <span class="tech-item-dot dot-blue"></span>
+            Oracle APEX 23.2
+          </div>
+          <div class="tech-item">
+            <span class="tech-item-dot dot-blue"></span>
+            ORDS (Oracle REST Data Services)
+          </div>
+          <div class="tech-item">
+            <span class="tech-item-dot dot-blue"></span>
+            Universal Theme 42
+          </div>
+          <div class="tech-item">
+            <span class="tech-item-dot dot-blue"></span>
+            Interactive Reports &amp; Grids
+          </div>
+          <div class="tech-item">
+            <span class="tech-item-dot dot-blue"></span>
+            Dynamic Actions Framework
+          </div>
+          <div class="tech-item">
+            <span class="tech-item-dot dot-blue"></span>
+            APEX Collections
+          </div>
+        </div>
+      </div>
+
+      <!-- Database Layer -->
+      <div class="tech-col-card col-red reveal reveal-delay-1">
+        <div class="tech-col-icon">🗄️</div>
+        <div class="tech-col-title">Database Layer</div>
+        <div class="tech-col-subtitle">Oracle RDBMS + PL/SQL Engine</div>
+        <div class="tech-item-list">
+          <div class="tech-item">
+            <span class="tech-item-dot dot-red"></span>
+            Oracle Database 19c / 21c
+          </div>
+          <div class="tech-item">
+            <span class="tech-item-dot dot-red"></span>
+            PL/SQL Stored Procedures
+          </div>
+          <div class="tech-item">
+            <span class="tech-item-dot dot-red"></span>
+            Database Triggers (15+)
+          </div>
+          <div class="tech-item">
+            <span class="tech-item-dot dot-red"></span>
+            Views &amp; Materialized Views
+          </div>
+          <div class="tech-item">
+            <span class="tech-item-dot dot-red"></span>
+            Packages &amp; Sequences
+          </div>
+          <div class="tech-item">
+            <span class="tech-item-dot dot-red"></span>
+            Row-Level Security (VPD)
+          </div>
+        </div>
+      </div>
+
+      <!-- Forecasting Module -->
+      <div class="tech-col-card col-green reveal reveal-delay-2">
+        <div class="tech-col-icon">🤖</div>
+        <div class="tech-col-title">Forecasting Module</div>
+        <div class="tech-col-subtitle">Python ML Microservice (FastAPI)</div>
+        <div class="tech-item-list">
+          <div class="tech-item">
+            <span class="tech-item-dot dot-green"></span>
+            Python FastAPI + Uvicorn
+          </div>
+          <div class="tech-item">
+            <span class="tech-item-dot dot-green"></span>
+            Pandas &amp; NumPy
+          </div>
+          <div class="tech-item">
+            <span class="tech-item-dot dot-green"></span>
+            Scikit-Learn (preprocessing)
+          </div>
+          <div class="tech-item">
+            <span class="tech-item-dot dot-green"></span>
+            XGBoost Regressor
+          </div>
+          <div class="tech-item">
+            <span class="tech-item-dot dot-green"></span>
+            Prophet / ARIMA (statsmodels)
+          </div>
+          <div class="tech-item">
+            <span class="tech-item-dot dot-green"></span>
+            Matplotlib / Plotly Export
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Architecture note -->
+    <div class="reveal" style="margin-top:3rem;background:var(--blue-50);border:1px solid var(--blue-100);border-radius:var(--radius-lg);padding:1.75rem;display:flex;align-items:flex-start;gap:1rem;">
+      <span style="font-size:1.5rem;flex-shrink:0;">🏗️</span>
+      <div>
+        <div style="font-size:0.9rem;font-weight:700;color:var(--blue-700);margin-bottom:0.4rem;">Three-Tier Architecture</div>
+        <p style="font-size:0.875rem;color:var(--gray-600);line-height:1.6;">
+          The system follows a strict three-tier model: <strong>Presentation Layer</strong> (Oracle APEX UI with
+          responsive pages), <strong>Business Logic Layer</strong> (PL/SQL packages and procedures with validation),
+          and <strong>Data Layer</strong> (Oracle RDBMS with 23 normalized tables, foreign keys, check constraints,
+          and audit trails). The FastAPI forecasting service runs as an independent microservice communicating
+          via ORDS REST endpoints.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     USER ROLES SECTION
+     ================================================================ -->
+<section class="roles-section" id="roles">
+  <div class="container">
+    <div class="section-header centered reveal" style="position:relative;z-index:1;">
+      <span class="section-label">👥 Access Control</span>
+      <h2 class="section-title" style="color:var(--white);">Role-Based Access Control</h2>
+      <p class="section-desc" style="color:rgba(255,255,255,0.55);margin:0 auto;">
+        Five clearly defined user roles with granular APEX authorization schemes ensure every user accesses
+        only the functionality relevant to their responsibility — enforced at both application and database levels.
+      </p>
+    </div>
+
+    <div class="roles-grid">
+      <!-- Administrator -->
+      <div class="role-card role-admin reveal">
+        <div class="role-avatar bg-blue">👑</div>
+        <div class="role-name">Administrator</div>
+        <span class="role-badge badge-blue">Full Access</span>
+        <p class="role-desc">
+          Complete system control including user management, system configuration, database maintenance,
+          audit log access, and all module permissions across all warehouses.
+        </p>
+        <div class="role-perms">
+          <div class="role-perm">User &amp; Role Management</div>
+          <div class="role-perm">System Configuration</div>
+          <div class="role-perm">Audit Trail &amp; Logs</div>
+          <div class="role-perm">All Warehouse Access</div>
+        </div>
+      </div>
+
+      <!-- Warehouse Manager -->
+      <div class="role-card role-manager reveal reveal-delay-1">
+        <div class="role-avatar bg-green">🏭</div>
+        <div class="role-name">Warehouse Manager</div>
+        <span class="role-badge badge-green">Operations Lead</span>
+        <p class="role-desc">
+          Manages daily warehouse operations including stock movements, GRN approvals, bin assignments,
+          capacity monitoring, and inter-warehouse transfer authorization.
+        </p>
+        <div class="role-perms">
+          <div class="role-perm">Stock Movement Control</div>
+          <div class="role-perm">GRN Approval</div>
+          <div class="role-perm">Capacity Management</div>
+          <div class="role-perm">Transfer Authorization</div>
+        </div>
+      </div>
+
+      <!-- Supplier -->
+      <div class="role-card role-supplier reveal reveal-delay-2">
+        <div class="role-avatar bg-gold">🤝</div>
+        <div class="role-name">Supplier</div>
+        <span class="role-badge badge-gold">External Partner</span>
+        <p class="role-desc">
+          Supplier portal access for viewing assigned purchase orders, updating shipment status,
+          submitting invoices, and accessing their own performance metrics and payment history.
+        </p>
+        <div class="role-perms">
+          <div class="role-perm">PO View &amp; Acknowledge</div>
+          <div class="role-perm">Shipment Status Update</div>
+          <div class="role-perm">Invoice Submission</div>
+          <div class="role-perm">Own KPI Dashboard</div>
+        </div>
+      </div>
+
+      <!-- Inventory Executive -->
+      <div class="role-card role-exec reveal reveal-delay-3">
+        <div class="role-avatar bg-purple">📋</div>
+        <div class="role-name">Inventory Executive</div>
+        <span class="role-badge badge-purple">Operations Staff</span>
+        <p class="role-desc">
+          Day-to-day stock management, physical inventory counts, alert resolution, and report generation.
+          Can create purchase requests and view all stock levels but requires approval for large changes.
+        </p>
+        <div class="role-perms">
+          <div class="role-perm">Stock Count &amp; Adjust</div>
+          <div class="role-perm">Alert Resolution</div>
+          <div class="role-perm">Purchase Requisition</div>
+          <div class="role-perm">Report Generation</div>
+        </div>
+      </div>
+
+      <!-- Customer -->
+      <div class="role-card role-customer reveal reveal-delay-4">
+        <div class="role-avatar bg-red">🛍️</div>
+        <div class="role-name">Customer / User</div>
+        <span class="role-badge badge-red">Read Access</span>
+        <p class="role-desc">
+          External customer portal with order placement, order tracking, invoice downloads,
+          delivery status updates, and return/refund request submissions. No backend access.
+        </p>
+        <div class="role-perms">
+          <div class="role-perm">Place &amp; Track Orders</div>
+          <div class="role-perm">Invoice Downloads</div>
+          <div class="role-perm">Return Requests</div>
+          <div class="role-perm">Delivery Tracking</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     DATABASE PREVIEW SECTION
+     ================================================================ -->
+<section class="db-preview-section" id="database">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label">🗄️ Database Schema</span>
+      <h2 class="section-title" style="color:var(--white);">23-Table Normalized Schema</h2>
+      <p class="section-desc" style="color:rgba(255,255,255,0.55);">
+        A fully normalized Oracle relational schema with referential integrity, check constraints, audit columns,
+        and strategically placed indexes. Six core tables form the backbone of the entire system.
+      </p>
+    </div>
+
+    <div class="db-table-wrapper reveal">
+      <table class="db-table">
+        <thead>
+          <tr>
+            <th>Table Name</th>
+            <th>Type</th>
+            <th>Columns</th>
+            <th>Primary Key</th>
+            <th>Key Fields</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="db-table-name">PRODUCTS</span></td>
+            <td><span class="db-type-badge db-type-core">Core</span></td>
+            <td><span class="db-col-count">18</span></td>
+            <td>
+              <div class="db-keys">
+                <span class="db-key pk">🔑 PRODUCT_ID</span>
+              </div>
+            </td>
+            <td>
+              <div class="db-keys">
+                <span class="db-key">PRODUCT_CODE</span>
+                <span class="db-key">SKU</span>
+                <span class="db-key">CATEGORY_ID</span>
+                <span class="db-key">UNIT_PRICE</span>
+                <span class="db-key">REORDER_LEVEL</span>
+              </div>
+            </td>
+            <td style="color:rgba(255,255,255,0.45);font-family:var(--font-sans);">Master product catalog with barcode, QR, and category hierarchy</td>
+          </tr>
+          <tr>
+            <td><span class="db-table-name">WAREHOUSES</span></td>
+            <td><span class="db-type-badge db-type-core">Core</span></td>
+            <td><span class="db-col-count">12</span></td>
+            <td>
+              <div class="db-keys">
+                <span class="db-key pk">🔑 WAREHOUSE_ID</span>
+              </div>
+            </td>
+            <td>
+              <div class="db-keys">
+                <span class="db-key">WAREHOUSE_CODE</span>
+                <span class="db-key">LOCATION</span>
+                <span class="db-key">CAPACITY_SQFT</span>
+                <span class="db-key">MANAGER_ID</span>
+              </div>
+            </td>
+            <td style="color:rgba(255,255,255,0.45);font-family:var(--font-sans);">Multi-location warehouse registry with rack/bin zone definitions</td>
+          </tr>
+          <tr>
+            <td><span class="db-table-name">SUPPLIERS</span></td>
+            <td><span class="db-type-badge db-type-core">Core</span></td>
+            <td><span class="db-col-count">14</span></td>
+            <td>
+              <div class="db-keys">
+                <span class="db-key pk">🔑 SUPPLIER_ID</span>
+              </div>
+            </td>
+            <td>
+              <div class="db-keys">
+                <span class="db-key">GST_NUMBER</span>
+                <span class="db-key">PAYMENT_TERMS</span>
+                <span class="db-key">RATING</span>
+                <span class="db-key">LEAD_TIME_DAYS</span>
+              </div>
+            </td>
+            <td style="color:rgba(255,255,255,0.45);font-family:var(--font-sans);">Supplier master with performance KPIs, contracts, and contact info</td>
+          </tr>
+          <tr>
+            <td><span class="db-table-name">ORDERS</span></td>
+            <td><span class="db-type-badge db-type-trans">Transactional</span></td>
+            <td><span class="db-col-count">16</span></td>
+            <td>
+              <div class="db-keys">
+                <span class="db-key pk">🔑 ORDER_ID</span>
+              </div>
+            </td>
+            <td>
+              <div class="db-keys">
+                <span class="db-key fk">🔗 CUSTOMER_ID</span>
+                <span class="db-key">ORDER_DATE</span>
+                <span class="db-key">STATUS</span>
+                <span class="db-key">TOTAL_AMOUNT</span>
+              </div>
+            </td>
+            <td style="color:rgba(255,255,255,0.45);font-family:var(--font-sans);">Sales order header with status lifecycle and payment tracking</td>
+          </tr>
+          <tr>
+            <td><span class="db-table-name">STOCK_MOVEMENTS</span></td>
+            <td><span class="db-type-badge db-type-trans">Transactional</span></td>
+            <td><span class="db-col-count">11</span></td>
+            <td>
+              <div class="db-keys">
+                <span class="db-key pk">🔑 MOVEMENT_ID</span>
+              </div>
+            </td>
+            <td>
+              <div class="db-keys">
+                <span class="db-key fk">🔗 PRODUCT_ID</span>
+                <span class="db-key fk">🔗 WAREHOUSE_ID</span>
+                <span class="db-key">MOVEMENT_TYPE</span>
+                <span class="db-key">QUANTITY</span>
+              </div>
+            </td>
+            <td style="color:rgba(255,255,255,0.45);font-family:var(--font-sans);">Immutable audit log of all IN/OUT/TRANSFER stock movements</td>
+          </tr>
+          <tr>
+            <td><span class="db-table-name">INVENTORY_ALERTS</span></td>
+            <td><span class="db-type-badge db-type-alert">Alert</span></td>
+            <td><span class="db-col-count">10</span></td>
+            <td>
+              <div class="db-keys">
+                <span class="db-key pk">🔑 ALERT_ID</span>
+              </div>
+            </td>
+            <td>
+              <div class="db-keys">
+                <span class="db-key fk">🔗 PRODUCT_ID</span>
+                <span class="db-key">ALERT_TYPE</span>
+                <span class="db-key">SEVERITY</span>
+                <span class="db-key">RESOLVED_AT</span>
+              </div>
+            </td>
+            <td style="color:rgba(255,255,255,0.45);font-family:var(--font-sans);">System-generated alerts for stock anomalies, expiry, and SLA breaches</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Legend -->
+    <div class="reveal" style="margin-top:1.5rem;display:flex;align-items:center;gap:2rem;flex-wrap:wrap;">
+      <div style="font-size:0.78rem;color:rgba(255,255,255,0.35);">Legend:</div>
+      <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.75rem;color:rgba(255,255,255,0.4);">
+        <span class="db-key pk" style="display:inline-block;">🔑 Primary Key</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.75rem;color:rgba(255,255,255,0.4);">
+        <span class="db-key fk" style="display:inline-block;">🔗 Foreign Key</span>
+      </div>
+      <a href="schema.html" style="margin-left:auto;font-size:0.82rem;font-weight:600;color:var(--blue-400);display:flex;align-items:center;gap:0.4rem;">View Full Schema →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     CTA SECTION
+     ================================================================ -->
+<section class="cta-section" id="cta">
+  <div class="cta-orb-1"></div>
+  <div class="cta-orb-2"></div>
+
+  <div class="cta-content reveal">
+    <div class="cta-label">
+      <span>🚀</span> Ready to Deploy?
+    </div>
+    <h2 class="cta-title">
+      Take InvenTrack Pro<br/>
+      to <span class="highlight">Production</span>
+    </h2>
+    <p class="cta-desc">
+      Follow our step-by-step installation guide to deploy InvenTrack Pro on Oracle APEX 23.2+.
+      Explore the live dashboard demonstration, browse the complete database schema,
+      and review all PL/SQL scripts — everything you need to understand and extend the system.
+    </p>
+    <div class="cta-buttons">
+      <a href="dashboard.html" class="btn btn-primary btn-xl">📊 Explore Dashboard</a>
+      <a href="installation.html" class="btn btn-outline btn-xl">⚙️ Installation Guide</a>
+    </div>
+    <div class="cta-meta">
+      <div class="cta-meta-item"><span>✅</span> Oracle APEX 23.2+ Compatible</div>
+      <div class="cta-meta-item"><span>✅</span> 44+ SQL Scripts Included</div>
+      <div class="cta-meta-item"><span>✅</span> Full PL/SQL Documentation</div>
+      <div class="cta-meta-item"><span>✅</span> MIT Licensed</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     FOOTER
+     ================================================================ -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="nav-logo" style="margin-bottom:1rem;display:inline-flex;">
+          <div class="nav-logo-icon">IMS</div>
+          <div class="nav-logo-text">
+            <div class="nav-logo-title">InvenTrack Pro</div>
+            <div class="nav-logo-sub">Oracle APEX · DBMS</div>
+          </div>
+        </a>
+        <p>Enterprise-grade inventory management system built on Oracle APEX with AI-powered demand forecasting, multi-warehouse support, and real-time analytics.</p>
+        <div class="tech-grid">
+          <span class="tech-badge"><span class="tech-dot"></span>Oracle APEX</span>
+          <span class="tech-badge red"><span class="tech-dot red"></span>PL/SQL</span>
+          <span class="tech-badge green"><span class="tech-dot green"></span>FastAPI</span>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Modules</h4>
+        <ul>
+          <li><a href="modules.html#products">Product Management</a></li>
+          <li><a href="modules.html#warehouse">Warehouse Management</a></li>
+          <li><a href="modules.html#supplier">Supplier Management</a></li>
+          <li><a href="modules.html#purchase">Purchase Orders</a></li>
+          <li><a href="modules.html#sales">Sales &amp; Orders</a></li>
+          <li><a href="modules.html#alerts">Alert System</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Database</h4>
+        <ul>
+          <li><a href="schema.html">Schema Browser</a></li>
+          <li><a href="er-diagram.html">ER Diagram</a></li>
+          <li><a href="sql-scripts.html">SQL Scripts</a></li>
+          <li><a href="sql-scripts.html#triggers">Triggers</a></li>
+          <li><a href="sql-scripts.html#views">Views</a></li>
+          <li><a href="sql-scripts.html#sequences">Sequences</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="api-docs.html">API Documentation</a></li>
+          <li><a href="forecasting.html">AI Forecasting</a></li>
+          <li><a href="installation.html">Installation Guide</a></li>
+          <li><a href="dashboard.html">Live Dashboard</a></li>
+          <li><a href="https://github.com" target="_blank">GitHub Repository</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2025 InvenTrack Pro · Enterprise Inventory Management System · Oracle APEX DBMS Project</span>
+      <div class="footer-tags">
+        <span class="footer-tag">Oracle APEX</span>
+        <span class="footer-tag">PL/SQL</span>
+        <span class="footer-tag">FastAPI</span>
+        <span class="footer-tag">GitHub Pages</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+</body>
+</html>

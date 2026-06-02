@@ -1,0 +1,2359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SQL Script Library — InvenTrack Pro</title>
+  <meta name="description" content="44 Oracle SQL*Plus scripts covering tables, triggers, views, sequences, and analytical queries for InvenTrack Pro Inventory Management System." />
+  <link rel="stylesheet" href="css/main.css" />
+  <style>
+    /* ── Page-level overrides ── */
+    body { background: var(--gray-50); }
+
+    /* ── PAGE HERO ── */
+    .sql-hero {
+      background: linear-gradient(135deg, var(--blue-900) 0%, var(--blue-800) 50%, #12172e 100%);
+      padding: calc(var(--header-height) + 3.5rem) 2rem 3.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .sql-hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(37,99,235,0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(37,99,235,0.07) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 90% 90% at 50% 50%, black 40%, transparent 100%);
+    }
+    .sql-hero-orb-1 {
+      position: absolute; width: 500px; height: 500px;
+      background: var(--blue-500); border-radius: 50%;
+      filter: blur(100px); opacity: 0.08;
+      top: -150px; right: -100px; pointer-events: none;
+    }
+    .sql-hero-orb-2 {
+      position: absolute; width: 300px; height: 300px;
+      background: var(--purple); border-radius: 50%;
+      filter: blur(80px); opacity: 0.07;
+      bottom: -80px; left: 10%; pointer-events: none;
+    }
+    .sql-hero-inner {
+      max-width: 1400px; margin: 0 auto;
+      position: relative; z-index: 2;
+    }
+    .breadcrumb {
+      display: flex; align-items: center; gap: 0.5rem;
+      font-size: 0.8rem; color: rgba(255,255,255,0.45);
+      margin-bottom: 1.25rem; font-weight: 500;
+    }
+    .breadcrumb a { color: rgba(255,255,255,0.55); transition: var(--transition-fast); }
+    .breadcrumb a:hover { color: var(--blue-300); }
+    .breadcrumb span { color: rgba(255,255,255,0.25); }
+    .breadcrumb .current { color: var(--blue-300); }
+
+    .sql-hero-title {
+      font-size: clamp(2rem, 4.5vw, 3.2rem);
+      font-weight: 900; color: var(--white);
+      letter-spacing: -1.5px; line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+    .sql-hero-desc {
+      font-size: 1.05rem; color: rgba(255,255,255,0.6);
+      line-height: 1.7; max-width: 640px; margin-bottom: 2rem;
+    }
+    .sql-hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+    /* ── STATS BAR ── */
+    .stats-bar {
+      background: var(--blue-950);
+      border-top: 1px solid rgba(255,255,255,0.06);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      padding: 1.25rem 2rem;
+    }
+    .stats-bar-inner {
+      max-width: 1400px; margin: 0 auto;
+      display: flex; align-items: center; gap: 0; flex-wrap: wrap;
+    }
+    .stat-pill {
+      display: flex; align-items: center; gap: 0.6rem;
+      padding: 0.5rem 1.5rem; border-right: 1px solid rgba(255,255,255,0.08);
+      flex: 1; min-width: 120px;
+    }
+    .stat-pill:last-child { border-right: none; }
+    .stat-pill-val {
+      font-size: 1.5rem; font-weight: 800; color: var(--white);
+      line-height: 1; font-family: var(--font-mono);
+    }
+    .stat-pill-label { font-size: 0.75rem; color: rgba(255,255,255,0.45); font-weight: 500; }
+    .stat-pill-dot {
+      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+    }
+    .dot-blue { background: var(--blue-400); }
+    .dot-orange { background: #f97316; }
+    .dot-green { background: var(--green); }
+    .dot-purple { background: var(--purple); }
+    .dot-red { background: var(--red-400); }
+    .dot-gold { background: var(--gold); }
+    .dot-teal { background: #14b8a6; }
+
+    /* ── FILTER + SEARCH ── */
+    .filter-bar {
+      background: var(--white);
+      border-bottom: 1px solid var(--gray-200);
+      padding: 0 2rem;
+      position: sticky; top: var(--header-height); z-index: 50;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+    .filter-bar-inner {
+      max-width: 1400px; margin: 0 auto;
+      display: flex; align-items: center;
+      justify-content: space-between; gap: 1.5rem;
+      flex-wrap: wrap; padding: 0.75rem 0;
+    }
+    .filter-tabs {
+      display: flex; align-items: center; gap: 0.25rem; flex-wrap: wrap;
+    }
+    .filter-tab {
+      padding: 0.4rem 1rem; border-radius: var(--radius-full);
+      font-size: 0.82rem; font-weight: 600;
+      color: var(--gray-500); border: none; background: none;
+      cursor: pointer; transition: var(--transition-fast);
+      display: flex; align-items: center; gap: 0.4rem;
+      white-space: nowrap;
+    }
+    .filter-tab:hover { color: var(--blue-600); background: var(--blue-50); }
+    .filter-tab.active {
+      color: var(--white); background: var(--blue-600);
+    }
+    .filter-tab .tab-count {
+      background: rgba(0,0,0,0.12);
+      color: inherit; border-radius: var(--radius-full);
+      padding: 1px 7px; font-size: 0.72rem; font-weight: 700;
+    }
+    .filter-tab.active .tab-count { background: rgba(255,255,255,0.25); }
+
+    .search-wrap {
+      position: relative; flex: 0 0 300px;
+    }
+    .search-wrap svg {
+      position: absolute; left: 0.85rem; top: 50%;
+      transform: translateY(-50%);
+      width: 16px; height: 16px; color: var(--gray-400);
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%; padding: 0.55rem 1rem 0.55rem 2.5rem;
+      border: 1.5px solid var(--gray-200); border-radius: var(--radius-full);
+      font-size: 0.875rem; color: var(--gray-800);
+      background: var(--gray-50); transition: var(--transition-fast);
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: var(--blue-500); background: var(--white);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+    }
+
+    /* ── RESULT COUNT ── */
+    .result-info {
+      max-width: 1400px; margin: 0 auto;
+      padding: 1.25rem 2rem 0;
+      font-size: 0.85rem; color: var(--gray-500); font-weight: 500;
+    }
+    #resultCount { color: var(--blue-600); font-weight: 700; }
+
+    /* ── CARDS SECTION ── */
+    .scripts-section { padding: 0 2rem 3rem; }
+    .scripts-container { max-width: 1400px; margin: 0 auto; }
+
+    .category-group { margin-bottom: 3.5rem; }
+    .category-group-header {
+      display: flex; align-items: center; gap: 1rem;
+      margin-bottom: 1.5rem; padding-bottom: 0.75rem;
+      border-bottom: 2px solid var(--gray-200);
+    }
+    .category-group-icon {
+      width: 40px; height: 40px; border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; flex-shrink: 0;
+    }
+    .category-group-icon.tables { background: linear-gradient(135deg, var(--blue-700), var(--blue-500)); }
+    .category-group-icon.triggers { background: linear-gradient(135deg, #d97706, var(--gold)); }
+    .category-group-icon.views { background: linear-gradient(135deg, #059669, var(--green)); }
+    .category-group-icon.sequences { background: linear-gradient(135deg, #7c3aed, var(--purple)); }
+    .category-group-icon.queries { background: linear-gradient(135deg, var(--red-600), var(--red-500)); }
+    .category-group-icon.data { background: linear-gradient(135deg, #0891b2, #06b6d4); }
+
+    .category-group-title {
+      font-size: 1.2rem; font-weight: 800; color: var(--gray-900);
+    }
+    .category-group-count {
+      background: var(--gray-100); color: var(--gray-500);
+      border-radius: var(--radius-full); padding: 0.15rem 0.75rem;
+      font-size: 0.78rem; font-weight: 700;
+    }
+
+    .scripts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
+      gap: 1.25rem;
+    }
+
+    /* ── SCRIPT CARD ── */
+    .script-card {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: var(--transition);
+      position: relative;
+    }
+    .script-card:hover {
+      border-color: var(--blue-300);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+    .script-card.hidden { display: none !important; }
+
+    .script-card-top {
+      padding: 1.1rem 1.25rem 0.9rem;
+      display: flex; align-items: flex-start;
+      gap: 0.9rem; cursor: pointer; user-select: none;
+    }
+    .script-card-top:hover .script-card-header-arrow { color: var(--blue-500); }
+
+    .script-file-icon {
+      width: 38px; height: 38px; border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; flex-shrink: 0; font-weight: 700;
+      font-family: var(--font-mono); font-size: 0.65rem;
+      letter-spacing: -0.5px;
+    }
+    .fi-table { background: rgba(37,99,235,0.1); color: var(--blue-600); }
+    .fi-trigger { background: rgba(245,158,11,0.12); color: #d97706; }
+    .fi-view { background: rgba(16,185,129,0.12); color: #059669; }
+    .fi-sequence { background: rgba(139,92,246,0.12); color: #7c3aed; }
+    .fi-query { background: rgba(192,57,43,0.12); color: var(--red-600); }
+    .fi-data { background: rgba(6,182,212,0.12); color: #0891b2; }
+
+    .script-card-meta { flex: 1; min-width: 0; }
+    .script-filename {
+      font-size: 0.92rem; font-weight: 700; color: var(--gray-900);
+      font-family: var(--font-mono); margin-bottom: 0.2rem;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .script-desc {
+      font-size: 0.8rem; color: var(--gray-500); line-height: 1.45;
+    }
+    .script-badge {
+      display: inline-flex; align-items: center; gap: 0.3rem;
+      padding: 0.15rem 0.6rem; border-radius: var(--radius-full);
+      font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.3px; margin-top: 0.35rem; flex-shrink: 0;
+    }
+    .badge-table { background: rgba(37,99,235,0.1); color: var(--blue-600); }
+    .badge-trigger { background: rgba(245,158,11,0.12); color: #b45309; }
+    .badge-view { background: rgba(16,185,129,0.12); color: #047857; }
+    .badge-sequence { background: rgba(139,92,246,0.12); color: #6d28d9; }
+    .badge-query { background: rgba(192,57,43,0.1); color: var(--red-700); }
+    .badge-data { background: rgba(6,182,212,0.1); color: #0e7490; }
+
+    .script-card-header-arrow {
+      color: var(--gray-400); transition: var(--transition-fast);
+      flex-shrink: 0; margin-top: 2px;
+    }
+    .script-card.expanded .script-card-header-arrow {
+      transform: rotate(90deg); color: var(--blue-500);
+    }
+
+    /* ── CODE BLOCK ── */
+    .code-block {
+      display: none; border-top: 1px solid var(--gray-200);
+    }
+    .script-card.expanded .code-block { display: block; }
+
+    .code-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.55rem 1rem;
+      background: #1a1f2e;
+      gap: 0.75rem;
+    }
+    .code-header-left { display: flex; align-items: center; gap: 0.6rem; }
+    .code-dot { width: 12px; height: 12px; border-radius: 50%; }
+    .code-dot-red { background: #ff5f57; }
+    .code-dot-yellow { background: #ffbd2e; }
+    .code-dot-green { background: #28c840; }
+    .code-filename {
+      font-size: 0.75rem; font-weight: 600;
+      color: rgba(255,255,255,0.4); font-family: var(--font-mono);
+    }
+    .copy-btn {
+      display: flex; align-items: center; gap: 0.4rem;
+      padding: 0.3rem 0.75rem; border-radius: var(--radius-sm);
+      font-size: 0.72rem; font-weight: 600; color: rgba(255,255,255,0.55);
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      cursor: pointer; transition: var(--transition-fast);
+    }
+    .copy-btn:hover { background: rgba(255,255,255,0.12); color: var(--white); }
+    .copy-btn.copied { color: var(--green); border-color: rgba(16,185,129,0.3); }
+
+    .code-body {
+      background: #111827; padding: 1.1rem 1.25rem;
+      overflow-x: auto; max-height: 420px; overflow-y: auto;
+    }
+    .code-body::-webkit-scrollbar { width: 6px; height: 6px; }
+    .code-body::-webkit-scrollbar-track { background: #1f2937; }
+    .code-body::-webkit-scrollbar-thumb { background: #374151; border-radius: 4px; }
+
+    pre {
+      font-family: var(--font-mono);
+      font-size: 0.82rem; line-height: 1.7;
+      color: #e2e8f0; white-space: pre; margin: 0;
+    }
+
+    /* SQL Syntax Highlighting */
+    .sql-keyword { color: #60a5fa; font-weight: 600; }
+    .sql-keyword2 { color: #818cf8; font-weight: 600; }
+    .sql-type { color: #34d399; }
+    .sql-string { color: #fbbf24; }
+    .sql-number { color: #f472b6; }
+    .sql-comment { color: #6b7280; font-style: italic; }
+    .sql-func { color: #c4b5fd; }
+    .sql-operator { color: #94a3b8; }
+    .sql-constraint { color: #fb923c; }
+    .sql-punctuation { color: #94a3b8; }
+
+    /* ── NO RESULTS ── */
+    .no-results {
+      display: none; text-align: center; padding: 4rem 2rem;
+      color: var(--gray-400); grid-column: 1/-1;
+    }
+    .no-results.visible { display: block; }
+    .no-results-icon { font-size: 3rem; margin-bottom: 1rem; opacity: 0.4; }
+    .no-results h3 { font-size: 1.1rem; color: var(--gray-500); margin-bottom: 0.5rem; }
+    .no-results p { font-size: 0.875rem; }
+
+    /* ── DOWNLOAD SECTION ── */
+    .download-section {
+      background: linear-gradient(135deg, var(--blue-900) 0%, var(--blue-800) 60%, #1a1035 100%);
+      padding: 5rem 2rem; position: relative; overflow: hidden;
+    }
+    .download-section::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(37,99,235,0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(37,99,235,0.06) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+    .download-section-inner {
+      max-width: 1100px; margin: 0 auto;
+      position: relative; z-index: 2;
+    }
+    .download-grid {
+      display: grid; grid-template-columns: 1fr 1.2fr;
+      gap: 3rem; align-items: center;
+    }
+    .download-title {
+      font-size: clamp(1.75rem, 3vw, 2.4rem);
+      font-weight: 800; color: var(--white);
+      letter-spacing: -1px; line-height: 1.2; margin-bottom: 1rem;
+    }
+    .download-desc {
+      font-size: 0.95rem; color: rgba(255,255,255,0.55);
+      line-height: 1.7; margin-bottom: 1.75rem;
+    }
+    .download-btns { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+    .execution-order {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius-lg); padding: 1.75rem;
+    }
+    .execution-order h4 {
+      font-size: 0.8rem; font-weight: 700; color: rgba(255,255,255,0.5);
+      text-transform: uppercase; letter-spacing: 1px; margin-bottom: 1.25rem;
+    }
+    .exec-step {
+      display: flex; align-items: center; gap: 1rem; padding: 0.7rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .exec-step:last-child { border-bottom: none; }
+    .exec-num {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--gradient-primary); display: flex;
+      align-items: center; justify-content: center;
+      font-size: 0.75rem; font-weight: 800; color: var(--white);
+      flex-shrink: 0;
+    }
+    .exec-info { flex: 1; }
+    .exec-name { font-size: 0.88rem; font-weight: 600; color: var(--white); }
+    .exec-detail { font-size: 0.75rem; color: rgba(255,255,255,0.4); }
+    .exec-files {
+      background: rgba(37,99,235,0.15); color: var(--blue-300);
+      border-radius: var(--radius-full); padding: 0.15rem 0.65rem;
+      font-size: 0.7rem; font-weight: 700;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--blue-950);
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding: 4rem 2rem 2rem;
+    }
+    .footer-inner { max-width: 1400px; margin: 0 auto; }
+    .footer-grid {
+      display: grid; grid-template-columns: 1.8fr 1fr 1fr 1fr;
+      gap: 3rem; margin-bottom: 3rem;
+    }
+    .footer-brand p {
+      font-size: 0.875rem; color: rgba(255,255,255,0.45);
+      line-height: 1.7; margin-bottom: 1.5rem; max-width: 300px;
+    }
+    .tech-grid { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .tech-badge {
+      display: flex; align-items: center; gap: 0.4rem;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: rgba(255,255,255,0.6);
+      padding: 0.3rem 0.75rem; border-radius: var(--radius-full);
+      font-size: 0.75rem; font-weight: 600;
+    }
+    .tech-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--blue-400); }
+    .tech-dot.red { background: var(--red-400); }
+    .tech-dot.green { background: var(--green); }
+    .footer-col h4 {
+      font-size: 0.8rem; font-weight: 700; color: rgba(255,255,255,0.5);
+      text-transform: uppercase; letter-spacing: 1px; margin-bottom: 1.25rem;
+    }
+    .footer-col ul { display: flex; flex-direction: column; gap: 0.6rem; }
+    .footer-col ul li a {
+      font-size: 0.875rem; color: rgba(255,255,255,0.45);
+      transition: var(--transition-fast);
+    }
+    .footer-col ul li a:hover { color: var(--white); padding-left: 4px; }
+    .footer-bottom {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 1rem; padding-top: 2rem;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    .footer-copy { font-size: 0.78rem; color: rgba(255,255,255,0.3); }
+    .footer-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .footer-tag {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: rgba(255,255,255,0.3); padding: 0.2rem 0.65rem;
+      border-radius: var(--radius-full); font-size: 0.7rem; font-weight: 600;
+    }
+
+    /* Mobile */
+    .mobile-menu {
+      display: none; position: fixed; top: var(--header-height);
+      left: 0; right: 0; bottom: 0;
+      background: rgba(6,13,31,0.98);
+      backdrop-filter: blur(20px);
+      z-index: 999; padding: 2rem;
+      flex-direction: column; gap: 0.5rem;
+      overflow-y: auto;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      padding: 0.9rem 1.25rem; border-radius: var(--radius-md);
+      font-size: 1rem; font-weight: 600;
+      color: rgba(255,255,255,0.75);
+      border: 1px solid transparent;
+      transition: var(--transition-fast);
+    }
+    .mobile-menu a:hover {
+      background: rgba(255,255,255,0.06);
+      border-color: rgba(255,255,255,0.1);
+      color: var(--white);
+    }
+
+    @media (max-width: 1024px) {
+      .scripts-grid { grid-template-columns: 1fr; }
+      .download-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .nav-links, .nav-cta { display: none; }
+      .nav-toggle { display: flex; }
+      .stats-bar-inner { gap: 0.5rem; }
+      .stat-pill { padding: 0.5rem 0.75rem; min-width: 90px; }
+      .filter-bar-inner { flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+      .search-wrap { flex: 0 0 100%; width: 100%; }
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+    }
+    @media (max-width: 480px) {
+      .footer-grid { grid-template-columns: 1fr; }
+      .stat-pill-val { font-size: 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     NAVBAR
+══════════════════════════════════════════ -->
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">
+      <div class="nav-logo-icon">IMS</div>
+      <div class="nav-logo-text">
+        <div class="nav-logo-title">InvenTrack Pro</div>
+        <div class="nav-logo-sub">Oracle APEX · DBMS</div>
+      </div>
+    </a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="modules.html">Modules</a>
+      <a href="schema.html">Schema</a>
+      <a href="sql-scripts.html" class="active">SQL Scripts</a>
+      <a href="api-docs.html">API Docs</a>
+      <a href="forecasting.html">Forecasting</a>
+      <a href="installation.html">Install Guide</a>
+    </div>
+    <div class="nav-cta">
+      <a href="schema.html" class="btn btn-ghost btn-sm">Browse DB</a>
+      <a href="dashboard.html" class="btn btn-primary btn-sm">Live Demo →</a>
+    </div>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">🏠 Home</a>
+  <a href="dashboard.html">📊 Dashboard</a>
+  <a href="modules.html">🧩 Modules</a>
+  <a href="schema.html">🗄️ Schema</a>
+  <a href="sql-scripts.html">📝 SQL Scripts</a>
+  <a href="api-docs.html">🔌 API Docs</a>
+  <a href="forecasting.html">🤖 Forecasting</a>
+  <a href="installation.html">⚙️ Install Guide</a>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE HERO
+══════════════════════════════════════════ -->
+<section class="sql-hero">
+  <div class="sql-hero-orb-1"></div>
+  <div class="sql-hero-orb-2"></div>
+  <div class="sql-hero-inner">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html">Home</a>
+      <span>›</span>
+      <span class="current">SQL Scripts</span>
+    </nav>
+    <h1 class="sql-hero-title">📝 SQL Script Library</h1>
+    <p class="sql-hero-desc">
+      44 Oracle SQL*Plus scripts covering tables, triggers, views, sequences, and
+      analytical queries — the complete database blueprint for InvenTrack Pro.
+    </p>
+    <div class="sql-hero-actions">
+      <a href="sql/createSequences.sql" class="btn btn-primary btn-lg" download>
+        ⬇️ Download All Scripts
+      </a>
+      <a href="schema.html" class="btn btn-outline btn-lg">
+        🗄️ Browse Schema
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     STATS BAR
+══════════════════════════════════════════ -->
+<div class="stats-bar">
+  <div class="stats-bar-inner">
+    <div class="stat-pill">
+      <span class="stat-pill-dot dot-blue"></span>
+      <div>
+        <div class="stat-pill-val">44</div>
+        <div class="stat-pill-label">SQL Files</div>
+      </div>
+    </div>
+    <div class="stat-pill">
+      <span class="stat-pill-dot dot-blue"></span>
+      <div>
+        <div class="stat-pill-val">15</div>
+        <div class="stat-pill-label">CREATE TABLE</div>
+      </div>
+    </div>
+    <div class="stat-pill">
+      <span class="stat-pill-dot dot-orange"></span>
+      <div>
+        <div class="stat-pill-val">3</div>
+        <div class="stat-pill-label">Triggers</div>
+      </div>
+    </div>
+    <div class="stat-pill">
+      <span class="stat-pill-dot dot-green"></span>
+      <div>
+        <div class="stat-pill-val">1</div>
+        <div class="stat-pill-label">View</div>
+      </div>
+    </div>
+    <div class="stat-pill">
+      <span class="stat-pill-dot dot-purple"></span>
+      <div>
+        <div class="stat-pill-val">2</div>
+        <div class="stat-pill-label">Sequences</div>
+      </div>
+    </div>
+    <div class="stat-pill">
+      <span class="stat-pill-dot dot-red"></span>
+      <div>
+        <div class="stat-pill-val">22</div>
+        <div class="stat-pill-label">Query Scripts</div>
+      </div>
+    </div>
+    <div class="stat-pill">
+      <span class="stat-pill-dot dot-teal"></span>
+      <div>
+        <div class="stat-pill-val">1</div>
+        <div class="stat-pill-label">Sample Data</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     FILTER BAR
+══════════════════════════════════════════ -->
+<div class="filter-bar">
+  <div class="filter-bar-inner">
+    <div class="filter-tabs" role="tablist">
+      <button class="filter-tab active" data-filter="all" role="tab">
+        All <span class="tab-count">44</span>
+      </button>
+      <button class="filter-tab" data-filter="tables" role="tab">
+        🗃️ Tables <span class="tab-count">15</span>
+      </button>
+      <button class="filter-tab" data-filter="triggers" role="tab">
+        ⚡ Triggers <span class="tab-count">3</span>
+      </button>
+      <button class="filter-tab" data-filter="views" role="tab">
+        👁️ Views <span class="tab-count">1</span>
+      </button>
+      <button class="filter-tab" data-filter="sequences" role="tab">
+        🔢 Sequences <span class="tab-count">2</span>
+      </button>
+      <button class="filter-tab" data-filter="queries" role="tab">
+        🔍 Queries <span class="tab-count">22</span>
+      </button>
+      <button class="filter-tab" data-filter="data" role="tab">
+        💾 Data <span class="tab-count">1</span>
+      </button>
+    </div>
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input type="search" class="search-input" id="scriptSearch"
+             placeholder="Search scripts…" aria-label="Search SQL scripts" />
+    </div>
+  </div>
+</div>
+
+<!-- Result count -->
+<div class="result-info" id="resultInfo">
+  Showing <span id="resultCount">44</span> scripts
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCRIPTS SECTION
+══════════════════════════════════════════ -->
+<section class="scripts-section">
+  <div class="scripts-container">
+
+    <!-- No-results placeholder -->
+    <div class="no-results" id="noResults">
+      <div class="no-results-icon">🔍</div>
+      <h3>No scripts found</h3>
+      <p>Try adjusting your search or filter.</p>
+    </div>
+
+    <!-- ── TABLES GROUP ── -->
+    <div class="category-group" data-group="tables">
+      <div class="category-group-header">
+        <div class="category-group-icon tables">🗃️</div>
+        <h2 class="category-group-title">CREATE TABLE Scripts</h2>
+        <span class="category-group-count">15 scripts</span>
+      </div>
+      <div class="scripts-grid">
+
+        <!-- 1. createUsersTable -->
+        <div class="script-card" data-category="tables" data-name="createUsersTable.sql users table user management">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-table">SQL</div>
+            <div class="script-card-meta">
+              <div class="script-filename">createUsersTable.sql</div>
+              <div class="script-desc">Core user accounts table with role-based access control (ADMIN/USER), password hashing, and status tracking.</div>
+              <span class="script-badge badge-table">CREATE TABLE</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span>
+                <span class="code-dot code-dot-yellow"></span>
+                <span class="code-dot code-dot-green"></span>
+                <span class="code-filename">createUsersTable.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">CREATE TABLE</span> USERS <span class="sql-punctuation">(</span>
+    USER_ID     <span class="sql-type">NUMBER</span> <span class="sql-keyword2">PRIMARY KEY</span><span class="sql-punctuation">,</span>
+    FULL_NAME   <span class="sql-type">VARCHAR2</span><span class="sql-punctuation">(</span><span class="sql-number">100</span><span class="sql-punctuation">)</span> <span class="sql-keyword2">NOT NULL</span><span class="sql-punctuation">,</span>
+    EMAIL       <span class="sql-type">VARCHAR2</span><span class="sql-punctuation">(</span><span class="sql-number">150</span><span class="sql-punctuation">)</span> <span class="sql-keyword2">UNIQUE NOT NULL</span><span class="sql-punctuation">,</span>
+    PASSWORD_HASH <span class="sql-type">VARCHAR2</span><span class="sql-punctuation">(</span><span class="sql-number">255</span><span class="sql-punctuation">)</span> <span class="sql-keyword2">NOT NULL</span><span class="sql-punctuation">,</span>
+    PHONE       <span class="sql-type">VARCHAR2</span><span class="sql-punctuation">(</span><span class="sql-number">20</span><span class="sql-punctuation">)</span><span class="sql-punctuation">,</span>
+    ROLE        <span class="sql-type">VARCHAR2</span><span class="sql-punctuation">(</span><span class="sql-number">20</span><span class="sql-punctuation">)</span> <span class="sql-keyword2">CHECK</span> <span class="sql-punctuation">(</span>ROLE <span class="sql-keyword2">IN</span> <span class="sql-punctuation">(</span><span class="sql-string">'ADMIN'</span><span class="sql-punctuation">,</span><span class="sql-string">'USER'</span><span class="sql-punctuation">))</span><span class="sql-punctuation">,</span>
+    STATUS      <span class="sql-type">VARCHAR2</span><span class="sql-punctuation">(</span><span class="sql-number">20</span><span class="sql-punctuation">)</span> <span class="sql-keyword2">DEFAULT</span> <span class="sql-string">'ACTIVE'</span><span class="sql-punctuation">,</span>
+    CREATED_AT  <span class="sql-type">DATE</span> <span class="sql-keyword2">DEFAULT</span> <span class="sql-func">SYSDATE</span>
+<span class="sql-punctuation">);</span></pre></div>
+          </div>
+        </div>
+
+        <!-- 2. createProductsTable -->
+        <div class="script-card" data-category="tables" data-name="createProductsTable.sql products table sku barcode">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-table">SQL</div>
+            <div class="script-card-meta">
+              <div class="script-filename">createProductsTable.sql</div>
+              <div class="script-desc">Product catalogue with SKU, barcode, pricing, stock quantity, reorder level, and FK references to categories and warehouses.</div>
+              <span class="script-badge badge-table">CREATE TABLE</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">createProductsTable.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">CREATE TABLE</span> PRODUCTS <span class="sql-punctuation">(</span>
+    PRODUCT_ID    <span class="sql-type">NUMBER</span> <span class="sql-keyword2">PRIMARY KEY</span><span class="sql-punctuation">,</span>
+    PRODUCT_NAME  <span class="sql-type">VARCHAR2</span><span class="sql-punctuation">(</span><span class="sql-number">200</span><span class="sql-punctuation">)</span> <span class="sql-keyword2">NOT NULL</span><span class="sql-punctuation">,</span>
+    CATEGORY_ID   <span class="sql-type">NUMBER</span><span class="sql-punctuation">,</span>
+    SKU           <span class="sql-type">VARCHAR2</span><span class="sql-punctuation">(</span><span class="sql-number">100</span><span class="sql-punctuation">)</span> <span class="sql-keyword2">UNIQUE</span><span class="sql-punctuation">,</span>
+    BARCODE       <span class="sql-type">VARCHAR2</span><span class="sql-punctuation">(</span><span class="sql-number">100</span><span class="sql-punctuation">)</span> <span class="sql-keyword2">UNIQUE</span><span class="sql-punctuation">,</span>
+    DESCRIPTION   <span class="sql-type">VARCHAR2</span><span class="sql-punctuation">(</span><span class="sql-number">500</span><span class="sql-punctuation">)</span><span class="sql-punctuation">,</span>
+    UNIT_PRICE    <span class="sql-type">NUMBER</span><span class="sql-punctuation">(</span><span class="sql-number">12</span><span class="sql-punctuation">,</span><span class="sql-number">2</span><span class="sql-punctuation">)</span><span class="sql-punctuation">,</span>
+    STOCK_QTY     <span class="sql-type">NUMBER</span> <span class="sql-keyword2">DEFAULT</span> <span class="sql-number">0</span><span class="sql-punctuation">,</span>
+    REORDER_LEVEL <span class="sql-type">NUMBER</span> <span class="sql-keyword2">DEFAULT</span> <span class="sql-number">10</span><span class="sql-punctuation">,</span>
+    WAREHOUSE_ID  <span class="sql-type">NUMBER</span><span class="sql-punctuation">,</span>
+    CREATED_AT    <span class="sql-type">DATE</span> <span class="sql-keyword2">DEFAULT</span> <span class="sql-func">SYSDATE</span><span class="sql-punctuation">,</span>
+    <span class="sql-constraint">CONSTRAINT</span> FK_PRODUCT_CATEGORY
+        <span class="sql-keyword2">FOREIGN KEY</span> <span class="sql-punctuation">(</span>CATEGORY_ID<span class="sql-punctuation">)</span>
+        <span class="sql-keyword2">REFERENCES</span> PRODUCT_CATEGORIES<span class="sql-punctuation">(</span>CATEGORY_ID<span class="sql-punctuation">)</span><span class="sql-punctuation">,</span>
+    <span class="sql-constraint">CONSTRAINT</span> FK_PRODUCT_WAREHOUSE
+        <span class="sql-keyword2">FOREIGN KEY</span> <span class="sql-punctuation">(</span>WAREHOUSE_ID<span class="sql-punctuation">)</span>
+        <span class="sql-keyword2">REFERENCES</span> WAREHOUSES<span class="sql-punctuation">(</span>WAREHOUSE_ID<span class="sql-punctuation">)</span>
+<span class="sql-punctuation">);</span></pre></div>
+          </div>
+        </div>
+
+        <!-- 3. createWarehouseTable -->
+        <div class="script-card" data-category="tables" data-name="createWarehouseTable.sql warehouse location manager">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-table">SQL</div>
+            <div class="script-card-meta">
+              <div class="script-filename">createWarehouseTable.sql</div>
+              <div class="script-desc">Warehouse registry with location, manager name, and contact number for multi-warehouse inventory support.</div>
+              <span class="script-badge badge-table">CREATE TABLE</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">createWarehouseTable.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">CREATE TABLE</span> WAREHOUSES <span class="sql-punctuation">(</span>
+    WAREHOUSE_ID    <span class="sql-type">NUMBER</span> <span class="sql-keyword2">PRIMARY KEY</span><span class="sql-punctuation">,</span>
+    WAREHOUSE_NAME  <span class="sql-type">VARCHAR2</span><span class="sql-punctuation">(</span><span class="sql-number">100</span><span class="sql-punctuation">)</span> <span class="sql-keyword2">NOT NULL</span><span class="sql-punctuation">,</span>
+    LOCATION        <span class="sql-type">VARCHAR2</span><span class="sql-punctuation">(</span><span class="sql-number">200</span><span class="sql-punctuation">)</span><span class="sql-punctuation">,</span>
+    MANAGER_NAME    <span class="sql-type">VARCHAR2</span><span class="sql-punctuation">(</span><span class="sql-number">100</span><span class="sql-punctuation">)</span><span class="sql-punctuation">,</span>
+    CONTACT_NUMBER  <span class="sql-type">VARCHAR2</span><span class="sql-punctuation">(</span><span class="sql-number">20</span><span class="sql-punctuation">)</span><span class="sql-punctuation">,</span>
+    CREATED_AT      <span class="sql-type">DATE</span> <span class="sql-keyword2">DEFAULT</span> <span class="sql-func">SYSDATE</span>
+<span class="sql-punctuation">);</span></pre></div>
+          </div>
+        </div>
+
+        <!-- 4. createSuppliersTable -->
+        <div class="script-card" data-category="tables" data-name="createSuppliersTable.sql suppliers rating country">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-table">SQL</div>
+            <div class="script-card-meta">
+              <div class="script-filename">createSuppliersTable.sql</div>
+              <div class="script-desc">Supplier master with contact details, city, country, and a numeric rating for supplier performance management.</div>
+              <span class="script-badge badge-table">CREATE TABLE</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">createSuppliersTable.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">CREATE TABLE</span> SUPPLIERS <span class="sql-punctuation">(</span>
+    SUPPLIER_ID    <span class="sql-type">NUMBER</span> <span class="sql-keyword2">PRIMARY KEY</span><span class="sql-punctuation">,</span>
+    SUPPLIER_NAME  <span class="sql-type">VARCHAR2</span><span class="sql-punctuation">(</span><span class="sql-number">150</span><span class="sql-punctuation">)</span> <span class="sql-keyword2">NOT NULL</span><span class="sql-punctuation">,</span>
+    EMAIL          <span class="sql-type">VARCHAR2</span><span class="sql-punctuation">(</span><span class="sql-number">150</span><span class="sql-punctuation">)</span><span class="sql-punctuation">,</span>
+    PHONE          <span class="sql-type">VARCHAR2</span><span class="sql-punctuation">(</span><span class="sql-number">20</span><span class="sql-punctuation">)</span><span class="sql-punctuation">,</span>
+    ADDRESS        <span class="sql-type">VARCHAR2</span><span class="sql-punctuation">(</span><span class="sql-number">300</span><span class="sql-punctuation">)</span><span class="sql-punctuation">,</span>
+    CITY           <span class="sql-type">VARCHAR2</span><span class="sql-punctuation">(</span><span class="sql-number">100</span><span class="sql-punctuation">)</span><span class="sql-punctuation">,</span>
+    COUNTRY        <span class="sql-type">VARCHAR2</span><span class="sql-punctuation">(</span><span class="sql-number">100</span><span class="sql-punctuation">)</span><span class="sql-punctuation">,</span>
+    RATING         <span class="sql-type">NUMBER</span><span class="sql-punctuation">(</span><span class="sql-number">2</span><span class="sql-punctuation">,</span><span class="sql-number">1</span><span class="sql-punctuation">)</span><span class="sql-punctuation">,</span>
+    CREATED_AT     <span class="sql-type">DATE</span> <span class="sql-keyword2">DEFAULT</span> <span class="sql-func">SYSDATE</span>
+<span class="sql-punctuation">);</span></pre></div>
+          </div>
+        </div>
+
+        <!-- 5. createPurchaseOrdersTable -->
+        <div class="script-card" data-category="tables" data-name="createPurchaseOrdersTable.sql purchase orders expected delivery status">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-table">SQL</div>
+            <div class="script-card-meta">
+              <div class="script-filename">createPurchaseOrdersTable.sql</div>
+              <div class="script-desc">Purchase orders linked to suppliers with order date, expected delivery date, and lifecycle status tracking.</div>
+              <span class="script-badge badge-table">CREATE TABLE</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">createPurchaseOrdersTable.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">CREATE TABLE</span> PURCHASE_ORDERS <span class="sql-punctuation">(</span>
+    PURCHASE_ORDER_ID  <span class="sql-type">NUMBER</span> <span class="sql-keyword2">PRIMARY KEY</span><span class="sql-punctuation">,</span>
+    SUPPLIER_ID        <span class="sql-type">NUMBER</span><span class="sql-punctuation">,</span>
+    ORDER_DATE         <span class="sql-type">DATE</span> <span class="sql-keyword2">DEFAULT</span> <span class="sql-func">SYSDATE</span><span class="sql-punctuation">,</span>
+    EXPECTED_DELIVERY  <span class="sql-type">DATE</span><span class="sql-punctuation">,</span>
+    STATUS             <span class="sql-type">VARCHAR2</span><span class="sql-punctuation">(</span><span class="sql-number">50</span><span class="sql-punctuation">)</span><span class="sql-punctuation">,</span>
+    <span class="sql-keyword2">FOREIGN KEY</span><span class="sql-punctuation">(</span>SUPPLIER_ID<span class="sql-punctuation">)</span>
+        <span class="sql-keyword2">REFERENCES</span> SUPPLIERS<span class="sql-punctuation">(</span>SUPPLIER_ID<span class="sql-punctuation">)</span>
+<span class="sql-punctuation">);</span></pre></div>
+          </div>
+        </div>
+
+        <!-- 6. createCusOrders -->
+        <div class="script-card" data-category="tables" data-name="createCusOrders.sql orders customer total amount status">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-table">SQL</div>
+            <div class="script-card-meta">
+              <div class="script-filename">createCusOrders.sql</div>
+              <div class="script-desc">Customer orders table with total amount, order status, and FK to USERS table for customer tracking.</div>
+              <span class="script-badge badge-table">CREATE TABLE</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">createCusOrders.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">CREATE TABLE</span> ORDERS <span class="sql-punctuation">(</span>
+    ORDER_ID      <span class="sql-type">NUMBER</span> <span class="sql-keyword2">PRIMARY KEY</span><span class="sql-punctuation">,</span>
+    USER_ID       <span class="sql-type">NUMBER</span><span class="sql-punctuation">,</span>
+    ORDER_DATE    <span class="sql-type">DATE</span> <span class="sql-keyword2">DEFAULT</span> <span class="sql-func">SYSDATE</span><span class="sql-punctuation">,</span>
+    STATUS        <span class="sql-type">VARCHAR2</span><span class="sql-punctuation">(</span><span class="sql-number">50</span><span class="sql-punctuation">)</span><span class="sql-punctuation">,</span>
+    TOTAL_AMOUNT  <span class="sql-type">NUMBER</span><span class="sql-punctuation">(</span><span class="sql-number">12</span><span class="sql-punctuation">,</span><span class="sql-number">2</span><span class="sql-punctuation">)</span><span class="sql-punctuation">,</span>
+    <span class="sql-keyword2">FOREIGN KEY</span><span class="sql-punctuation">(</span>USER_ID<span class="sql-punctuation">)</span>
+        <span class="sql-keyword2">REFERENCES</span> USERS<span class="sql-punctuation">(</span>USER_ID<span class="sql-punctuation">)</span>
+<span class="sql-punctuation">);</span></pre></div>
+          </div>
+        </div>
+
+        <!-- 7. createShipments -->
+        <div class="script-card" data-category="tables" data-name="createShipments.sql shipments tracking delivery">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-table">SQL</div>
+            <div class="script-card-meta">
+              <div class="script-filename">createShipments.sql</div>
+              <div class="script-desc">Shipment records with tracking numbers, delivery dates, and status linked to customer orders.</div>
+              <span class="script-badge badge-table">CREATE TABLE</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">createShipments.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">CREATE TABLE</span> SHIPMENTS <span class="sql-punctuation">(</span>
+    SHIPMENT_ID      <span class="sql-type">NUMBER</span> <span class="sql-keyword2">PRIMARY KEY</span><span class="sql-punctuation">,</span>
+    ORDER_ID         <span class="sql-type">NUMBER</span><span class="sql-punctuation">,</span>
+    SHIPMENT_DATE    <span class="sql-type">DATE</span><span class="sql-punctuation">,</span>
+    DELIVERY_DATE    <span class="sql-type">DATE</span><span class="sql-punctuation">,</span>
+    STATUS           <span class="sql-type">VARCHAR2</span><span class="sql-punctuation">(</span><span class="sql-number">50</span><span class="sql-punctuation">)</span><span class="sql-punctuation">,</span>
+    TRACKING_NUMBER  <span class="sql-type">VARCHAR2</span><span class="sql-punctuation">(</span><span class="sql-number">100</span><span class="sql-punctuation">)</span><span class="sql-punctuation">,</span>
+    <span class="sql-keyword2">FOREIGN KEY</span><span class="sql-punctuation">(</span>ORDER_ID<span class="sql-punctuation">)</span>
+        <span class="sql-keyword2">REFERENCES</span> ORDERS<span class="sql-punctuation">(</span>ORDER_ID<span class="sql-punctuation">)</span>
+<span class="sql-punctuation">);</span></pre></div>
+          </div>
+        </div>
+
+        <!-- 8. createStockMovements -->
+        <div class="script-card" data-category="tables" data-name="createStockMovements.sql stock movements in out quantity">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-table">SQL</div>
+            <div class="script-card-meta">
+              <div class="script-filename">createStockMovements.sql</div>
+              <div class="script-desc">Audit trail for all stock IN/OUT movements with quantity, date, remarks — feeds the stock update trigger.</div>
+              <span class="script-badge badge-table">CREATE TABLE</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">createStockMovements.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">CREATE TABLE</span> STOCK_MOVEMENTS <span class="sql-punctuation">(</span>
+    MOVEMENT_ID    <span class="sql-type">NUMBER</span> <span class="sql-keyword2">PRIMARY KEY</span><span class="sql-punctuation">,</span>
+    PRODUCT_ID     <span class="sql-type">NUMBER</span><span class="sql-punctuation">,</span>
+    MOVEMENT_TYPE  <span class="sql-type">VARCHAR2</span><span class="sql-punctuation">(</span><span class="sql-number">20</span><span class="sql-punctuation">)</span>
+                   <span class="sql-keyword2">CHECK</span><span class="sql-punctuation">(</span>MOVEMENT_TYPE <span class="sql-keyword2">IN</span> <span class="sql-punctuation">(</span><span class="sql-string">'IN'</span><span class="sql-punctuation">,</span><span class="sql-string">'OUT'</span><span class="sql-punctuation">))</span><span class="sql-punctuation">,</span>
+    QUANTITY       <span class="sql-type">NUMBER</span><span class="sql-punctuation">,</span>
+    MOVEMENT_DATE  <span class="sql-type">DATE</span> <span class="sql-keyword2">DEFAULT</span> <span class="sql-func">SYSDATE</span><span class="sql-punctuation">,</span>
+    REMARKS        <span class="sql-type">VARCHAR2</span><span class="sql-punctuation">(</span><span class="sql-number">300</span><span class="sql-punctuation">)</span><span class="sql-punctuation">,</span>
+    <span class="sql-keyword2">FOREIGN KEY</span><span class="sql-punctuation">(</span>PRODUCT_ID<span class="sql-punctuation">)</span>
+        <span class="sql-keyword2">REFERENCES</span> PRODUCTS<span class="sql-punctuation">(</span>PRODUCT_ID<span class="sql-punctuation">)</span>
+<span class="sql-punctuation">);</span></pre></div>
+          </div>
+        </div>
+
+        <!-- 9. createInvAlerts -->
+        <div class="script-card" data-category="tables" data-name="createInvAlerts.sql inventory alerts low stock message">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-table">SQL</div>
+            <div class="script-card-meta">
+              <div class="script-filename">createInvAlerts.sql</div>
+              <div class="script-desc">Inventory alert log populated automatically by triggers — stores alert type, message, and timestamp per product.</div>
+              <span class="script-badge badge-table">CREATE TABLE</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">createInvAlerts.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">CREATE TABLE</span> INVENTORY_ALERTS <span class="sql-punctuation">(</span>
+    ALERT_ID    <span class="sql-type">NUMBER</span> <span class="sql-keyword2">PRIMARY KEY</span><span class="sql-punctuation">,</span>
+    PRODUCT_ID  <span class="sql-type">NUMBER</span><span class="sql-punctuation">,</span>
+    ALERT_TYPE  <span class="sql-type">VARCHAR2</span><span class="sql-punctuation">(</span><span class="sql-number">50</span><span class="sql-punctuation">)</span><span class="sql-punctuation">,</span>
+    MESSAGE     <span class="sql-type">VARCHAR2</span><span class="sql-punctuation">(</span><span class="sql-number">300</span><span class="sql-punctuation">)</span><span class="sql-punctuation">,</span>
+    ALERT_DATE  <span class="sql-type">DATE</span> <span class="sql-keyword2">DEFAULT</span> <span class="sql-func">SYSDATE</span><span class="sql-punctuation">,</span>
+    <span class="sql-keyword2">FOREIGN KEY</span><span class="sql-punctuation">(</span>PRODUCT_ID<span class="sql-punctuation">)</span>
+        <span class="sql-keyword2">REFERENCES</span> PRODUCTS<span class="sql-punctuation">(</span>PRODUCT_ID<span class="sql-punctuation">)</span>
+<span class="sql-punctuation">);</span></pre></div>
+          </div>
+        </div>
+
+        <!-- 10. createAuditLog -->
+        <div class="script-card" data-category="tables" data-name="createAuditLog.sql audit logs user actions">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-table">SQL</div>
+            <div class="script-card-meta">
+              <div class="script-filename">createAuditLog.sql</div>
+              <div class="script-desc">Audit trail logging all user actions with timestamps — essential for compliance and security monitoring.</div>
+              <span class="script-badge badge-table">CREATE TABLE</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">createAuditLog.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">CREATE TABLE</span> AUDIT_LOGS <span class="sql-punctuation">(</span>
+    LOG_ID       <span class="sql-type">NUMBER</span> <span class="sql-keyword2">PRIMARY KEY</span><span class="sql-punctuation">,</span>
+    USER_ID      <span class="sql-type">NUMBER</span><span class="sql-punctuation">,</span>
+    ACTION       <span class="sql-type">VARCHAR2</span><span class="sql-punctuation">(</span><span class="sql-number">200</span><span class="sql-punctuation">)</span><span class="sql-punctuation">,</span>
+    ACTION_DATE  <span class="sql-type">DATE</span> <span class="sql-keyword2">DEFAULT</span> <span class="sql-func">SYSDATE</span><span class="sql-punctuation">,</span>
+    <span class="sql-keyword2">FOREIGN KEY</span><span class="sql-punctuation">(</span>USER_ID<span class="sql-punctuation">)</span>
+        <span class="sql-keyword2">REFERENCES</span> USERS<span class="sql-punctuation">(</span>USER_ID<span class="sql-punctuation">)</span>
+<span class="sql-punctuation">);</span></pre></div>
+          </div>
+        </div>
+
+        <!-- 11. createDemandForTable -->
+        <div class="script-card" data-category="tables" data-name="createDemandForTable.sql demand forecasts predicted ai ml">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-table">SQL</div>
+            <div class="script-card-meta">
+              <div class="script-filename">createDemandForTable.sql</div>
+              <div class="script-desc">AI/ML demand forecast storage — stores predicted monthly demand per product generated by the FastAPI forecasting engine.</div>
+              <span class="script-badge badge-table">CREATE TABLE</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">createDemandForTable.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">CREATE TABLE</span> DEMAND_FORECASTS <span class="sql-punctuation">(</span>
+    FORECAST_ID       <span class="sql-type">NUMBER</span> <span class="sql-keyword2">PRIMARY KEY</span><span class="sql-punctuation">,</span>
+    PRODUCT_ID        <span class="sql-type">NUMBER</span><span class="sql-punctuation">,</span>
+    FORECAST_MONTH    <span class="sql-type">VARCHAR2</span><span class="sql-punctuation">(</span><span class="sql-number">20</span><span class="sql-punctuation">)</span><span class="sql-punctuation">,</span>
+    PREDICTED_DEMAND  <span class="sql-type">NUMBER</span><span class="sql-punctuation">,</span>
+    GENERATED_ON      <span class="sql-type">DATE</span> <span class="sql-keyword2">DEFAULT</span> <span class="sql-func">SYSDATE</span><span class="sql-punctuation">,</span>
+    <span class="sql-keyword2">FOREIGN KEY</span><span class="sql-punctuation">(</span>PRODUCT_ID<span class="sql-punctuation">)</span>
+        <span class="sql-keyword2">REFERENCES</span> PRODUCTS<span class="sql-punctuation">(</span>PRODUCT_ID<span class="sql-punctuation">)</span>
+<span class="sql-punctuation">);</span></pre></div>
+          </div>
+        </div>
+
+        <!-- 12. createProductCategoriesTable -->
+        <div class="script-card" data-category="tables" data-name="createProductCategoriesTable.sql product categories">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-table">SQL</div>
+            <div class="script-card-meta">
+              <div class="script-filename">createProductCategoriesTable.sql</div>
+              <div class="script-desc">Simple lookup table for product categories — referenced by the PRODUCTS table via FK constraint.</div>
+              <span class="script-badge badge-table">CREATE TABLE</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">createProductCategoriesTable.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">CREATE TABLE</span> PRODUCT_CATEGORIES <span class="sql-punctuation">(</span>
+    CATEGORY_ID    <span class="sql-type">NUMBER</span> <span class="sql-keyword2">PRIMARY KEY</span><span class="sql-punctuation">,</span>
+    CATEGORY_NAME  <span class="sql-type">VARCHAR2</span><span class="sql-punctuation">(</span><span class="sql-number">100</span><span class="sql-punctuation">)</span> <span class="sql-keyword2">NOT NULL</span>
+<span class="sql-punctuation">);</span></pre></div>
+          </div>
+        </div>
+
+        <!-- 13. createPurOrderItems -->
+        <div class="script-card" data-category="tables" data-name="createPurOrderItems.sql purchase order items quantity unit price">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-table">SQL</div>
+            <div class="script-card-meta">
+              <div class="script-filename">createPurOrderItems.sql</div>
+              <div class="script-desc">Line items for purchase orders — each record maps a product to a purchase order with quantity and negotiated unit price.</div>
+              <span class="script-badge badge-table">CREATE TABLE</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">createPurOrderItems.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">CREATE TABLE</span> PURCHASE_ORDER_ITEMS <span class="sql-punctuation">(</span>
+    ITEM_ID            <span class="sql-type">NUMBER</span> <span class="sql-keyword2">PRIMARY KEY</span><span class="sql-punctuation">,</span>
+    PURCHASE_ORDER_ID  <span class="sql-type">NUMBER</span><span class="sql-punctuation">,</span>
+    PRODUCT_ID         <span class="sql-type">NUMBER</span><span class="sql-punctuation">,</span>
+    QUANTITY           <span class="sql-type">NUMBER</span><span class="sql-punctuation">,</span>
+    UNIT_PRICE         <span class="sql-type">NUMBER</span><span class="sql-punctuation">(</span><span class="sql-number">12</span><span class="sql-punctuation">,</span><span class="sql-number">2</span><span class="sql-punctuation">)</span><span class="sql-punctuation">,</span>
+    <span class="sql-keyword2">FOREIGN KEY</span><span class="sql-punctuation">(</span>PURCHASE_ORDER_ID<span class="sql-punctuation">)</span>
+        <span class="sql-keyword2">REFERENCES</span> PURCHASE_ORDERS<span class="sql-punctuation">(</span>PURCHASE_ORDER_ID<span class="sql-punctuation">)</span><span class="sql-punctuation">,</span>
+    <span class="sql-keyword2">FOREIGN KEY</span><span class="sql-punctuation">(</span>PRODUCT_ID<span class="sql-punctuation">)</span>
+        <span class="sql-keyword2">REFERENCES</span> PRODUCTS<span class="sql-punctuation">(</span>PRODUCT_ID<span class="sql-punctuation">)</span>
+<span class="sql-punctuation">);</span></pre></div>
+          </div>
+        </div>
+
+        <!-- 14. createOrderItems -->
+        <div class="script-card" data-category="tables" data-name="createOrderItems.sql order items sales line items">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-table">SQL</div>
+            <div class="script-card-meta">
+              <div class="script-filename">createOrderItems.sql</div>
+              <div class="script-desc">Sales order line items — each record associates a product with a customer order, capturing quantity and sale price.</div>
+              <span class="script-badge badge-table">CREATE TABLE</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">createOrderItems.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">CREATE TABLE</span> ORDER_ITEMS <span class="sql-punctuation">(</span>
+    ORDER_ITEM_ID  <span class="sql-type">NUMBER</span> <span class="sql-keyword2">PRIMARY KEY</span><span class="sql-punctuation">,</span>
+    ORDER_ID       <span class="sql-type">NUMBER</span><span class="sql-punctuation">,</span>
+    PRODUCT_ID     <span class="sql-type">NUMBER</span><span class="sql-punctuation">,</span>
+    QUANTITY       <span class="sql-type">NUMBER</span><span class="sql-punctuation">,</span>
+    UNIT_PRICE     <span class="sql-type">NUMBER</span><span class="sql-punctuation">(</span><span class="sql-number">12</span><span class="sql-punctuation">,</span><span class="sql-number">2</span><span class="sql-punctuation">)</span><span class="sql-punctuation">,</span>
+    <span class="sql-keyword2">FOREIGN KEY</span><span class="sql-punctuation">(</span>ORDER_ID<span class="sql-punctuation">)</span>
+        <span class="sql-keyword2">REFERENCES</span> ORDERS<span class="sql-punctuation">(</span>ORDER_ID<span class="sql-punctuation">)</span><span class="sql-punctuation">,</span>
+    <span class="sql-keyword2">FOREIGN KEY</span><span class="sql-punctuation">(</span>PRODUCT_ID<span class="sql-punctuation">)</span>
+        <span class="sql-keyword2">REFERENCES</span> PRODUCTS<span class="sql-punctuation">(</span>PRODUCT_ID<span class="sql-punctuation">)</span>
+<span class="sql-punctuation">);</span></pre></div>
+          </div>
+        </div>
+
+        <!-- 15. createPro_SupTable -->
+        <div class="script-card" data-category="tables" data-name="createPro_SupTable.sql product suppliers junction many-to-many">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-table">SQL</div>
+            <div class="script-card-meta">
+              <div class="script-filename">createPro_SupTable.sql</div>
+              <div class="script-desc">Junction table implementing the many-to-many relationship between products and their suppliers.</div>
+              <span class="script-badge badge-table">CREATE TABLE</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">createPro_SupTable.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">CREATE TABLE</span> PRODUCT_SUPPLIERS <span class="sql-punctuation">(</span>
+    PRODUCT_ID   <span class="sql-type">NUMBER</span><span class="sql-punctuation">,</span>
+    SUPPLIER_ID  <span class="sql-type">NUMBER</span><span class="sql-punctuation">,</span>
+    <span class="sql-keyword2">FOREIGN KEY</span><span class="sql-punctuation">(</span>PRODUCT_ID<span class="sql-punctuation">)</span>
+        <span class="sql-keyword2">REFERENCES</span> PRODUCTS<span class="sql-punctuation">(</span>PRODUCT_ID<span class="sql-punctuation">)</span><span class="sql-punctuation">,</span>
+    <span class="sql-keyword2">FOREIGN KEY</span><span class="sql-punctuation">(</span>SUPPLIER_ID<span class="sql-punctuation">)</span>
+        <span class="sql-keyword2">REFERENCES</span> SUPPLIERS<span class="sql-punctuation">(</span>SUPPLIER_ID<span class="sql-punctuation">)</span>
+<span class="sql-punctuation">);</span></pre></div>
+          </div>
+        </div>
+
+      </div><!-- /scripts-grid tables -->
+    </div><!-- /category-group tables -->
+
+    <!-- ── TRIGGERS GROUP ── -->
+    <div class="category-group" data-group="triggers">
+      <div class="category-group-header">
+        <div class="category-group-icon triggers">⚡</div>
+        <h2 class="category-group-title">PL/SQL Trigger Scripts</h2>
+        <span class="category-group-count">3 scripts</span>
+      </div>
+      <div class="scripts-grid">
+
+        <!-- T1. createStockUpdateTrigger -->
+        <div class="script-card" data-category="triggers" data-name="createStockUpdateTrigger.sql stock update trigger after insert movement">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-trigger">TRG</div>
+            <div class="script-card-meta">
+              <div class="script-filename">createStockUpdateTrigger.sql</div>
+              <div class="script-desc">AFTER INSERT trigger on STOCK_MOVEMENTS — automatically increments or decrements STOCK_QTY in PRODUCTS based on IN/OUT movement type.</div>
+              <span class="script-badge badge-trigger">TRIGGER</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">createStockUpdateTrigger.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">CREATE OR REPLACE TRIGGER</span> TRG_STOCK_UPDATE
+<span class="sql-keyword2">AFTER INSERT ON</span> STOCK_MOVEMENTS
+<span class="sql-keyword2">FOR EACH ROW</span>
+<span class="sql-keyword">BEGIN</span>
+   <span class="sql-keyword2">IF</span> <span class="sql-operator">:NEW</span>.MOVEMENT_TYPE <span class="sql-operator">=</span> <span class="sql-string">'IN'</span> <span class="sql-keyword2">THEN</span>
+      <span class="sql-keyword">UPDATE</span> PRODUCTS
+         <span class="sql-keyword2">SET</span> STOCK_QTY <span class="sql-operator">=</span> STOCK_QTY <span class="sql-operator">+</span> <span class="sql-operator">:NEW</span>.QUANTITY
+       <span class="sql-keyword2">WHERE</span> PRODUCT_ID <span class="sql-operator">=</span> <span class="sql-operator">:NEW</span>.PRODUCT_ID<span class="sql-punctuation">;</span>
+   <span class="sql-keyword2">ELSIF</span> <span class="sql-operator">:NEW</span>.MOVEMENT_TYPE <span class="sql-operator">=</span> <span class="sql-string">'OUT'</span> <span class="sql-keyword2">THEN</span>
+      <span class="sql-keyword">UPDATE</span> PRODUCTS
+         <span class="sql-keyword2">SET</span> STOCK_QTY <span class="sql-operator">=</span> STOCK_QTY <span class="sql-operator">-</span> <span class="sql-operator">:NEW</span>.QUANTITY
+       <span class="sql-keyword2">WHERE</span> PRODUCT_ID <span class="sql-operator">=</span> <span class="sql-operator">:NEW</span>.PRODUCT_ID<span class="sql-punctuation">;</span>
+   <span class="sql-keyword2">END IF;</span>
+<span class="sql-keyword">END;</span>
+<span class="sql-operator">/</span></pre></div>
+          </div>
+        </div>
+
+        <!-- T2. createLowStockAlertTrigger -->
+        <div class="script-card" data-category="triggers" data-name="createLowStockAlertTrigger.sql low stock alert trigger inventory reorder">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-trigger">TRG</div>
+            <div class="script-card-meta">
+              <div class="script-filename">createLowStockAlertTrigger.sql</div>
+              <div class="script-desc">AFTER UPDATE trigger on PRODUCTS — fires when STOCK_QTY drops below REORDER_LEVEL and auto-inserts a LOW STOCK alert.</div>
+              <span class="script-badge badge-trigger">TRIGGER</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">createLowStockAlertTrigger.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">CREATE OR REPLACE TRIGGER</span> TRG_LOW_STOCK
+<span class="sql-keyword2">AFTER UPDATE OF</span> STOCK_QTY
+<span class="sql-keyword2">ON</span> PRODUCTS
+<span class="sql-keyword2">FOR EACH ROW</span>
+<span class="sql-keyword2">WHEN</span> <span class="sql-punctuation">(</span>NEW.STOCK_QTY <span class="sql-operator">&lt;</span> NEW.REORDER_LEVEL<span class="sql-punctuation">)</span>
+<span class="sql-keyword">BEGIN</span>
+    <span class="sql-keyword">INSERT INTO</span> INVENTORY_ALERTS
+        <span class="sql-punctuation">(</span>ALERT_ID<span class="sql-punctuation">,</span> PRODUCT_ID<span class="sql-punctuation">,</span> ALERT_TYPE<span class="sql-punctuation">,</span> MESSAGE<span class="sql-punctuation">,</span> ALERT_DATE<span class="sql-punctuation">)</span>
+    <span class="sql-keyword2">VALUES</span>
+        <span class="sql-punctuation">(</span>INVENTORY_ALERT_SEQ.NEXTVAL<span class="sql-punctuation">,</span> <span class="sql-operator">:NEW</span>.PRODUCT_ID<span class="sql-punctuation">,</span>
+         <span class="sql-string">'LOW STOCK'</span><span class="sql-punctuation">,</span> <span class="sql-string">'Product stock below reorder level'</span><span class="sql-punctuation">,</span> <span class="sql-func">SYSDATE</span><span class="sql-punctuation">)</span><span class="sql-punctuation">;</span>
+<span class="sql-keyword">END;</span>
+<span class="sql-operator">/</span></pre></div>
+          </div>
+        </div>
+
+        <!-- T3. triggerForLowStock -->
+        <div class="script-card" data-category="triggers" data-name="triggerForLowStock.sql low stock alert trigger variant after insert movement out">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-trigger">TRG</div>
+            <div class="script-card-meta">
+              <div class="script-filename">triggerForLowStock.sql</div>
+              <div class="script-desc">Alternative low-stock trigger — fires directly on STOCK_MOVEMENTS INSERT for 'OUT' type, queries current qty, and inserts alert if threshold breached.</div>
+              <span class="script-badge badge-trigger">TRIGGER</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">triggerForLowStock.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">CREATE OR REPLACE TRIGGER</span> LOW_STOCK_ALERT
+<span class="sql-keyword2">AFTER UPDATE OF</span> STOCK_QTY
+<span class="sql-keyword2">ON</span> PRODUCTS
+<span class="sql-keyword2">FOR EACH ROW</span>
+<span class="sql-keyword2">WHEN</span> <span class="sql-punctuation">(</span>NEW.STOCK_QTY <span class="sql-operator">&lt;=</span> NEW.REORDER_LEVEL<span class="sql-punctuation">)</span>
+
+<span class="sql-keyword">BEGIN</span>
+
+<span class="sql-keyword">INSERT INTO</span> INVENTORY_ALERTS
+<span class="sql-keyword2">VALUES</span><span class="sql-punctuation">(</span>
+    INVENTORY_ALERT_SEQ.NEXTVAL<span class="sql-punctuation">,</span>
+    <span class="sql-operator">:NEW</span>.PRODUCT_ID<span class="sql-punctuation">,</span>
+    <span class="sql-string">'LOW STOCK'</span><span class="sql-punctuation">,</span>
+    <span class="sql-string">'Restock Required'</span><span class="sql-punctuation">,</span>
+    <span class="sql-func">SYSDATE</span>
+<span class="sql-punctuation">);</span>
+
+<span class="sql-keyword">END;</span>
+<span class="sql-operator">/</span></pre></div>
+          </div>
+        </div>
+
+      </div><!-- /scripts-grid triggers -->
+    </div><!-- /category-group triggers -->
+
+    <!-- ── VIEWS GROUP ── -->
+    <div class="category-group" data-group="views">
+      <div class="category-group-header">
+        <div class="category-group-icon views">👁️</div>
+        <h2 class="category-group-title">Database Views</h2>
+        <span class="category-group-count">1 script</span>
+      </div>
+      <div class="scripts-grid">
+
+        <!-- V1. viewInventoryDashboard -->
+        <div class="script-card" data-category="views" data-name="viewInventoryDashboard.sql inventory summary view dashboard join">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-view">VIEW</div>
+            <div class="script-card-meta">
+              <div class="script-filename">viewInventoryDashboard.sql</div>
+              <div class="script-desc">INVENTORY_SUMMARY view — joins PRODUCTS with WAREHOUSES to expose stock qty, reorder level, and warehouse name in a single queryable object.</div>
+              <span class="script-badge badge-view">CREATE VIEW</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">viewInventoryDashboard.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">CREATE OR REPLACE VIEW</span> INVENTORY_SUMMARY <span class="sql-keyword2">AS</span>
+
+<span class="sql-keyword">SELECT</span>
+    P.PRODUCT_ID<span class="sql-punctuation">,</span>
+    P.PRODUCT_NAME<span class="sql-punctuation">,</span>
+    P.STOCK_QTY<span class="sql-punctuation">,</span>
+    P.REORDER_LEVEL<span class="sql-punctuation">,</span>
+    W.WAREHOUSE_NAME
+
+<span class="sql-keyword2">FROM</span> PRODUCTS P
+<span class="sql-keyword2">JOIN</span> WAREHOUSES W
+
+<span class="sql-keyword2">ON</span> P.WAREHOUSE_ID <span class="sql-operator">=</span> W.WAREHOUSE_ID<span class="sql-punctuation">;</span></pre></div>
+          </div>
+        </div>
+
+      </div><!-- /scripts-grid views -->
+    </div><!-- /category-group views -->
+
+    <!-- ── SEQUENCES GROUP ── -->
+    <div class="category-group" data-group="sequences">
+      <div class="category-group-header">
+        <div class="category-group-icon sequences">🔢</div>
+        <h2 class="category-group-title">Sequence Scripts</h2>
+        <span class="category-group-count">2 scripts</span>
+      </div>
+      <div class="scripts-grid">
+
+        <!-- S1. createSequences -->
+        <div class="script-card" data-category="sequences" data-name="createSequences.sql sequences auto increment primary key">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-sequence">SEQ</div>
+            <div class="script-card-meta">
+              <div class="script-filename">createSequences.sql</div>
+              <div class="script-desc">9 Oracle sequences for auto-generating primary keys across all core tables — USER_SEQ, PRODUCT_SEQ, WAREHOUSE_SEQ, and more.</div>
+              <span class="script-badge badge-sequence">CREATE SEQUENCE</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">createSequences.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">CREATE SEQUENCE</span> USER_SEQ          <span class="sql-keyword2">START WITH</span> <span class="sql-number">1</span> <span class="sql-keyword2">INCREMENT BY</span> <span class="sql-number">1</span><span class="sql-punctuation">;</span>
+<span class="sql-keyword">CREATE SEQUENCE</span> PRODUCT_SEQ       <span class="sql-keyword2">START WITH</span> <span class="sql-number">1</span> <span class="sql-keyword2">INCREMENT BY</span> <span class="sql-number">1</span><span class="sql-punctuation">;</span>
+<span class="sql-keyword">CREATE SEQUENCE</span> WAREHOUSE_SEQ     <span class="sql-keyword2">START WITH</span> <span class="sql-number">1</span> <span class="sql-keyword2">INCREMENT BY</span> <span class="sql-number">1</span><span class="sql-punctuation">;</span>
+<span class="sql-keyword">CREATE SEQUENCE</span> SUPPLIER_SEQ      <span class="sql-keyword2">START WITH</span> <span class="sql-number">1</span> <span class="sql-keyword2">INCREMENT BY</span> <span class="sql-number">1</span><span class="sql-punctuation">;</span>
+<span class="sql-keyword">CREATE SEQUENCE</span> ORDER_SEQ         <span class="sql-keyword2">START WITH</span> <span class="sql-number">1</span> <span class="sql-keyword2">INCREMENT BY</span> <span class="sql-number">1</span><span class="sql-punctuation">;</span>
+<span class="sql-keyword">CREATE SEQUENCE</span> ORDER_ITEM_SEQ    <span class="sql-keyword2">START WITH</span> <span class="sql-number">1</span> <span class="sql-keyword2">INCREMENT BY</span> <span class="sql-number">1</span><span class="sql-punctuation">;</span>
+<span class="sql-keyword">CREATE SEQUENCE</span> STOCK_MOVEMENT_SEQ <span class="sql-keyword2">START WITH</span> <span class="sql-number">1</span> <span class="sql-keyword2">INCREMENT BY</span> <span class="sql-number">1</span><span class="sql-punctuation">;</span>
+<span class="sql-keyword">CREATE SEQUENCE</span> CATEGORY_SEQ      <span class="sql-keyword2">START WITH</span> <span class="sql-number">1</span> <span class="sql-keyword2">INCREMENT BY</span> <span class="sql-number">1</span><span class="sql-punctuation">;</span>
+<span class="sql-keyword">CREATE SEQUENCE</span> PURCHASE_ORDER_SEQ <span class="sql-keyword2">START WITH</span> <span class="sql-number">1</span> <span class="sql-keyword2">INCREMENT BY</span> <span class="sql-number">1</span><span class="sql-punctuation">;</span></pre></div>
+          </div>
+        </div>
+
+        <!-- S2. createMissingAlertSeq -->
+        <div class="script-card" data-category="sequences" data-name="createMissingAlertSeq.sql inventory alert sequence">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-sequence">SEQ</div>
+            <div class="script-card-meta">
+              <div class="script-filename">createMissingAlertSeq.sql</div>
+              <div class="script-desc">Dedicated sequence for INVENTORY_ALERTS primary key — used by both low-stock triggers to generate unique alert IDs.</div>
+              <span class="script-badge badge-sequence">CREATE SEQUENCE</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">createMissingAlertSeq.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">CREATE SEQUENCE</span> INVENTORY_ALERT_SEQ
+    <span class="sql-keyword2">START WITH</span> <span class="sql-number">1</span>
+    <span class="sql-keyword2">INCREMENT BY</span> <span class="sql-number">1</span><span class="sql-punctuation">;</span></pre></div>
+          </div>
+        </div>
+
+      </div><!-- /scripts-grid sequences -->
+    </div><!-- /category-group sequences -->
+
+    <!-- ── QUERIES GROUP ── -->
+    <div class="category-group" data-group="queries">
+      <div class="category-group-header">
+        <div class="category-group-icon queries">🔍</div>
+        <h2 class="category-group-title">Analytical Query Scripts</h2>
+        <span class="category-group-count">22 scripts</span>
+      </div>
+      <div class="scripts-grid">
+
+        <!-- Q1. monthlyRevenue -->
+        <div class="script-card" data-category="queries" data-name="monthlyRevenue.sql monthly revenue analytics delivered">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-query">QRY</div>
+            <div class="script-card-meta">
+              <div class="script-filename">monthlyRevenue.sql</div>
+              <div class="script-desc">Revenue grouped by year-month for DELIVERED orders — powers the monthly revenue trend chart on the dashboard.</div>
+              <span class="script-badge badge-query">SELECT</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">monthlyRevenue.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">SELECT</span>
+    <span class="sql-func">TO_CHAR</span><span class="sql-punctuation">(</span>ORDER_DATE<span class="sql-punctuation">,</span> <span class="sql-string">'YYYY-MM'</span><span class="sql-punctuation">)</span>  <span class="sql-keyword2">AS</span> MONTH<span class="sql-punctuation">,</span>
+    <span class="sql-func">SUM</span><span class="sql-punctuation">(</span>TOTAL_AMOUNT<span class="sql-punctuation">)</span>                  <span class="sql-keyword2">AS</span> MONTHLY_REVENUE
+<span class="sql-keyword2">FROM</span>   ORDERS
+<span class="sql-keyword2">WHERE</span>  STATUS <span class="sql-operator">=</span> <span class="sql-string">'DELIVERED'</span>
+<span class="sql-keyword2">GROUP BY</span> <span class="sql-func">TO_CHAR</span><span class="sql-punctuation">(</span>ORDER_DATE<span class="sql-punctuation">,</span> <span class="sql-string">'YYYY-MM'</span><span class="sql-punctuation">)</span>
+<span class="sql-keyword2">ORDER BY</span> <span class="sql-number">1</span><span class="sql-punctuation">;</span></pre></div>
+          </div>
+        </div>
+
+        <!-- Q2. totalRevenue -->
+        <div class="script-card" data-category="queries" data-name="totalRevenue.sql total revenue sum all time kpi">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-query">QRY</div>
+            <div class="script-card-meta">
+              <div class="script-filename">totalRevenue.sql</div>
+              <div class="script-desc">Aggregate total revenue from all delivered orders — core KPI displayed in the dashboard summary cards.</div>
+              <span class="script-badge badge-query">SELECT</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">totalRevenue.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">SELECT</span>
+    <span class="sql-func">SUM</span><span class="sql-punctuation">(</span>TOTAL_AMOUNT<span class="sql-punctuation">)</span> <span class="sql-keyword2">AS</span> TOTAL_REVENUE
+<span class="sql-keyword2">FROM</span>  ORDERS
+<span class="sql-keyword2">WHERE</span> STATUS <span class="sql-operator">=</span> <span class="sql-string">'DELIVERED'</span><span class="sql-punctuation">;</span></pre></div>
+          </div>
+        </div>
+
+        <!-- Q3. mostDemandedProducts -->
+        <div class="script-card" data-category="queries" data-name="mostDemandedProducts.sql top selling products demand order items">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-query">QRY</div>
+            <div class="script-card-meta">
+              <div class="script-filename">mostDemandedProducts.sql</div>
+              <div class="script-desc">Ranks products by total quantity sold — joins ORDER_ITEMS with PRODUCTS, ideal for bestseller reports and replenishment priority.</div>
+              <span class="script-badge badge-query">SELECT</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">mostDemandedProducts.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">SELECT</span>
+    P.PRODUCT_NAME<span class="sql-punctuation">,</span>
+    <span class="sql-func">SUM</span><span class="sql-punctuation">(</span>OI.QUANTITY<span class="sql-punctuation">)</span> <span class="sql-keyword2">AS</span> TOTAL_SOLD
+<span class="sql-keyword2">FROM</span>  ORDER_ITEMS OI
+<span class="sql-keyword2">JOIN</span>  PRODUCTS P
+    <span class="sql-keyword2">ON</span>  OI.PRODUCT_ID <span class="sql-operator">=</span> P.PRODUCT_ID
+<span class="sql-keyword2">GROUP BY</span> P.PRODUCT_NAME
+<span class="sql-keyword2">ORDER BY</span> TOTAL_SOLD <span class="sql-keyword2">DESC</span><span class="sql-punctuation">;</span></pre></div>
+          </div>
+        </div>
+
+        <!-- Q4. leastSellingProducts -->
+        <div class="script-card" data-category="queries" data-name="leastSellingProducts.sql slow movers least selling asc">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-query">QRY</div>
+            <div class="script-card-meta">
+              <div class="script-filename">leastSellingProducts.sql</div>
+              <div class="script-desc">Identifies slow-moving products with lowest total sold quantities — useful for clearance planning and dead-stock analysis.</div>
+              <span class="script-badge badge-query">SELECT</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">leastSellingProducts.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">SELECT</span>
+    P.PRODUCT_NAME<span class="sql-punctuation">,</span>
+    <span class="sql-func">SUM</span><span class="sql-punctuation">(</span>OI.QUANTITY<span class="sql-punctuation">)</span> <span class="sql-keyword2">AS</span> TOTAL_SOLD
+<span class="sql-keyword2">FROM</span>  ORDER_ITEMS OI
+<span class="sql-keyword2">JOIN</span>  PRODUCTS P
+    <span class="sql-keyword2">ON</span>  OI.PRODUCT_ID <span class="sql-operator">=</span> P.PRODUCT_ID
+<span class="sql-keyword2">GROUP BY</span> P.PRODUCT_NAME
+<span class="sql-keyword2">ORDER BY</span> TOTAL_SOLD <span class="sql-keyword2">ASC</span><span class="sql-punctuation">;</span></pre></div>
+          </div>
+        </div>
+
+        <!-- Q5. topRatedSuppliers -->
+        <div class="script-card" data-category="queries" data-name="topRatedSuppliers.sql supplier ratings top best">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-query">QRY</div>
+            <div class="script-card-meta">
+              <div class="script-filename">topRatedSuppliers.sql</div>
+              <div class="script-desc">Lists suppliers ordered by their numeric rating descending — used for the supplier performance leaderboard.</div>
+              <span class="script-badge badge-query">SELECT</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">topRatedSuppliers.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">SELECT</span>
+    SUPPLIER_NAME<span class="sql-punctuation">,</span>
+    RATING
+<span class="sql-keyword2">FROM</span>  SUPPLIERS
+<span class="sql-keyword2">ORDER BY</span> RATING <span class="sql-keyword2">DESC</span><span class="sql-punctuation">;</span></pre></div>
+          </div>
+        </div>
+
+        <!-- Q6. pendingPurchaseOrders -->
+        <div class="script-card" data-category="queries" data-name="pendingPurchaseOrders.sql pending purchase orders status">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-query">QRY</div>
+            <div class="script-card-meta">
+              <div class="script-filename">pendingPurchaseOrders.sql</div>
+              <div class="script-desc">Retrieves all purchase orders with PENDING status — key operational query for procurement team follow-up.</div>
+              <span class="script-badge badge-query">SELECT</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">pendingPurchaseOrders.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">SELECT</span> <span class="sql-operator">*</span>
+<span class="sql-keyword2">FROM</span>  PURCHASE_ORDERS
+<span class="sql-keyword2">WHERE</span> STATUS <span class="sql-operator">=</span> <span class="sql-string">'PENDING'</span><span class="sql-punctuation">;</span></pre></div>
+          </div>
+        </div>
+
+        <!-- Q7. deliveredOrders -->
+        <div class="script-card" data-category="queries" data-name="deliveredOrders.sql delivered orders status fulfilled">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-query">QRY</div>
+            <div class="script-card-meta">
+              <div class="script-filename">deliveredOrders.sql</div>
+              <div class="script-desc">Filters all orders with DELIVERED status — used for revenue calculations and fulfillment rate reporting.</div>
+              <span class="script-badge badge-query">SELECT</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">deliveredOrders.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">SELECT</span> <span class="sql-operator">*</span>
+<span class="sql-keyword2">FROM</span>  ORDERS
+<span class="sql-keyword2">WHERE</span> STATUS <span class="sql-operator">=</span> <span class="sql-string">'DELIVERED'</span><span class="sql-punctuation">;</span></pre></div>
+          </div>
+        </div>
+
+        <!-- Q8. delayedShipments -->
+        <div class="script-card" data-category="queries" data-name="delayedShipments.sql delayed shipments overdue late delivery">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-query">QRY</div>
+            <div class="script-card-meta">
+              <div class="script-filename">delayedShipments.sql</div>
+              <div class="script-desc">Identifies overdue shipments where DELIVERY_DATE has passed but status is not DELIVERED — critical alert query.</div>
+              <span class="script-badge badge-query">SELECT</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">delayedShipments.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">SELECT</span> <span class="sql-operator">*</span>
+<span class="sql-keyword2">FROM</span>  SHIPMENTS
+<span class="sql-keyword2">WHERE</span> DELIVERY_DATE <span class="sql-operator">&lt;</span> <span class="sql-func">SYSDATE</span>
+  <span class="sql-keyword2">AND</span>   STATUS <span class="sql-operator">!=</span> <span class="sql-string">'DELIVERED'</span><span class="sql-punctuation">;</span></pre></div>
+          </div>
+        </div>
+
+        <!-- Q9. activeUsers -->
+        <div class="script-card" data-category="queries" data-name="activeUsers.sql active users status enabled">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-query">QRY</div>
+            <div class="script-card-meta">
+              <div class="script-filename">activeUsers.sql</div>
+              <div class="script-desc">Fetches all users with ACTIVE status — used for user management dashboards and session auditing.</div>
+              <span class="script-badge badge-query">SELECT</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">activeUsers.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">SELECT</span> <span class="sql-operator">*</span>
+<span class="sql-keyword2">FROM</span>  USERS
+<span class="sql-keyword2">WHERE</span> STATUS <span class="sql-operator">=</span> <span class="sql-string">'ACTIVE'</span><span class="sql-punctuation">;</span></pre></div>
+          </div>
+        </div>
+
+        <!-- Q10. totalStockInAndOut -->
+        <div class="script-card" data-category="queries" data-name="totalStockInAndOut.sql total stock in out movement summary">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-query">QRY</div>
+            <div class="script-card-meta">
+              <div class="script-filename">totalStockInAndOut.sql</div>
+              <div class="script-desc">Aggregates total quantity grouped by movement type (IN/OUT) — provides a high-level stock flow summary.</div>
+              <span class="script-badge badge-query">SELECT</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">totalStockInAndOut.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">SELECT</span>
+    MOVEMENT_TYPE<span class="sql-punctuation">,</span>
+    <span class="sql-func">SUM</span><span class="sql-punctuation">(</span>QUANTITY<span class="sql-punctuation">)</span> <span class="sql-keyword2">AS</span> TOTAL_QTY
+<span class="sql-keyword2">FROM</span>  STOCK_MOVEMENTS
+<span class="sql-keyword2">GROUP BY</span> MOVEMENT_TYPE<span class="sql-punctuation">;</span></pre></div>
+          </div>
+        </div>
+
+        <!-- Q11. productsNeedingReorder -->
+        <div class="script-card" data-category="queries" data-name="productsNeedingReorder.sql reorder level below stock alert">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-query">QRY</div>
+            <div class="script-card-meta">
+              <div class="script-filename">productsNeedingReorder.sql</div>
+              <div class="script-desc">Lists all products where current stock is below reorder level — the primary input for the procurement alert system.</div>
+              <span class="script-badge badge-query">SELECT</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">productsNeedingReorder.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">SELECT</span>
+    PRODUCT_NAME<span class="sql-punctuation">,</span>
+    STOCK_QTY<span class="sql-punctuation">,</span>
+    REORDER_LEVEL
+<span class="sql-keyword2">FROM</span>  PRODUCTS
+<span class="sql-keyword2">WHERE</span> STOCK_QTY <span class="sql-operator">&lt;</span> REORDER_LEVEL<span class="sql-punctuation">;</span></pre></div>
+          </div>
+        </div>
+
+        <!-- Q12. searchProductUsingBarcode -->
+        <div class="script-card" data-category="queries" data-name="searchProductUsingBarcode.sql barcode lookup scan search">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-query">QRY</div>
+            <div class="script-card-meta">
+              <div class="script-filename">searchProductUsingBarcode.sql</div>
+              <div class="script-desc">Point-of-use barcode lookup — parameterized query for warehouse scanning workflows to retrieve product details instantly.</div>
+              <span class="script-badge badge-query">SELECT</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">searchProductUsingBarcode.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">SELECT</span> <span class="sql-operator">*</span>
+<span class="sql-keyword2">FROM</span>  PRODUCTS
+<span class="sql-keyword2">WHERE</span> BARCODE <span class="sql-operator">=</span> <span class="sql-string">'?'</span><span class="sql-punctuation">;</span>
+<span class="sql-comment">-- Replace '?' with the scanned barcode value</span></pre></div>
+          </div>
+        </div>
+
+        <!-- Q13. supplierPerformanceReport -->
+        <div class="script-card" data-category="queries" data-name="supplierPerformanceReport.sql supplier performance total orders count">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-query">QRY</div>
+            <div class="script-card-meta">
+              <div class="script-filename">supplierPerformanceReport.sql</div>
+              <div class="script-desc">Counts total purchase orders per supplier — essential for evaluating supplier engagement and procurement distribution.</div>
+              <span class="script-badge badge-query">SELECT</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">supplierPerformanceReport.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">SELECT</span>
+    S.SUPPLIER_NAME<span class="sql-punctuation">,</span>
+    <span class="sql-func">COUNT</span><span class="sql-punctuation">(</span>PO.PURCHASE_ORDER_ID<span class="sql-punctuation">)</span> <span class="sql-keyword2">AS</span> TOTAL_ORDERS
+<span class="sql-keyword2">FROM</span>  SUPPLIERS S
+<span class="sql-keyword2">JOIN</span>  PURCHASE_ORDERS PO
+    <span class="sql-keyword2">ON</span>  S.SUPPLIER_ID <span class="sql-operator">=</span> PO.SUPPLIER_ID
+<span class="sql-keyword2">GROUP BY</span> S.SUPPLIER_NAME<span class="sql-punctuation">;</span></pre></div>
+          </div>
+        </div>
+
+        <!-- Q14. verifyDuplicateBarcodes -->
+        <div class="script-card" data-category="queries" data-name="verifyDuplicateBarcodes.sql duplicate barcodes integrity validation having">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-query">QRY</div>
+            <div class="script-card-meta">
+              <div class="script-filename">verifyDuplicateBarcodes.sql</div>
+              <div class="script-desc">Data quality check — uses HAVING COUNT(*) > 1 to detect duplicate barcodes violating the UNIQUE constraint.</div>
+              <span class="script-badge badge-query">SELECT</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">verifyDuplicateBarcodes.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">SELECT</span>
+    BARCODE<span class="sql-punctuation">,</span>
+    <span class="sql-func">COUNT</span><span class="sql-punctuation">(</span><span class="sql-operator">*</span><span class="sql-punctuation">)</span> <span class="sql-keyword2">AS</span> OCCURRENCES
+<span class="sql-keyword2">FROM</span>  PRODUCTS
+<span class="sql-keyword2">GROUP BY</span> BARCODE
+<span class="sql-keyword2">HAVING</span> <span class="sql-func">COUNT</span><span class="sql-punctuation">(</span><span class="sql-operator">*</span><span class="sql-punctuation">)</span> <span class="sql-operator">&gt;</span> <span class="sql-number">1</span><span class="sql-punctuation">;</span></pre></div>
+          </div>
+        </div>
+
+        <!-- Q15. completeStockMovementHistory -->
+        <div class="script-card" data-category="queries" data-name="completeStockMovementHistory.sql stock movement history full audit trail join">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-query">QRY</div>
+            <div class="script-card-meta">
+              <div class="script-filename">completeStockMovementHistory.sql</div>
+              <div class="script-desc">Full audit trail of all stock movements joined with product names — used for detailed stock history reports and analytics.</div>
+              <span class="script-badge badge-query">SELECT</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">completeStockMovementHistory.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">SELECT</span>
+    P.PRODUCT_NAME<span class="sql-punctuation">,</span>
+    SM.MOVEMENT_TYPE<span class="sql-punctuation">,</span>
+    SM.QUANTITY<span class="sql-punctuation">,</span>
+    SM.MOVEMENT_DATE
+<span class="sql-keyword2">FROM</span>  STOCK_MOVEMENTS SM
+<span class="sql-keyword2">JOIN</span>  PRODUCTS P
+    <span class="sql-keyword2">ON</span>  SM.PRODUCT_ID <span class="sql-operator">=</span> P.PRODUCT_ID<span class="sql-punctuation">;</span></pre></div>
+          </div>
+        </div>
+
+        <!-- Q16. inventoryTurnoverAnalysis -->
+        <div class="script-card" data-category="queries" data-name="inventoryTurnoverAnalysis.sql turnover ratio inventory efficiency kpi analytics">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-query">QRY</div>
+            <div class="script-card-meta">
+              <div class="script-filename">inventoryTurnoverAnalysis.sql</div>
+              <div class="script-desc">Computes inventory turnover ratio (units sold / current stock) per product — key efficiency metric for the analytics dashboard.</div>
+              <span class="script-badge badge-query">SELECT</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">inventoryTurnoverAnalysis.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">SELECT</span>
+    P.PRODUCT_NAME<span class="sql-punctuation">,</span>
+    <span class="sql-func">SUM</span><span class="sql-punctuation">(</span>OI.QUANTITY<span class="sql-punctuation">)</span> <span class="sql-operator">/</span> P.STOCK_QTY <span class="sql-keyword2">AS</span> TURNOVER_RATIO
+<span class="sql-keyword2">FROM</span>  PRODUCTS P
+<span class="sql-keyword2">JOIN</span>  ORDER_ITEMS OI
+    <span class="sql-keyword2">ON</span>  P.PRODUCT_ID <span class="sql-operator">=</span> OI.PRODUCT_ID
+<span class="sql-keyword2">GROUP BY</span> P.PRODUCT_NAME<span class="sql-punctuation">,</span> P.STOCK_QTY<span class="sql-punctuation">;</span></pre></div>
+          </div>
+        </div>
+
+        <!-- Q17. monthlyProductSales -->
+        <div class="script-card" data-category="queries" data-name="monthlyProductSales.sql monthly product sales breakdown time series">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-query">QRY</div>
+            <div class="script-card-meta">
+              <div class="script-filename">monthlyProductSales.sql</div>
+              <div class="script-desc">Sales amounts broken down by product and month — powers time-series charts for per-product revenue analysis.</div>
+              <span class="script-badge badge-query">SELECT</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">monthlyProductSales.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">SELECT</span>
+    PRODUCT_ID<span class="sql-punctuation">,</span>
+    <span class="sql-func">TO_CHAR</span><span class="sql-punctuation">(</span>ORDER_DATE<span class="sql-punctuation">,</span> <span class="sql-string">'MON-YYYY'</span><span class="sql-punctuation">)</span> <span class="sql-keyword2">AS</span> MONTH<span class="sql-punctuation">,</span>
+    <span class="sql-func">SUM</span><span class="sql-punctuation">(</span>TOTAL_AMOUNT<span class="sql-punctuation">)</span>                  <span class="sql-keyword2">AS</span> MONTHLY_SALES
+<span class="sql-keyword2">FROM</span>  ORDERS
+<span class="sql-keyword2">GROUP BY</span> PRODUCT_ID<span class="sql-punctuation">,</span>
+         <span class="sql-func">TO_CHAR</span><span class="sql-punctuation">(</span>ORDER_DATE<span class="sql-punctuation">,</span> <span class="sql-string">'MON-YYYY'</span><span class="sql-punctuation">)</span><span class="sql-punctuation">;</span></pre></div>
+          </div>
+        </div>
+
+        <!-- Q18. productsInEachWareHouse -->
+        <div class="script-card" data-category="queries" data-name="productsInEachWareHouse.sql products warehouse location stock">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-query">QRY</div>
+            <div class="script-card-meta">
+              <div class="script-filename">productsInEachWareHouse.sql</div>
+              <div class="script-desc">Maps each product to its warehouse with current stock quantity — enables warehouse-level inventory visibility.</div>
+              <span class="script-badge badge-query">SELECT</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">productsInEachWareHouse.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">SELECT</span>
+    W.WAREHOUSE_NAME<span class="sql-punctuation">,</span>
+    P.PRODUCT_NAME<span class="sql-punctuation">,</span>
+    P.STOCK_QTY
+<span class="sql-keyword2">FROM</span>  WAREHOUSES W
+<span class="sql-keyword2">JOIN</span>  PRODUCTS P
+    <span class="sql-keyword2">ON</span>  W.WAREHOUSE_ID <span class="sql-operator">=</span> P.WAREHOUSE_ID<span class="sql-punctuation">;</span></pre></div>
+          </div>
+        </div>
+
+        <!-- Q19. supplierPurchaseHistory -->
+        <div class="script-card" data-category="queries" data-name="supplierPurchaseHistory.sql supplier purchase history orders count">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-query">QRY</div>
+            <div class="script-card-meta">
+              <div class="script-filename">supplierPurchaseHistory.sql</div>
+              <div class="script-desc">Counts total purchase orders per supplier by joining PURCHASE_ORDERS with SUPPLIERS — quick procurement history overview.</div>
+              <span class="script-badge badge-query">SELECT</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">supplierPurchaseHistory.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">SELECT</span>
+    S.SUPPLIER_NAME<span class="sql-punctuation">,</span>
+    <span class="sql-func">COUNT</span><span class="sql-punctuation">(</span><span class="sql-operator">*</span><span class="sql-punctuation">)</span> <span class="sql-keyword2">AS</span> TOTAL_ORDERS
+<span class="sql-keyword2">FROM</span>  PURCHASE_ORDERS PO
+<span class="sql-keyword2">JOIN</span>  SUPPLIERS S
+    <span class="sql-keyword2">ON</span>  PO.SUPPLIER_ID <span class="sql-operator">=</span> S.SUPPLIER_ID
+<span class="sql-keyword2">GROUP BY</span> S.SUPPLIER_NAME<span class="sql-punctuation">;</span></pre></div>
+          </div>
+        </div>
+
+        <!-- Q20. supplierWiseProducts -->
+        <div class="script-card" data-category="queries" data-name="supplierWiseProducts.sql supplier wise products catalog junction">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-query">QRY</div>
+            <div class="script-card-meta">
+              <div class="script-filename">supplierWiseProducts.sql</div>
+              <div class="script-desc">Lists all products grouped by supplier via the PRODUCT_SUPPLIERS junction table — useful for supplier catalog management.</div>
+              <span class="script-badge badge-query">SELECT</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">supplierWiseProducts.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">SELECT</span>
+    S.SUPPLIER_NAME<span class="sql-punctuation">,</span>
+    P.PRODUCT_NAME
+<span class="sql-keyword2">FROM</span>  SUPPLIERS S
+<span class="sql-keyword2">JOIN</span>  PRODUCT_SUPPLIERS PS
+    <span class="sql-keyword2">ON</span>  S.SUPPLIER_ID <span class="sql-operator">=</span> PS.SUPPLIER_ID
+<span class="sql-keyword2">JOIN</span>  PRODUCTS P
+    <span class="sql-keyword2">ON</span>  PS.PRODUCT_ID <span class="sql-operator">=</span> P.PRODUCT_ID<span class="sql-punctuation">;</span></pre></div>
+          </div>
+        </div>
+
+        <!-- Q21. totalStocksInEachWarehouse -->
+        <div class="script-card" data-category="queries" data-name="totalStocksInEachWarehouse.sql total stock warehouse aggregate sum">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-query">QRY</div>
+            <div class="script-card-meta">
+              <div class="script-filename">totalStocksInEachWarehouse.sql</div>
+              <div class="script-desc">Aggregates total stock quantity per warehouse — key metric for warehouse capacity planning and utilization reports.</div>
+              <span class="script-badge badge-query">SELECT</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">totalStocksInEachWarehouse.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">SELECT</span>
+    W.WAREHOUSE_NAME<span class="sql-punctuation">,</span>
+    <span class="sql-func">SUM</span><span class="sql-punctuation">(</span>P.STOCK_QTY<span class="sql-punctuation">)</span> <span class="sql-keyword2">AS</span> TOTAL_STOCK
+<span class="sql-keyword2">FROM</span>  WAREHOUSES W
+<span class="sql-keyword2">JOIN</span>  PRODUCTS P
+    <span class="sql-keyword2">ON</span>  W.WAREHOUSE_ID <span class="sql-operator">=</span> P.WAREHOUSE_ID
+<span class="sql-keyword2">GROUP BY</span> W.WAREHOUSE_NAME<span class="sql-punctuation">;</span></pre></div>
+          </div>
+        </div>
+
+        <!-- Q22. userOrderCount -->
+        <div class="script-card" data-category="queries" data-name="userOrderCount.sql user order count customer orders left join">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-query">QRY</div>
+            <div class="script-card-meta">
+              <div class="script-filename">userOrderCount.sql</div>
+              <div class="script-desc">Order count per user using LEFT JOIN to include users with zero orders — used for customer engagement analysis.</div>
+              <span class="script-badge badge-query">SELECT</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">userOrderCount.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">SELECT</span>
+    U.FULL_NAME<span class="sql-punctuation">,</span>
+    <span class="sql-func">COUNT</span><span class="sql-punctuation">(</span>O.ORDER_ID<span class="sql-punctuation">)</span> <span class="sql-keyword2">AS</span> TOTAL_ORDERS
+<span class="sql-keyword2">FROM</span>  USERS U
+<span class="sql-keyword2">LEFT JOIN</span> ORDERS O
+    <span class="sql-keyword2">ON</span>  U.USER_ID <span class="sql-operator">=</span> O.USER_ID
+<span class="sql-keyword2">GROUP BY</span> U.FULL_NAME<span class="sql-punctuation">;</span></pre></div>
+          </div>
+        </div>
+
+      </div><!-- /scripts-grid queries -->
+    </div><!-- /category-group queries -->
+
+    <!-- ── SAMPLE DATA GROUP ── -->
+    <div class="category-group" data-group="data">
+      <div class="category-group-header">
+        <div class="category-group-icon data">💾</div>
+        <h2 class="category-group-title">Sample Data Scripts</h2>
+        <span class="category-group-count">1 script</span>
+      </div>
+      <div class="scripts-grid">
+
+        <!-- D1. SampleAdminUser -->
+        <div class="script-card" data-category="data" data-name="SampleAdminUser.sql sample admin user insert seed data">
+          <div class="script-card-top" onclick="toggleCard(this)">
+            <div class="script-file-icon fi-data">DML</div>
+            <div class="script-card-meta">
+              <div class="script-filename">SampleAdminUser.sql</div>
+              <div class="script-desc">Seeds the initial ADMIN user account — required bootstrap script to enable first login after schema deployment.</div>
+              <span class="script-badge badge-data">INSERT</span>
+            </div>
+            <svg class="script-card-header-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-header-left">
+                <span class="code-dot code-dot-red"></span><span class="code-dot code-dot-yellow"></span><span class="code-dot code-dot-green"></span>
+                <span class="code-filename">SampleAdminUser.sql</span>
+              </div>
+              <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+            </div>
+            <div class="code-body"><pre><span class="sql-keyword">INSERT INTO</span> USERS
+<span class="sql-punctuation">(</span>
+    USER_ID<span class="sql-punctuation">,</span>
+    FULL_NAME<span class="sql-punctuation">,</span>
+    EMAIL<span class="sql-punctuation">,</span>
+    PASSWORD_HASH<span class="sql-punctuation">,</span>
+    ROLE
+<span class="sql-punctuation">)</span>
+<span class="sql-keyword2">VALUES</span>
+<span class="sql-punctuation">(</span>
+    USER_SEQ.NEXTVAL<span class="sql-punctuation">,</span>
+    <span class="sql-string">'Admin'</span><span class="sql-punctuation">,</span>
+    <span class="sql-string">'admin@inventory.com'</span><span class="sql-punctuation">,</span>
+    <span class="sql-string">'admin123'</span><span class="sql-punctuation">,</span>
+    <span class="sql-string">'ADMIN'</span>
+<span class="sql-punctuation">);</span>
+<span class="sql-keyword">COMMIT</span><span class="sql-punctuation">;</span></pre></div>
+          </div>
+        </div>
+
+      </div><!-- /scripts-grid data -->
+    </div><!-- /category-group data -->
+
+  </div><!-- /scripts-container -->
+</section>
+
+<!-- ══════════════════════════════════════════
+     DOWNLOAD SECTION
+══════════════════════════════════════════ -->
+<section class="download-section" id="download">
+  <div class="download-section-inner">
+    <div class="download-grid">
+      <div>
+        <div class="section-label" style="background:rgba(37,99,235,0.2);border-color:rgba(37,99,235,0.35);color:var(--blue-300)">
+          ⬇️ Download Scripts
+        </div>
+        <h2 class="download-title">Ready to Deploy?</h2>
+        <p class="download-desc">
+          Download individual script files or the combined schema to deploy InvenTrack Pro on your Oracle instance.
+          Execute in the order shown to avoid foreign key constraint errors.
+        </p>
+        <div class="download-btns">
+          <a href="sql/createSequences.sql" class="btn btn-primary btn-lg" download>
+            ⬇️ Sequences Script
+          </a>
+          <a href="sql/createProductsTable.sql" class="btn btn-outline btn-lg" download>
+            📄 Tables Script
+          </a>
+          <a href="sql/createStockUpdateTrigger.sql" class="btn btn-outline btn-lg" download>
+            ⚡ Triggers Script
+          </a>
+        </div>
+      </div>
+      <div class="execution-order">
+        <h4>⚙️ Recommended Execution Order</h4>
+        <div class="exec-step">
+          <div class="exec-num">1</div>
+          <div class="exec-info">
+            <div class="exec-name">Create Sequences</div>
+            <div class="exec-detail">Auto-increment PKs must exist first</div>
+          </div>
+          <span class="exec-files">2 scripts</span>
+        </div>
+        <div class="exec-step">
+          <div class="exec-num">2</div>
+          <div class="exec-info">
+            <div class="exec-name">Create Tables</div>
+            <div class="exec-detail">Parent tables before child (FK order)</div>
+          </div>
+          <span class="exec-files">15 scripts</span>
+        </div>
+        <div class="exec-step">
+          <div class="exec-num">3</div>
+          <div class="exec-info">
+            <div class="exec-name">Create Triggers</div>
+            <div class="exec-detail">Tables must exist before triggers</div>
+          </div>
+          <span class="exec-files">3 scripts</span>
+        </div>
+        <div class="exec-step">
+          <div class="exec-num">4</div>
+          <div class="exec-info">
+            <div class="exec-name">Create Views</div>
+            <div class="exec-detail">Depends on all base tables</div>
+          </div>
+          <span class="exec-files">1 script</span>
+        </div>
+        <div class="exec-step">
+          <div class="exec-num">5</div>
+          <div class="exec-info">
+            <div class="exec-name">Insert Sample Data</div>
+            <div class="exec-detail">Bootstrap admin user after schema setup</div>
+          </div>
+          <span class="exec-files">1 script</span>
+        </div>
+        <div class="exec-step">
+          <div class="exec-num">6</div>
+          <div class="exec-info">
+            <div class="exec-name">Run Query Scripts</div>
+            <div class="exec-detail">Analytical queries — read-only, run anytime</div>
+          </div>
+          <span class="exec-files">22 scripts</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     FOOTER
+══════════════════════════════════════════ -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="nav-logo" style="margin-bottom:1rem">
+          <div class="nav-logo-icon">IMS</div>
+          <div class="nav-logo-text">
+            <div class="nav-logo-title">InvenTrack Pro</div>
+            <div class="nav-logo-sub">Oracle APEX · DBMS</div>
+          </div>
+        </a>
+        <p>Enterprise-grade inventory management system built on Oracle APEX with AI-powered demand forecasting, multi-warehouse support, and real-time analytics.</p>
+        <div class="tech-grid">
+          <span class="tech-badge"><span class="tech-dot"></span>Oracle APEX</span>
+          <span class="tech-badge red"><span class="tech-dot red"></span>PL/SQL</span>
+          <span class="tech-badge green"><span class="tech-dot green"></span>FastAPI</span>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Modules</h4>
+        <ul>
+          <li><a href="modules.html#products">Product Management</a></li>
+          <li><a href="modules.html#warehouse">Warehouse Management</a></li>
+          <li><a href="modules.html#supplier">Supplier Management</a></li>
+          <li><a href="modules.html#purchase">Purchase Orders</a></li>
+          <li><a href="modules.html#sales">Sales &amp; Orders</a></li>
+          <li><a href="modules.html#alerts">Alert System</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Database</h4>
+        <ul>
+          <li><a href="schema.html">Schema Browser</a></li>
+          <li><a href="er-diagram.html">ER Diagram</a></li>
+          <li><a href="sql-scripts.html">SQL Scripts</a></li>
+          <li><a href="sql-scripts.html#triggers">Triggers</a></li>
+          <li><a href="sql-scripts.html#views">Views</a></li>
+          <li><a href="sql-scripts.html#sequences">Sequences</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="api-docs.html">API Documentation</a></li>
+          <li><a href="forecasting.html">AI Forecasting</a></li>
+          <li><a href="installation.html">Installation Guide</a></li>
+          <li><a href="dashboard.html">Live Dashboard</a></li>
+          <li><a href="https://github.com" target="_blank">GitHub Repository</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2025 InvenTrack Pro · Enterprise Inventory Management System · Oracle APEX DBMS Project</span>
+      <div class="footer-tags">
+        <span class="footer-tag">Oracle APEX</span>
+        <span class="footer-tag">PL/SQL</span>
+        <span class="footer-tag">FastAPI</span>
+        <span class="footer-tag">GitHub Pages</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ══════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════ -->
+<script>
+/* ── Navbar scroll effect ── */
+const navbar = document.getElementById('navbar');
+const navToggle = document.getElementById('navToggle');
+const mobileMenu = document.getElementById('mobileMenu');
+
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 20);
+});
+
+navToggle.addEventListener('click', () => {
+  mobileMenu.classList.toggle('open');
+  const spans = navToggle.querySelectorAll('span');
+  if (mobileMenu.classList.contains('open')) {
+    spans[0].style.transform = 'rotate(45deg) translate(5px,5px)';
+    spans[1].style.opacity = '0';
+    spans[2].style.transform = 'rotate(-45deg) translate(5px,-5px)';
+  } else {
+    spans.forEach(s => { s.style.transform = ''; s.style.opacity = ''; });
+  }
+});
+
+/* ── Toggle card expand/collapse ── */
+function toggleCard(headerEl) {
+  const card = headerEl.closest('.script-card');
+  card.classList.toggle('expanded');
+}
+
+/* ── Copy code to clipboard ── */
+function copyCode(btn) {
+  const pre = btn.closest('.code-block').querySelector('pre');
+  const text = pre.textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✅ Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = '📋 Copy';
+      btn.classList.remove('copied');
+    }, 2000);
+  }).catch(() => {
+    /* fallback for older browsers */
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    btn.textContent = '✅ Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '📋 Copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+/* ── Filter & Search ── */
+const filterTabs  = document.querySelectorAll('.filter-tab');
+const searchInput = document.getElementById('scriptSearch');
+const allCards    = document.querySelectorAll('.script-card');
+const groups      = document.querySelectorAll('.category-group');
+const noResults   = document.getElementById('noResults');
+const resultCount = document.getElementById('resultCount');
+
+let activeFilter = 'all';
+let searchQuery  = '';
+
+function applyFilters() {
+  let visible = 0;
+
+  allCards.forEach(card => {
+    const cat  = card.dataset.category;
+    const name = (card.dataset.name || '').toLowerCase();
+
+    const matchFilter = activeFilter === 'all' || cat === activeFilter;
+    const matchSearch = searchQuery === '' || name.includes(searchQuery);
+
+    if (matchFilter && matchSearch) {
+      card.classList.remove('hidden');
+      visible++;
+    } else {
+      card.classList.add('hidden');
+    }
+  });
+
+  /* Hide/show category group headers based on visible children */
+  groups.forEach(group => {
+    const groupCat    = group.dataset.group;
+    const hasVisible  = [...group.querySelectorAll('.script-card')]
+                          .some(c => !c.classList.contains('hidden'));
+    group.style.display = hasVisible ? '' : 'none';
+  });
+
+  resultCount.textContent = visible;
+  noResults.classList.toggle('visible', visible === 0);
+}
+
+filterTabs.forEach(tab => {
+  tab.addEventListener('click', () => {
+    filterTabs.forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    activeFilter = tab.dataset.filter;
+    applyFilters();
+  });
+});
+
+searchInput.addEventListener('input', () => {
+  searchQuery = searchInput.value.toLowerCase().trim();
+  applyFilters();
+});
+
+/* ── Smooth open first card in each group on page load ── */
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.category-group').forEach(group => {
+    const first = group.querySelector('.script-card');
+    if (first) first.classList.add('expanded');
+  });
+});
+</script>
+<script src="js/main.js"></script>
+</body>
+</html>

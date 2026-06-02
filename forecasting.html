@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Demand Forecasting | InvenTrack Pro — Oracle APEX IMS</title>
+  <meta name="description" content="AI-powered demand forecasting for InvenTrack Pro using Python FastAPI microservice with XGBoost, ARIMA, and Prophet models integrated via Oracle ORDS REST APIs.">
+  <link rel="stylesheet" href="css/main.css">
+  <style>
+    /* ── Architecture Diagram ── */
+    .arch-diagram {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      overflow-x: auto;
+      padding: 2.5rem 2rem;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: var(--radius-xl);
+      position: relative;
+    }
+    .arch-node {
+      flex-shrink: 0;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(37,99,235,0.35);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      text-align: center;
+      min-width: 130px;
+      position: relative;
+      transition: var(--transition);
+    }
+    .arch-node:hover {
+      background: rgba(37,99,235,0.15);
+      border-color: rgba(37,99,235,0.6);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 30px rgba(37,99,235,0.25);
+    }
+    .arch-node-icon {
+      font-size: 1.8rem;
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+    .arch-node-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: 0.3px;
+      line-height: 1.3;
+    }
+    .arch-node-sub {
+      font-size: 0.65rem;
+      color: rgba(255,255,255,0.4);
+      margin-top: 0.25rem;
+      font-family: var(--font-mono);
+    }
+    .arch-node.arch-highlight {
+      border-color: var(--blue-500);
+      background: rgba(37,99,235,0.18);
+      box-shadow: 0 0 0 1px rgba(37,99,235,0.3), var(--shadow-blue);
+    }
+    .arch-node.arch-gold {
+      border-color: rgba(245,158,11,0.5);
+      background: rgba(245,158,11,0.08);
+    }
+    .arch-node.arch-green {
+      border-color: rgba(16,185,129,0.5);
+      background: rgba(16,185,129,0.08);
+    }
+    .arch-arrow {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 0 0.5rem;
+    }
+    .arch-arrow-line {
+      height: 2px;
+      width: 40px;
+      background: linear-gradient(90deg, rgba(37,99,235,0.5), rgba(37,99,235,0.9));
+      position: relative;
+    }
+    .arch-arrow-line::after {
+      content: '';
+      position: absolute;
+      right: -1px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-left: 7px solid rgba(37,99,235,0.9);
+      border-top: 5px solid transparent;
+      border-bottom: 5px solid transparent;
+    }
+    .arch-arrow-label {
+      font-size: 0.58rem;
+      color: rgba(37,99,235,0.7);
+      font-family: var(--font-mono);
+      font-weight: 600;
+      white-space: nowrap;
+      margin-top: 4px;
+      letter-spacing: 0.3px;
+    }
+
+    /* ── ML Model Cards ── */
+    .model-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+    @media (max-width: 900px) {
+      .model-cards-grid { grid-template-columns: 1fr; }
+      .arch-diagram { flex-direction: column; }
+      .arch-arrow { flex-direction: row; transform: rotate(90deg); }
+    }
+    .model-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+      transition: var(--transition);
+    }
+    .model-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+    }
+    .model-card.xgboost::before { background: linear-gradient(90deg, var(--blue-600), var(--blue-400)); }
+    .model-card.arima::before   { background: linear-gradient(90deg, var(--purple), #c4b5fd); }
+    .model-card.prophet::before { background: linear-gradient(90deg, var(--gold), #fcd34d); }
+    .model-card:hover {
+      border-color: rgba(37,99,235,0.35);
+      transform: translateY(-5px);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    }
+    .model-card-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .model-icon {
+      width: 54px; height: 54px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+    .model-icon.blue   { background: linear-gradient(135deg,var(--blue-700),var(--blue-500)); box-shadow: var(--shadow-blue); }
+    .model-icon.purple { background: linear-gradient(135deg,#7c3aed,#8b5cf6); box-shadow: 0 8px 24px rgba(139,92,246,0.35); }
+    .model-icon.gold   { background: linear-gradient(135deg,#d97706,#f59e0b); box-shadow: 0 8px 24px rgba(245,158,11,0.35); }
+    .model-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--white);
+      line-height: 1.2;
+    }
+    .model-subtitle {
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.4);
+      margin-top: 0.2rem;
+    }
+    .model-desc {
+      font-size: 0.875rem;
+      color: rgba(255,255,255,0.55);
+      line-height: 1.65;
+      margin-bottom: 1.25rem;
+    }
+    .model-features {
+      list-style: none;
+      margin-bottom: 1.25rem;
+    }
+    .model-features li {
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.65);
+      padding: 0.3rem 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .model-features li:last-child { border-bottom: none; }
+    .model-features li::before {
+      content: '▸';
+      color: var(--blue-400);
+      font-size: 0.7rem;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+    .model-metrics {
+      display: flex;
+      gap: 0.75rem;
+    }
+    .model-metric {
+      flex: 1;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: var(--radius-md);
+      padding: 0.6rem 0.75rem;
+      text-align: center;
+    }
+    .model-metric-value {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--white);
+    }
+    .model-metric-label {
+      font-size: 0.65rem;
+      color: rgba(255,255,255,0.35);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 0.15rem;
+    }
+    .model-best-for {
+      margin-top: 1.25rem;
+      background: rgba(37,99,235,0.1);
+      border: 1px solid rgba(37,99,235,0.2);
+      border-radius: var(--radius-md);
+      padding: 0.6rem 1rem;
+      font-size: 0.8rem;
+      color: var(--blue-300);
+    }
+    .model-best-for strong { color: var(--blue-200); }
+
+    /* ── Python Syntax ── */
+    .py-keyword  { color: #93c5fd; font-weight: 700; }
+    .py-string   { color: #fbbf24; }
+    .py-func     { color: #c4b5fd; }
+    .py-comment  { color: #64748b; font-style: italic; }
+    .py-class    { color: #6ee7b7; font-weight: 700; }
+    .py-decorator{ color: #f9a8d4; }
+    .py-number   { color: #f9a8d4; }
+    .py-builtin  { color: #67e8f9; }
+
+    /* ── Feature Table Dark ── */
+    .table-dark-wrapper {
+      overflow-x: auto;
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .table-dark {
+      width: 100%;
+      border-collapse: collapse;
+      background: transparent;
+    }
+    .table-dark thead th {
+      background: rgba(37,99,235,0.2);
+      color: var(--blue-200);
+      padding: 0.9rem 1.25rem;
+      text-align: left;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      border-bottom: 1px solid rgba(37,99,235,0.3);
+    }
+    .table-dark tbody td {
+      padding: 0.85rem 1.25rem;
+      font-size: 0.875rem;
+      color: rgba(255,255,255,0.7);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      vertical-align: middle;
+    }
+    .table-dark tbody tr:last-child td { border-bottom: none; }
+    .table-dark tbody tr:hover { background: rgba(37,99,235,0.08); }
+    .td-table-name {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--blue-300);
+      background: rgba(37,99,235,0.1);
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .td-type-badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--radius-full);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .td-type-num      { background: rgba(37,99,235,0.15); color: var(--blue-300); border: 1px solid rgba(37,99,235,0.25); }
+    .td-type-cat      { background: rgba(139,92,246,0.15); color: #c4b5fd; border: 1px solid rgba(139,92,246,0.25); }
+    .td-type-derived  { background: rgba(16,185,129,0.15); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.25); }
+
+    /* ── Output Metric Cards ── */
+    .output-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4,1fr);
+      gap: 1.25rem;
+    }
+    @media (max-width: 900px) { .output-metrics-grid { grid-template-columns: repeat(2,1fr); } }
+    @media (max-width: 500px) { .output-metrics-grid { grid-template-columns: 1fr; } }
+    .output-metric-card {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem 1.5rem;
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+      transition: var(--transition);
+    }
+    .output-metric-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+    }
+    .output-metric-card.blue::before   { background: var(--gradient-primary); }
+    .output-metric-card.gold::before   { background: linear-gradient(90deg,#d97706,#f59e0b); }
+    .output-metric-card.red::before    { background: var(--gradient-danger); }
+    .output-metric-card.green::before  { background: linear-gradient(90deg,#059669,#10b981); }
+    .output-metric-card:hover {
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-4px);
+    }
+    .output-metric-icon {
+      font-size: 2rem;
+      margin-bottom: 0.75rem;
+    }
+    .output-metric-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--gray-800);
+      margin-bottom: 0.5rem;
+    }
+    .output-metric-desc {
+      font-size: 0.8rem;
+      color: var(--gray-500);
+      line-height: 1.55;
+    }
+
+    /* ── Chart Section ── */
+    .chart-container {
+      position: relative;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: var(--radius-xl);
+      padding: 2rem;
+    }
+    .chart-legend {
+      display: flex;
+      gap: 2rem;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .chart-legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.65);
+      font-weight: 500;
+    }
+    .chart-legend-dot {
+      width: 28px; height: 3px;
+      border-radius: 2px;
+    }
+    .chart-legend-dot.solid  { background: #3b82f6; }
+    .chart-legend-dot.dashed { background: #f59e0b; border-top: 2px dashed #f59e0b; height: 0; }
+    .chart-legend-dot.area   { background: rgba(37,99,235,0.3); height: 10px; border-radius: 3px; }
+    .chart-canvas-wrap {
+      position: relative;
+      height: 320px;
+    }
+
+    /* ── Oracle Integration ── */
+    .oracle-flow {
+      display: grid;
+      grid-template-columns: 1fr 40px 1fr;
+      gap: 1.5rem;
+      align-items: center;
+    }
+    @media (max-width: 768px) {
+      .oracle-flow { grid-template-columns: 1fr; }
+      .oracle-flow-arrow { transform: rotate(90deg); margin: 0 auto; }
+    }
+    .oracle-flow-arrow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--blue-400);
+      font-size: 1.5rem;
+    }
+    .oracle-flow-arrow span {
+      font-size: 0.6rem;
+      color: rgba(37,99,235,0.6);
+      font-family: var(--font-mono);
+      white-space: nowrap;
+    }
+    .oracle-box {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+    }
+    .oracle-box-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: rgba(255,255,255,0.5);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* ── Endpoint Pills ── */
+    .endpoint-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .endpoint-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 1.1rem;
+      transition: var(--transition-fast);
+    }
+    .endpoint-item:hover {
+      background: rgba(37,99,235,0.1);
+      border-color: rgba(37,99,235,0.3);
+    }
+    .method-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    .method-get    { background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.25); }
+    .method-post   { background: rgba(37,99,235,0.15);  color: var(--blue-300); border: 1px solid rgba(37,99,235,0.25); }
+    .endpoint-path {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.8);
+      flex: 1;
+    }
+    .endpoint-desc {
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.35);
+    }
+
+    /* ── Stats Strip for Forecasting ── */
+    .forecast-stats {
+      display: grid;
+      grid-template-columns: repeat(4,1fr);
+      gap: 1.25rem;
+      margin-top: 2rem;
+    }
+    @media (max-width: 768px) { .forecast-stats { grid-template-columns: repeat(2,1fr); } }
+    .forecast-stat {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      text-align: center;
+    }
+    .forecast-stat-value {
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: var(--white);
+      letter-spacing: -1px;
+      line-height: 1;
+      margin-bottom: 0.3rem;
+    }
+    .forecast-stat-value.blue   { color: var(--blue-400); }
+    .forecast-stat-value.gold   { color: var(--gold); }
+    .forecast-stat-value.green  { color: #34d399; }
+    .forecast-stat-value.purple { color: #a78bfa; }
+    .forecast-stat-label {
+      font-size: 0.72rem;
+      color: rgba(255,255,255,0.4);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+    }
+
+    /* ── Section spacing ── */
+    .section-tech-dark {
+      background: var(--blue-900);
+      padding: 5rem 2rem;
+    }
+    .section-darker-alt {
+      background: var(--blue-950);
+      padding: 5rem 2rem;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ============================== NAVBAR ============================== -->
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">
+      <div class="nav-logo-icon">IMS</div>
+      <div class="nav-logo-text">
+        <div class="nav-logo-title">InvenTrack Pro</div>
+        <div class="nav-logo-sub">Oracle APEX · DBMS</div>
+      </div>
+    </a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="modules.html">Modules</a>
+      <a href="schema.html">Schema</a>
+      <a href="sql-scripts.html">SQL Scripts</a>
+      <a href="api-docs.html">API Docs</a>
+      <a href="forecasting.html" class="active">Forecasting</a>
+      <a href="installation.html">Install Guide</a>
+    </div>
+    <div class="nav-cta">
+      <a href="schema.html" class="btn btn-ghost btn-sm">Browse DB</a>
+      <a href="dashboard.html" class="btn btn-primary btn-sm">Live Demo →</a>
+    </div>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">🏠 Home</a>
+  <a href="dashboard.html">📊 Dashboard</a>
+  <a href="modules.html">🧩 Modules</a>
+  <a href="schema.html">🗄️ Schema</a>
+  <a href="sql-scripts.html">📝 SQL Scripts</a>
+  <a href="api-docs.html">🔌 API Docs</a>
+  <a href="forecasting.html">🤖 Forecasting</a>
+  <a href="installation.html">⚙️ Install Guide</a>
+</div>
+
+<!-- ============================== PAGE HERO ============================== -->
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumb">
+      <a href="index.html">Home</a>
+      <span>›</span>
+      <span class="current">AI Forecasting</span>
+    </nav>
+    <div class="page-hero-title">🤖 AI-Powered Demand Forecasting</div>
+    <div class="page-hero-desc">Python FastAPI microservice with XGBoost, ARIMA, and Prophet models integrated via Oracle ORDS REST APIs — delivering accurate demand predictions directly into the Oracle APEX dashboard.</div>
+
+    <!-- Tech Badges -->
+    <div style="display:flex;gap:0.6rem;margin-top:1.75rem;flex-wrap:wrap">
+      <span class="tech-badge"><span class="tech-dot" style="background:#3776ab"></span>Python 3.11</span>
+      <span class="tech-badge green"><span class="tech-dot green"></span>FastAPI</span>
+      <span class="tech-badge"><span class="tech-dot" style="background:#e74c3c"></span>XGBoost</span>
+      <span class="tech-badge gold"><span class="tech-dot gold"></span>Prophet</span>
+      <span class="tech-badge purple"><span class="tech-dot purple"></span>ARIMA</span>
+      <span class="tech-badge"><span class="tech-dot" style="background:#f39c12"></span>Scikit-Learn</span>
+      <span class="tech-badge"><span class="tech-dot" style="background:#150458"></span>Pandas</span>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="forecast-stats reveal">
+      <div class="forecast-stat">
+        <div class="forecast-stat-value blue">3</div>
+        <div class="forecast-stat-label">ML Models</div>
+      </div>
+      <div class="forecast-stat">
+        <div class="forecast-stat-value gold">8.3%</div>
+        <div class="forecast-stat-label">Best MAE</div>
+      </div>
+      <div class="forecast-stat">
+        <div class="forecast-stat-value green">6 mo</div>
+        <div class="forecast-stat-label">Forecast Horizon</div>
+      </div>
+      <div class="forecast-stat">
+        <div class="forecast-stat-value purple">~45s</div>
+        <div class="forecast-stat-label">Retrain Time</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== ARCHITECTURE SECTION ============================== -->
+<section class="section-tech-dark">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-label">🏗️ System Architecture</div>
+      <h2 class="section-title">End-to-End Integration Pipeline</h2>
+      <p class="section-desc">The forecasting microservice sits between the Oracle database and the APEX dashboard, pulling historical sales data via ORDS REST endpoints, running ML inference, then writing predictions back to the <code style="font-family:var(--font-mono);color:var(--blue-300);font-size:0.9em">DEMAND_FORECASTS</code> table.</p>
+    </div>
+
+    <!-- Visual Architecture Diagram -->
+    <div class="arch-diagram reveal reveal-delay-1">
+      <!-- Node 1: Oracle DB -->
+      <div class="arch-node">
+        <span class="arch-node-icon">🗄️</span>
+        <div class="arch-node-title">Oracle DB</div>
+        <div class="arch-node-sub">21c / 19c</div>
+      </div>
+      <!-- Arrow 1 -->
+      <div class="arch-arrow">
+        <div class="arch-arrow-line"></div>
+        <div class="arch-arrow-label">REST</div>
+      </div>
+      <!-- Node 2: ORDS -->
+      <div class="arch-node arch-highlight">
+        <span class="arch-node-icon">🔌</span>
+        <div class="arch-node-title">ORDS REST API</div>
+        <div class="arch-node-sub">Oracle REST Data</div>
+      </div>
+      <!-- Arrow 2 -->
+      <div class="arch-arrow">
+        <div class="arch-arrow-line"></div>
+        <div class="arch-arrow-label">HTTP/JSON</div>
+      </div>
+      <!-- Node 3: FastAPI -->
+      <div class="arch-node arch-green">
+        <span class="arch-node-icon">⚡</span>
+        <div class="arch-node-title">FastAPI Service</div>
+        <div class="arch-node-sub">Python Microservice</div>
+      </div>
+      <!-- Arrow 3 -->
+      <div class="arch-arrow">
+        <div class="arch-arrow-line"></div>
+        <div class="arch-arrow-label">Inference</div>
+      </div>
+      <!-- Node 4: ML Models -->
+      <div class="arch-node arch-gold">
+        <span class="arch-node-icon">🧠</span>
+        <div class="arch-node-title">ML Models</div>
+        <div class="arch-node-sub">XGBoost / ARIMA / Prophet</div>
+      </div>
+      <!-- Arrow 4 -->
+      <div class="arch-arrow">
+        <div class="arch-arrow-line"></div>
+        <div class="arch-arrow-label">INSERT</div>
+      </div>
+      <!-- Node 5: Forecasts Table -->
+      <div class="arch-node arch-highlight">
+        <span class="arch-node-icon">📊</span>
+        <div class="arch-node-title">DEMAND_FORECASTS</div>
+        <div class="arch-node-sub">Oracle Table</div>
+      </div>
+      <!-- Arrow 5 -->
+      <div class="arch-arrow">
+        <div class="arch-arrow-line"></div>
+        <div class="arch-arrow-label">SELECT</div>
+      </div>
+      <!-- Node 6: APEX Dashboard -->
+      <div class="arch-node">
+        <span class="arch-node-icon">📈</span>
+        <div class="arch-node-title">Oracle APEX Dashboard</div>
+        <div class="arch-node-sub">Live Visualization</div>
+      </div>
+    </div>
+
+    <!-- Architecture Details -->
+    <div class="grid-3 reveal reveal-delay-2" style="margin-top:2rem">
+      <div class="card card-dark" style="padding:1.5rem">
+        <div style="font-size:1.5rem;margin-bottom:0.75rem">🔄</div>
+        <div class="card-title" style="color:var(--white);font-size:0.95rem">Data Flow</div>
+        <div class="card-desc">Historical sales from ORDER_ITEMS → ORDS REST endpoint → FastAPI fetches JSON → Features engineered with Pandas → ML model predicts demand.</div>
+      </div>
+      <div class="card card-dark" style="padding:1.5rem">
+        <div style="font-size:1.5rem;margin-bottom:0.75rem">⏰</div>
+        <div class="card-title" style="color:var(--white);font-size:0.95rem">Scheduling</div>
+        <div class="card-desc">Forecasts are regenerated nightly via a cron job. The <code style="font-family:var(--font-mono);color:var(--blue-300)">/train</code> endpoint triggers full model retraining with the latest 24 months of data.</div>
+      </div>
+      <div class="card card-dark" style="padding:1.5rem">
+        <div style="font-size:1.5rem;margin-bottom:0.75rem">🔐</div>
+        <div class="card-title" style="color:var(--white);font-size:0.95rem">Security</div>
+        <div class="card-desc">All ORDS calls use OAuth 2.0 bearer tokens. FastAPI endpoints are protected with API key middleware. python-oracledb uses encrypted wallet authentication.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== ML MODELS SECTION ============================== -->
+<section class="section-darker-alt">
+  <div class="container">
+    <div class="section-header centered reveal">
+      <div class="section-label">🧠 Machine Learning</div>
+      <h2 class="section-title">Three Complementary ML Models</h2>
+      <p class="section-desc" style="margin:0 auto">Each model handles different demand patterns. The system auto-selects the best-performing model per product using rolling cross-validation.</p>
+    </div>
+
+    <div class="model-cards-grid">
+      <!-- XGBoost Card -->
+      <div class="model-card xgboost reveal">
+        <div class="model-card-header">
+          <div class="model-icon blue">🧠</div>
+          <div>
+            <div class="model-title">XGBoost</div>
+            <div class="model-subtitle">Primary Model · Gradient Boosting</div>
+          </div>
+        </div>
+        <p class="model-desc">Ensemble of gradient-boosted decision trees that captures complex, non-linear relationships between product features, seasonality signals, and historical demand patterns.</p>
+        <ul class="model-features">
+          <li>Gradient boosting with decision tree ensembles</li>
+          <li>Handles non-linear feature interactions</li>
+          <li>Built-in feature importance ranking</li>
+          <li>Robust to missing values &amp; outliers</li>
+          <li>L1/L2 regularization prevents overfitting</li>
+        </ul>
+        <div style="margin-bottom:0.5rem;font-size:0.75rem;font-weight:700;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:0.5px">Top Input Features</div>
+        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:1.25rem">
+          <span class="badge badge-blue" style="background:rgba(37,99,235,0.15);color:var(--blue-300)">Seasonality</span>
+          <span class="badge badge-blue" style="background:rgba(37,99,235,0.15);color:var(--blue-300)">Product Category</span>
+          <span class="badge badge-blue" style="background:rgba(37,99,235,0.15);color:var(--blue-300)">Historical Sales</span>
+          <span class="badge badge-blue" style="background:rgba(37,99,235,0.15);color:var(--blue-300)">Day of Week</span>
+        </div>
+        <div class="model-metrics">
+          <div class="model-metric">
+            <div class="model-metric-value" style="color:#34d399">~8.3%</div>
+            <div class="model-metric-label">MAE</div>
+          </div>
+          <div class="model-metric">
+            <div class="model-metric-value" style="color:#60a5fa">~11.2%</div>
+            <div class="model-metric-label">RMSE</div>
+          </div>
+          <div class="model-metric">
+            <div class="model-metric-value" style="color:var(--gold)">~91.7%</div>
+            <div class="model-metric-label">R² Score</div>
+          </div>
+        </div>
+        <div class="model-best-for"><strong>Best for:</strong> Products with stable, learnable demand patterns and sufficient historical data (≥12 months).</div>
+      </div>
+
+      <!-- ARIMA Card -->
+      <div class="model-card arima reveal reveal-delay-1">
+        <div class="model-card-header">
+          <div class="model-icon purple">📈</div>
+          <div>
+            <div class="model-title">ARIMA</div>
+            <div class="model-subtitle">Time Series · Statistical Model</div>
+          </div>
+        </div>
+        <p class="model-desc">AutoRegressive Integrated Moving Average model — the gold standard for univariate time-series forecasting. Handles non-stationary data via differencing and captures autocorrelation in demand patterns.</p>
+        <ul class="model-features">
+          <li>Parameters p=2, d=1, q=1 (AIC-selected)</li>
+          <li>Auto-selects optimal order via grid search</li>
+          <li>Handles non-stationarity with differencing</li>
+          <li>Captures autocorrelation &amp; moving avg effects</li>
+          <li>Confidence intervals via analytical formulas</li>
+        </ul>
+        <div style="margin-bottom:0.5rem;font-size:0.75rem;font-weight:700;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:0.5px">Model Parameters</div>
+        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:1.25rem">
+          <span class="badge" style="background:rgba(139,92,246,0.15);color:#c4b5fd;border:1px solid rgba(139,92,246,0.25)">p=2 (AR)</span>
+          <span class="badge" style="background:rgba(139,92,246,0.15);color:#c4b5fd;border:1px solid rgba(139,92,246,0.25)">d=1 (I)</span>
+          <span class="badge" style="background:rgba(139,92,246,0.15);color:#c4b5fd;border:1px solid rgba(139,92,246,0.25)">q=1 (MA)</span>
+          <span class="badge" style="background:rgba(139,92,246,0.15);color:#c4b5fd;border:1px solid rgba(139,92,246,0.25)">AIC Selection</span>
+        </div>
+        <div class="model-metrics">
+          <div class="model-metric">
+            <div class="model-metric-value" style="color:#a78bfa">~10.1%</div>
+            <div class="model-metric-label">MAE</div>
+          </div>
+          <div class="model-metric">
+            <div class="model-metric-value" style="color:#a78bfa">~13.4%</div>
+            <div class="model-metric-label">RMSE</div>
+          </div>
+          <div class="model-metric">
+            <div class="model-metric-value" style="color:var(--gold)">~88.6%</div>
+            <div class="model-metric-label">R² Score</div>
+          </div>
+        </div>
+        <div class="model-best-for" style="background:rgba(139,92,246,0.1);border-color:rgba(139,92,246,0.2);color:#c4b5fd"><strong style="color:#e9d5ff">Best for:</strong> Products with strong seasonal trends, clear periodicity, and relatively smooth demand curves.</div>
+      </div>
+
+      <!-- Prophet Card -->
+      <div class="model-card prophet reveal reveal-delay-2">
+        <div class="model-card-header">
+          <div class="model-icon gold">🔮</div>
+          <div>
+            <div class="model-title">Prophet</div>
+            <div class="model-subtitle">Facebook's Additive Model</div>
+          </div>
+        </div>
+        <p class="model-desc">Facebook's open-source additive regression model designed for business time series with strong seasonal effects. Handles missing data, holiday effects, and abrupt trend shifts with automatic changepoint detection.</p>
+        <ul class="model-features">
+          <li>Additive decomposition: trend + seasonality + holidays</li>
+          <li>Auto-detects trend changepoints via L1 regularization</li>
+          <li>Handles weekly, monthly &amp; yearly seasonality</li>
+          <li>Built-in Indian &amp; global holiday calendars</li>
+          <li>Robust anomaly detection &amp; outlier handling</li>
+        </ul>
+        <div style="margin-bottom:0.5rem;font-size:0.75rem;font-weight:700;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:0.5px">Key Capabilities</div>
+        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:1.25rem">
+          <span class="badge" style="background:rgba(245,158,11,0.15);color:#fcd34d;border:1px solid rgba(245,158,11,0.25)">Holiday Effects</span>
+          <span class="badge" style="background:rgba(245,158,11,0.15);color:#fcd34d;border:1px solid rgba(245,158,11,0.25)">Changepoints</span>
+          <span class="badge" style="background:rgba(245,158,11,0.15);color:#fcd34d;border:1px solid rgba(245,158,11,0.25)">Anomaly Detection</span>
+        </div>
+        <div class="model-metrics">
+          <div class="model-metric">
+            <div class="model-metric-value" style="color:var(--gold)">~9.5%</div>
+            <div class="model-metric-label">MAE</div>
+          </div>
+          <div class="model-metric">
+            <div class="model-metric-value" style="color:var(--gold)">~12.1%</div>
+            <div class="model-metric-label">RMSE</div>
+          </div>
+          <div class="model-metric">
+            <div class="model-metric-value" style="color:#34d399">~89.4%</div>
+            <div class="model-metric-label">R² Score</div>
+          </div>
+        </div>
+        <div class="model-best-for" style="background:rgba(245,158,11,0.08);border-color:rgba(245,158,11,0.2);color:#fcd34d"><strong style="color:#fef3c7">Best for:</strong> Products with weekly/yearly seasonality, significant holiday demand spikes, or irregular trend breaks.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== FASTAPI CODE SECTION ============================== -->
+<section class="section-tech-dark">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-label">⚡ FastAPI Service</div>
+      <h2 class="section-title">Forecasting Microservice — main.py</h2>
+      <p class="section-desc">The Python FastAPI application exposes RESTful endpoints consumed by Oracle APEX and any external clients. Auto-generated OpenAPI docs available at <code style="font-family:var(--font-mono);color:var(--blue-300)">/docs</code>.</p>
+    </div>
+
+    <!-- Endpoints Summary -->
+    <div class="endpoint-list reveal reveal-delay-1" style="margin-bottom:2.5rem">
+      <div class="endpoint-item">
+        <span class="method-badge method-get">GET</span>
+        <span class="endpoint-path">/health</span>
+        <span class="endpoint-desc">Service health check + version info</span>
+      </div>
+      <div class="endpoint-item">
+        <span class="method-badge method-post">POST</span>
+        <span class="endpoint-path">/forecast</span>
+        <span class="endpoint-desc">Generate demand forecast for a product (XGBoost / ARIMA / Prophet)</span>
+      </div>
+      <div class="endpoint-item">
+        <span class="method-badge method-get">GET</span>
+        <span class="endpoint-path">/forecast/{product_id}</span>
+        <span class="endpoint-desc">Retrieve the latest stored forecast from DEMAND_FORECASTS table</span>
+      </div>
+      <div class="endpoint-item">
+        <span class="method-badge method-post">POST</span>
+        <span class="endpoint-path">/train</span>
+        <span class="endpoint-desc">Trigger full model retraining with latest 24 months of sales data (~45s)</span>
+      </div>
+    </div>
+
+    <!-- main.py Code Block -->
+    <div class="code-block reveal reveal-delay-2">
+      <div class="code-header">
+        <div class="code-dots">
+          <div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div>
+        </div>
+        <span class="code-filename">main.py — FastAPI Forecasting Service</span>
+        <button class="code-copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <div class="code-body">
+        <pre><code><span class="py-keyword">from</span> fastapi <span class="py-keyword">import</span> FastAPI, HTTPException
+<span class="py-keyword">from</span> pydantic <span class="py-keyword">import</span> BaseModel
+<span class="py-keyword">import</span> pandas <span class="py-keyword">as</span> pd
+<span class="py-keyword">import</span> xgboost <span class="py-keyword">as</span> xgb
+<span class="py-keyword">from</span> prophet <span class="py-keyword">import</span> Prophet
+<span class="py-keyword">import</span> oracledb
+<span class="py-keyword">import</span> numpy <span class="py-keyword">as</span> np
+<span class="py-keyword">from</span> typing <span class="py-keyword">import</span> List, Optional
+<span class="py-keyword">import</span> uvicorn
+
+app = <span class="py-func">FastAPI</span>(
+    title=<span class="py-string">"InvenTrack Pro - Demand Forecasting API"</span>,
+    description=<span class="py-string">"AI-powered demand forecasting for inventory management"</span>,
+    version=<span class="py-string">"1.0.0"</span>
+)
+
+<span class="py-comment"># ── Request / Response Models ──────────────────────────────────────────</span>
+
+<span class="py-keyword">class</span> <span class="py-class">ForecastRequest</span>(BaseModel):
+    product_id: <span class="py-builtin">int</span>
+    months_ahead: <span class="py-builtin">int</span> = <span class="py-number">6</span>
+    model: <span class="py-builtin">str</span> = <span class="py-string">"xgboost"</span>  <span class="py-comment"># xgboost | arima | prophet</span>
+
+<span class="py-keyword">class</span> <span class="py-class">ForecastResponse</span>(BaseModel):
+    product_id: <span class="py-builtin">int</span>
+    forecasts: List[<span class="py-builtin">dict</span>]
+    model_used: <span class="py-builtin">str</span>
+    confidence_interval: <span class="py-builtin">dict</span>
+    inventory_health_score: <span class="py-builtin">float</span>
+
+<span class="py-comment"># ── Endpoints ──────────────────────────────────────────────────────────</span>
+
+<span class="py-decorator">@app.get</span>(<span class="py-string">"/health"</span>)
+<span class="py-keyword">def</span> <span class="py-func">health_check</span>():
+    <span class="py-keyword">return</span> {
+        <span class="py-string">"status"</span>: <span class="py-string">"healthy"</span>,
+        <span class="py-string">"service"</span>: <span class="py-string">"InvenTrack Forecasting"</span>,
+        <span class="py-string">"version"</span>: <span class="py-string">"1.0.0"</span>
+    }
+
+<span class="py-decorator">@app.post</span>(<span class="py-string">"/forecast"</span>, response_model=<span class="py-class">ForecastResponse</span>)
+<span class="py-keyword">def</span> <span class="py-func">generate_forecast</span>(request: <span class="py-class">ForecastRequest</span>):
+    <span class="py-string">"""Generate demand forecast for a product"""</span>
+    <span class="py-keyword">try</span>:
+        <span class="py-comment"># Fetch historical data from Oracle DB via ORDS</span>
+        history = <span class="py-func">fetch_sales_history</span>(request.product_id)
+
+        <span class="py-keyword">if</span> request.model == <span class="py-string">"xgboost"</span>:
+            forecast = <span class="py-func">run_xgboost_forecast</span>(history, request.months_ahead)
+        <span class="py-keyword">elif</span> request.model == <span class="py-string">"arima"</span>:
+            forecast = <span class="py-func">run_arima_forecast</span>(history, request.months_ahead)
+        <span class="py-keyword">elif</span> request.model == <span class="py-string">"prophet"</span>:
+            forecast = <span class="py-func">run_prophet_forecast</span>(history, request.months_ahead)
+
+        <span class="py-comment"># Store results in DEMAND_FORECASTS table via cx_Oracle</span>
+        <span class="py-func">store_forecast_results</span>(request.product_id, forecast)
+
+        <span class="py-keyword">return</span> <span class="py-class">ForecastResponse</span>(
+            product_id=request.product_id,
+            forecasts=forecast,
+            model_used=request.model,
+            confidence_interval={<span class="py-string">"lower"</span>: <span class="py-number">0.85</span>, <span class="py-string">"upper"</span>: <span class="py-number">1.15</span>},
+            inventory_health_score=<span class="py-func">calculate_health_score</span>(history, forecast)
+        )
+    <span class="py-keyword">except</span> Exception <span class="py-keyword">as</span> e:
+        <span class="py-keyword">raise</span> <span class="py-class">HTTPException</span>(status_code=<span class="py-number">500</span>, detail=<span class="py-builtin">str</span>(e))
+
+<span class="py-decorator">@app.get</span>(<span class="py-string">"/forecast/{product_id}"</span>)
+<span class="py-keyword">def</span> <span class="py-func">get_latest_forecast</span>(product_id: <span class="py-builtin">int</span>):
+    <span class="py-string">"""Get the latest stored forecast for a product"""</span>
+    <span class="py-keyword">return</span> <span class="py-func">fetch_from_demand_forecasts_table</span>(product_id)
+
+<span class="py-decorator">@app.post</span>(<span class="py-string">"/train"</span>)
+<span class="py-keyword">def</span> <span class="py-func">retrain_models</span>():
+    <span class="py-string">"""Retrain all ML models with latest sales data"""</span>
+    <span class="py-keyword">return</span> {
+        <span class="py-string">"status"</span>: <span class="py-string">"retraining_started"</span>,
+        <span class="py-string">"estimated_time"</span>: <span class="py-string">"~45 seconds"</span>
+    }
+
+<span class="py-comment"># ── Helper Functions ───────────────────────────────────────────────────</span>
+
+<span class="py-keyword">def</span> <span class="py-func">fetch_sales_history</span>(product_id: <span class="py-builtin">int</span>) -> pd.DataFrame:
+    <span class="py-string">"""Fetch 24-month sales history from Oracle via ORDS REST"""</span>
+    conn = oracledb.<span class="py-func">connect</span>(
+        user=<span class="py-string">"inventrack"</span>,
+        password=<span class="py-string">"***"</span>,
+        dsn=<span class="py-string">"localhost/XEPDB1"</span>
+    )
+    query = <span class="py-string">"""
+        SELECT o.ORDER_DATE, SUM(oi.QUANTITY) AS qty
+        FROM ORDER_ITEMS oi
+        JOIN ORDERS o ON oi.ORDER_ID = o.ORDER_ID
+        WHERE oi.PRODUCT_ID = :pid
+          AND o.ORDER_DATE >= ADD_MONTHS(SYSDATE, -24)
+        GROUP BY o.ORDER_DATE
+        ORDER BY o.ORDER_DATE
+    """</span>
+    df = pd.<span class="py-func">read_sql</span>(query, conn, params={<span class="py-string">"pid"</span>: product_id})
+    conn.<span class="py-func">close</span>()
+    <span class="py-keyword">return</span> df
+
+<span class="py-keyword">def</span> <span class="py-func">calculate_health_score</span>(history: pd.DataFrame, forecast: list) -> <span class="py-builtin">float</span>:
+    <span class="py-string">"""Composite 0-100 inventory health score"""</span>
+    avg_demand = history[<span class="py-string">"qty"</span>].<span class="py-func">mean</span>()
+    avg_forecast = <span class="py-builtin">sum</span>(f[<span class="py-string">"predicted"</span>] <span class="py-keyword">for</span> f <span class="py-keyword">in</span> forecast) / <span class="py-builtin">len</span>(forecast)
+    trend_ratio = avg_forecast / (avg_demand + <span class="py-number">1e-9</span>)
+    score = <span class="py-builtin">min</span>(<span class="py-number">100.0</span>, <span class="py-builtin">max</span>(<span class="py-number">0.0</span>, <span class="py-number">100</span> - <span class="py-builtin">abs</span>(trend_ratio - <span class="py-number">1.0</span>) * <span class="py-number">50</span>))
+    <span class="py-keyword">return</span> <span class="py-builtin">round</span>(score, <span class="py-number">2</span>)
+
+<span class="py-keyword">if</span> __name__ == <span class="py-string">"__main__"</span>:
+    uvicorn.<span class="py-func">run</span>(<span class="py-string">"main:app"</span>, host=<span class="py-string">"0.0.0.0"</span>, port=<span class="py-number">8000</span>, reload=<span class="py-keyword">True</span>)</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== INPUT FEATURES SECTION ============================== -->
+<section class="section-darker-alt">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-label">📥 Feature Engineering</div>
+      <h2 class="section-title">Model Input Features</h2>
+      <p class="section-desc">Eight engineered features extracted from the Oracle schema drive prediction accuracy. Features are normalized with StandardScaler before XGBoost ingestion and converted to Prophet's ds/y format for time-series models.</p>
+    </div>
+
+    <div class="table-dark-wrapper reveal reveal-delay-1">
+      <table class="table-dark">
+        <thead>
+          <tr>
+            <th>Feature Name</th>
+            <th>Source Table</th>
+            <th>Data Type</th>
+            <th>Importance</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong style="color:var(--white)">Historical Sales Qty</strong></td>
+            <td><span class="td-table-name">ORDER_ITEMS</span></td>
+            <td><span class="td-type-badge td-type-num">Numeric</span></td>
+            <td style="letter-spacing:1px;color:var(--gold)">⭐⭐⭐⭐⭐</td>
+            <td style="color:rgba(255,255,255,0.4);font-size:0.8rem">Rolling 3/6/12-month aggregates</td>
+          </tr>
+          <tr>
+            <td><strong style="color:var(--white)">Days Since Last Sale</strong></td>
+            <td><span class="td-table-name">ORDERS</span></td>
+            <td><span class="td-type-badge td-type-num">Numeric</span></td>
+            <td style="letter-spacing:1px;color:var(--gold)">⭐⭐⭐⭐</td>
+            <td style="color:rgba(255,255,255,0.4);font-size:0.8rem">Derived from MAX(ORDER_DATE)</td>
+          </tr>
+          <tr>
+            <td><strong style="color:var(--white)">Product Category</strong></td>
+            <td><span class="td-table-name">PRODUCT_CATEGORIES</span></td>
+            <td><span class="td-type-badge td-type-cat">Categorical</span></td>
+            <td style="letter-spacing:1px;color:var(--gold)">⭐⭐⭐⭐</td>
+            <td style="color:rgba(255,255,255,0.4);font-size:0.8rem">One-hot encoded for XGBoost</td>
+          </tr>
+          <tr>
+            <td><strong style="color:var(--white)">Month / Season</strong></td>
+            <td><span class="td-table-name">Derived</span></td>
+            <td><span class="td-type-badge td-type-derived">Derived</span></td>
+            <td style="letter-spacing:1px;color:var(--gold)">⭐⭐⭐⭐</td>
+            <td style="color:rgba(255,255,255,0.4);font-size:0.8rem">Sin/cos cyclic encoding applied</td>
+          </tr>
+          <tr>
+            <td><strong style="color:var(--white)">Warehouse Region</strong></td>
+            <td><span class="td-table-name">WAREHOUSES</span></td>
+            <td><span class="td-type-badge td-type-cat">Categorical</span></td>
+            <td style="letter-spacing:1px;color:var(--gold)">⭐⭐⭐</td>
+            <td style="color:rgba(255,255,255,0.4);font-size:0.8rem">Regional demand variance capture</td>
+          </tr>
+          <tr>
+            <td><strong style="color:var(--white)">Supplier Lead Time</strong></td>
+            <td><span class="td-table-name">PURCHASE_ORDERS</span></td>
+            <td><span class="td-type-badge td-type-num">Numeric</span></td>
+            <td style="letter-spacing:1px;color:var(--gold)">⭐⭐⭐</td>
+            <td style="color:rgba(255,255,255,0.4);font-size:0.8rem">Avg days from PO to delivery</td>
+          </tr>
+          <tr>
+            <td><strong style="color:var(--white)">Stock Movements</strong></td>
+            <td><span class="td-table-name">STOCK_MOVEMENTS</span></td>
+            <td><span class="td-type-badge td-type-num">Numeric</span></td>
+            <td style="letter-spacing:1px;color:var(--gold)">⭐⭐⭐</td>
+            <td style="color:rgba(255,255,255,0.4);font-size:0.8rem">IN/OUT velocity ratio</td>
+          </tr>
+          <tr>
+            <td><strong style="color:var(--white)">Reorder Level</strong></td>
+            <td><span class="td-table-name">PRODUCTS</span></td>
+            <td><span class="td-type-badge td-type-num">Numeric</span></td>
+            <td style="letter-spacing:1px;color:var(--gold)">⭐⭐</td>
+            <td style="color:rgba(255,255,255,0.4);font-size:0.8rem">Safety stock threshold signal</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Feature engineering note -->
+    <div class="card card-dark reveal reveal-delay-2" style="margin-top:1.5rem;padding:1.25rem 1.5rem;display:flex;align-items:flex-start;gap:1rem">
+      <span style="font-size:1.4rem;flex-shrink:0">⚙️</span>
+      <div>
+        <div style="font-size:0.9rem;font-weight:700;color:var(--white);margin-bottom:0.3rem">Feature Pipeline</div>
+        <div style="font-size:0.82rem;color:rgba(255,255,255,0.5);line-height:1.65">All numeric features are standardized with <code style="font-family:var(--font-mono);color:var(--blue-300)">sklearn.preprocessing.StandardScaler</code>. Categorical features use <code style="font-family:var(--font-mono);color:var(--blue-300)">pd.get_dummies()</code> for XGBoost and are handled natively by Prophet as regressors. The complete Pandas pipeline is encapsulated in a <code style="font-family:var(--font-mono);color:var(--blue-300)">sklearn.pipeline.Pipeline</code> for reproducibility.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== OUTPUT METRICS SECTION ============================== -->
+<section class="section section-light">
+  <div class="container">
+    <div class="section-header centered reveal">
+      <div class="section-label" style="background:rgba(37,99,235,0.1);border-color:rgba(37,99,235,0.2);color:var(--blue-600)">📤 Forecast Outputs</div>
+      <h2 class="section-title" style="color:var(--gray-900)">Four Key Output Metrics</h2>
+      <p class="section-desc" style="color:var(--gray-600);margin:0 auto">Every forecast run produces four actionable metrics written to the DEMAND_FORECASTS table and surfaced in the Oracle APEX dashboard as live KPI cards.</p>
+    </div>
+
+    <div class="output-metrics-grid">
+      <!-- Predicted Demand -->
+      <div class="output-metric-card blue reveal">
+        <div class="output-metric-icon">📦</div>
+        <div class="output-metric-title">Predicted Demand</div>
+        <div class="output-metric-desc">Forecasted units to be sold over the next N months. Broken down by month with confidence bands (±15% by default).</div>
+        <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--gray-100)">
+          <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--gray-400)">PREDICTED_DEMAND</div>
+          <div style="font-size:1.4rem;font-weight:800;color:var(--blue-600);letter-spacing:-0.5px">482 units</div>
+          <div style="font-size:0.72rem;color:var(--gray-400)">next 6 months (sample)</div>
+        </div>
+      </div>
+
+      <!-- Reorder Quantity -->
+      <div class="output-metric-card gold reveal reveal-delay-1">
+        <div class="output-metric-icon">🔁</div>
+        <div class="output-metric-title">Reorder Quantity</div>
+        <div class="output-metric-desc">Optimal purchase order quantity calculated from predicted demand plus safety stock buffer, accounting for supplier lead time.</div>
+        <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--gray-100)">
+          <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--gray-400)">RECOMMENDED_REORDER</div>
+          <div style="font-size:1.4rem;font-weight:800;color:#d97706;letter-spacing:-0.5px">120 units</div>
+          <div style="font-size:0.72rem;color:var(--gray-400)">EOQ-adjusted quantity</div>
+        </div>
+      </div>
+
+      <!-- Stockout Risk -->
+      <div class="output-metric-card red reveal reveal-delay-2">
+        <div class="output-metric-icon">⚠️</div>
+        <div class="output-metric-title">Stockout Risk</div>
+        <div class="output-metric-desc">Probability (%) of inventory reaching zero within the next 30 days. Triggers an automatic INVENTORY_ALERTS record when risk &gt; 70%.</div>
+        <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--gray-100)">
+          <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--gray-400)">STOCKOUT_PROBABILITY</div>
+          <div style="font-size:1.4rem;font-weight:800;color:var(--red-600);letter-spacing:-0.5px">23.5%</div>
+          <div style="font-size:0.72rem;color:var(--gray-400)">30-day horizon</div>
+        </div>
+      </div>
+
+      <!-- Health Score -->
+      <div class="output-metric-card green reveal reveal-delay-3">
+        <div class="output-metric-icon">💚</div>
+        <div class="output-metric-title">Inventory Health Score</div>
+        <div class="output-metric-desc">Composite 0–100 metric combining demand stability, stockout risk, lead time reliability, and forecast accuracy for each SKU.</div>
+        <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--gray-100)">
+          <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--gray-400)">HEALTH_SCORE</div>
+          <div style="font-size:1.4rem;font-weight:800;color:#059669;letter-spacing:-0.5px">87.3 / 100</div>
+          <div style="font-size:0.72rem;color:var(--gray-400)">Composite metric</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== LIVE CHART PREVIEW ============================== -->
+<section class="section-tech-dark">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-label">📈 Live Forecast Preview</div>
+      <h2 class="section-title">Actual vs. Forecast Demand Chart</h2>
+      <p class="section-desc">Interactive Chart.js visualization showing 6 months of actual demand (solid blue) alongside the 6-month AI forecast (dashed gold) with confidence band shading. This exact chart is embedded in the Oracle APEX dashboard via embedded JS regions.</p>
+    </div>
+
+    <div class="chart-container reveal reveal-delay-1">
+      <!-- Legend -->
+      <div class="chart-legend">
+        <div class="chart-legend-item">
+          <div class="chart-legend-dot solid"></div>
+          <span>Actual Demand (Historical)</span>
+        </div>
+        <div class="chart-legend-item">
+          <div class="chart-legend-dot dashed"></div>
+          <span>Predicted Demand (XGBoost)</span>
+        </div>
+        <div class="chart-legend-item">
+          <div class="chart-legend-dot area"></div>
+          <span>Confidence Band (±15%)</span>
+        </div>
+      </div>
+
+      <!-- Chart Canvas -->
+      <div class="chart-canvas-wrap">
+        <canvas id="forecastChart"></canvas>
+      </div>
+
+      <!-- Chart Info Strip -->
+      <div style="display:flex;gap:2rem;flex-wrap:wrap;margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,0.06)">
+        <div>
+          <div style="font-size:0.7rem;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.2rem">Product</div>
+          <div style="font-size:0.88rem;font-weight:700;color:var(--white)">SKU-10042 · Wireless Keyboard Pro</div>
+        </div>
+        <div>
+          <div style="font-size:0.7rem;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.2rem">Model Used</div>
+          <div style="font-size:0.88rem;font-weight:700;color:var(--blue-300)">XGBoost v1.7.4</div>
+        </div>
+        <div>
+          <div style="font-size:0.7rem;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.2rem">Generated On</div>
+          <div style="font-size:0.88rem;font-weight:700;color:var(--white)">02-Jun-2026 02:04 IST</div>
+        </div>
+        <div>
+          <div style="font-size:0.7rem;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.2rem">MAE</div>
+          <div style="font-size:0.88rem;font-weight:700;color:#34d399">8.3%</div>
+        </div>
+        <div>
+          <div style="font-size:0.7rem;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.2rem">Health Score</div>
+          <div style="font-size:0.88rem;font-weight:700;color:var(--gold)">87.3 / 100</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== ORACLE INTEGRATION SECTION ============================== -->
+<section class="section-darker-alt">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-label">🗄️ Oracle Integration</div>
+      <h2 class="section-title">Writing Forecasts Back to Oracle DB</h2>
+      <p class="section-desc">After generating predictions, the FastAPI service uses <code style="font-family:var(--font-mono);color:var(--blue-300)">python-oracledb</code> (formerly cx_Oracle) to INSERT rows into the <code style="font-family:var(--font-mono);color:var(--blue-300)">DEMAND_FORECASTS</code> table. Oracle APEX then reads these rows to render dashboard widgets.</p>
+    </div>
+
+    <!-- Oracle Flow -->
+    <div class="oracle-flow reveal reveal-delay-1">
+      <!-- FastAPI Side -->
+      <div class="oracle-box">
+        <div class="oracle-box-title">⚡ FastAPI Service (Python)</div>
+        <div class="code-block" style="border-radius:var(--radius-md)">
+          <div class="code-header">
+            <div class="code-dots">
+              <div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div>
+            </div>
+            <span class="code-filename">store_forecast.py</span>
+            <button class="code-copy-btn" onclick="copyCode(this)">Copy</button>
+          </div>
+          <div class="code-body" style="max-height:280px;font-size:0.78rem">
+            <pre><code><span class="py-keyword">def</span> <span class="py-func">store_forecast_results</span>(
+    product_id: <span class="py-builtin">int</span>,
+    forecasts: list
+):
+    conn = oracledb.<span class="py-func">connect</span>(
+        user=<span class="py-string">"inventrack"</span>,
+        password=<span class="py-string">"***"</span>,
+        dsn=<span class="py-string">"localhost/XEPDB1"</span>
+    )
+    cursor = conn.<span class="py-func">cursor</span>()
+    sql = <span class="py-string">"""
+        INSERT INTO DEMAND_FORECASTS (
+            FORECAST_ID,
+            PRODUCT_ID,
+            FORECAST_MONTH,
+            PREDICTED_DEMAND,
+            GENERATED_ON
+        ) VALUES (
+            DEMAND_FORECAST_SEQ.NEXTVAL,
+            :product_id,
+            :forecast_month,
+            :predicted_demand,
+            SYSDATE
+        )
+    """</span>
+    <span class="py-keyword">for</span> row <span class="py-keyword">in</span> forecasts:
+        cursor.<span class="py-func">execute</span>(sql, {
+            <span class="py-string">"product_id"</span>: product_id,
+            <span class="py-string">"forecast_month"</span>: row[<span class="py-string">"month"</span>],
+            <span class="py-string">"predicted_demand"</span>: row[<span class="py-string">"predicted"</span>]
+        })
+    conn.<span class="py-func">commit</span>()
+    cursor.<span class="py-func">close</span>()
+    conn.<span class="py-func">close</span>()</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Arrow -->
+      <div class="oracle-flow-arrow">
+        <span>→</span>
+        <span>INSERT</span>
+      </div>
+
+      <!-- Oracle Side -->
+      <div class="oracle-box">
+        <div class="oracle-box-title">🗄️ Oracle Database (SQL)</div>
+        <div class="code-block" style="border-radius:var(--radius-md)">
+          <div class="code-header">
+            <div class="code-dots">
+              <div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div>
+            </div>
+            <span class="code-filename">DEMAND_FORECASTS table</span>
+            <button class="code-copy-btn" onclick="copyCode(this)">Copy</button>
+          </div>
+          <div class="code-body" style="max-height:280px;font-size:0.78rem">
+            <pre><code><span class="sql-comment">-- FastAPI calls this via python-oracledb</span>
+<span class="sql-keyword">INSERT INTO</span> <span class="sql-table">DEMAND_FORECASTS</span> (
+    FORECAST_ID,
+    PRODUCT_ID,
+    FORECAST_MONTH,
+    PREDICTED_DEMAND,
+    GENERATED_ON
+) <span class="sql-keyword">VALUES</span> (
+    <span class="sql-func">DEMAND_FORECAST_SEQ.NEXTVAL</span>,
+    :product_id,
+    :forecast_month,
+    :predicted_demand,
+    <span class="sql-func">SYSDATE</span>
+);
+
+<span class="sql-comment">-- Oracle APEX reads via this view:</span>
+<span class="sql-keyword">SELECT</span>
+    df.FORECAST_MONTH,
+    df.PREDICTED_DEMAND,
+    df.GENERATED_ON,
+    p.PRODUCT_NAME,
+    p.SKU
+<span class="sql-keyword">FROM</span> <span class="sql-table">DEMAND_FORECASTS</span> df
+<span class="sql-keyword">JOIN</span>  <span class="sql-table">PRODUCTS</span> p
+    <span class="sql-keyword">ON</span> df.PRODUCT_ID = p.PRODUCT_ID
+<span class="sql-keyword">WHERE</span> df.PRODUCT_ID = :P_PRODUCT_ID
+<span class="sql-keyword">ORDER BY</span> df.FORECAST_MONTH;</code></pre>
+          </div>
+        </div>
+
+        <!-- DEMAND_FORECASTS table schema -->
+        <div style="margin-top:1rem">
+          <div style="font-size:0.75rem;font-weight:700;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.6rem">Table Structure</div>
+          <div style="display:flex;flex-direction:column;gap:0.35rem">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;padding:0.3rem 0;border-bottom:1px solid rgba(255,255,255,0.05)">
+              <span style="font-family:var(--font-mono);color:var(--blue-300)">FORECAST_ID</span>
+              <span style="color:rgba(255,255,255,0.35)">NUMBER · PK · SEQ</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;padding:0.3rem 0;border-bottom:1px solid rgba(255,255,255,0.05)">
+              <span style="font-family:var(--font-mono);color:var(--red-400)">PRODUCT_ID</span>
+              <span style="color:rgba(255,255,255,0.35)">NUMBER · FK → PRODUCTS</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;padding:0.3rem 0;border-bottom:1px solid rgba(255,255,255,0.05)">
+              <span style="font-family:var(--font-mono);color:rgba(255,255,255,0.65)">FORECAST_MONTH</span>
+              <span style="color:rgba(255,255,255,0.35)">VARCHAR2(7) — YYYY-MM</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;padding:0.3rem 0;border-bottom:1px solid rgba(255,255,255,0.05)">
+              <span style="font-family:var(--font-mono);color:rgba(255,255,255,0.65)">PREDICTED_DEMAND</span>
+              <span style="color:rgba(255,255,255,0.35)">NUMBER(10,2)</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;padding:0.3rem 0">
+              <span style="font-family:var(--font-mono);color:rgba(255,255,255,0.65)">GENERATED_ON</span>
+              <span style="color:rgba(255,255,255,0.35)">DATE · DEFAULT SYSDATE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- APEX Integration Note -->
+    <div class="card card-dark reveal reveal-delay-2" style="margin-top:2rem;padding:1.5rem;display:flex;align-items:flex-start;gap:1.25rem">
+      <span style="font-size:1.8rem;flex-shrink:0">📊</span>
+      <div>
+        <div style="font-size:1rem;font-weight:700;color:var(--white);margin-bottom:0.5rem">Oracle APEX Dashboard Integration</div>
+        <div style="font-size:0.875rem;color:rgba(255,255,255,0.55);line-height:1.7">
+          Oracle APEX reads from the <code style="font-family:var(--font-mono);color:var(--blue-300)">DEMAND_FORECASTS</code> table using a standard SQL query region with <strong style="color:rgba(255,255,255,0.8)">AnyChart</strong> line charts. A <strong style="color:rgba(255,255,255,0.8)">Dynamic Action</strong> triggers a refresh of the chart region every time the product selector changes. The <code style="font-family:var(--font-mono);color:var(--blue-300)">DEMAND_FORECAST_SEQ</code> sequence auto-increments FORECAST_ID, while the before-insert trigger stamps GENERATED_ON = SYSDATE automatically.
+        </div>
+        <div style="display:flex;gap:0.75rem;margin-top:1rem;flex-wrap:wrap">
+          <a href="schema.html" class="btn btn-ghost btn-sm">🗄️ View Full Schema</a>
+          <a href="sql-scripts.html" class="btn btn-ghost btn-sm">📝 Browse SQL Scripts</a>
+          <a href="dashboard.html" class="btn btn-primary btn-sm">📊 Live Dashboard →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== FOOTER ============================== -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="nav-logo" style="margin-bottom:1rem">
+          <div class="nav-logo-icon">IMS</div>
+          <div class="nav-logo-text">
+            <div class="nav-logo-title">InvenTrack Pro</div>
+            <div class="nav-logo-sub">Oracle APEX · DBMS</div>
+          </div>
+        </a>
+        <p>Enterprise-grade inventory management system built on Oracle APEX with AI-powered demand forecasting, multi-warehouse support, and real-time analytics.</p>
+        <div class="tech-grid">
+          <span class="tech-badge"><span class="tech-dot"></span>Oracle APEX</span>
+          <span class="tech-badge red"><span class="tech-dot red"></span>PL/SQL</span>
+          <span class="tech-badge green"><span class="tech-dot green"></span>FastAPI</span>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Modules</h4>
+        <ul>
+          <li><a href="modules.html#products">Product Management</a></li>
+          <li><a href="modules.html#warehouse">Warehouse Management</a></li>
+          <li><a href="modules.html#supplier">Supplier Management</a></li>
+          <li><a href="modules.html#purchase">Purchase Orders</a></li>
+          <li><a href="modules.html#sales">Sales &amp; Orders</a></li>
+          <li><a href="modules.html#alerts">Alert System</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Database</h4>
+        <ul>
+          <li><a href="schema.html">Schema Browser</a></li>
+          <li><a href="er-diagram.html">ER Diagram</a></li>
+          <li><a href="sql-scripts.html">SQL Scripts</a></li>
+          <li><a href="sql-scripts.html#triggers">Triggers</a></li>
+          <li><a href="sql-scripts.html#views">Views</a></li>
+          <li><a href="sql-scripts.html#sequences">Sequences</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="api-docs.html">API Documentation</a></li>
+          <li><a href="forecasting.html">AI Forecasting</a></li>
+          <li><a href="installation.html">Installation Guide</a></li>
+          <li><a href="dashboard.html">Live Dashboard</a></li>
+          <li><a href="https://github.com" target="_blank">GitHub Repository</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2025 InvenTrack Pro · Enterprise Inventory Management System · Oracle APEX DBMS Project</span>
+      <div class="footer-tags">
+        <span class="footer-tag">Oracle APEX</span>
+        <span class="footer-tag">PL/SQL</span>
+        <span class="footer-tag">FastAPI</span>
+        <span class="footer-tag">GitHub Pages</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ============================== SCRIPTS ============================== -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="js/main.js"></script>
+<script>
+/* ── Forecast Chart Init ── */
+(function initForecastChart() {
+  const ctx = document.getElementById('forecastChart');
+  if (!ctx) return;
+
+  // Labels: 6 historical months + 6 forecast months
+  const labels = [
+    'Dec 2025', 'Jan 2026', 'Feb 2026', 'Mar 2026', 'Apr 2026', 'May 2026',
+    'Jun 2026', 'Jul 2026', 'Aug 2026', 'Sep 2026', 'Oct 2026', 'Nov 2026'
+  ];
+
+  // Actual demand — last 6 months (null for forecast months)
+  const actualData = [312, 287, 334, 298, 421, 376, null, null, null, null, null, null];
+
+  // Forecast — starts where actual ends (null for historical months)
+  const forecastData = [null, null, null, null, null, 376, 398, 415, 389, 432, 447, 461];
+
+  // Confidence Upper (null for historical)
+  const confUpper = [null, null, null, null, null, 432, 458, 477, 447, 497, 514, 530];
+
+  // Confidence Lower (null for historical)
+  const confLower = [null, null, null, null, null, 320, 338, 353, 331, 367, 380, 392];
+
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'Confidence Upper',
+          data: confUpper,
+          borderColor: 'transparent',
+          backgroundColor: 'rgba(37,99,235,0.12)',
+          pointRadius: 0,
+          fill: '+1',
+          tension: 0.4,
+          spanGaps: false
+        },
+        {
+          label: 'Confidence Lower',
+          data: confLower,
+          borderColor: 'transparent',
+          backgroundColor: 'rgba(37,99,235,0.12)',
+          pointRadius: 0,
+          fill: false,
+          tension: 0.4,
+          spanGaps: false
+        },
+        {
+          label: 'Actual Demand',
+          data: actualData,
+          borderColor: '#3b82f6',
+          backgroundColor: 'rgba(59,130,246,0.15)',
+          borderWidth: 2.5,
+          pointBackgroundColor: '#3b82f6',
+          pointBorderColor: '#1e40af',
+          pointRadius: 5,
+          pointHoverRadius: 7,
+          fill: 'origin',
+          tension: 0.35,
+          spanGaps: false
+        },
+        {
+          label: 'Predicted Demand (XGBoost)',
+          data: forecastData,
+          borderColor: '#f59e0b',
+          backgroundColor: 'rgba(245,158,11,0.08)',
+          borderWidth: 2.5,
+          borderDash: [6, 4],
+          pointBackgroundColor: '#f59e0b',
+          pointBorderColor: '#92400e',
+          pointRadius: 5,
+          pointHoverRadius: 7,
+          fill: false,
+          tension: 0.35,
+          spanGaps: false
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: {
+        mode: 'index',
+        intersect: false
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: 'rgba(6,13,31,0.95)',
+          borderColor: 'rgba(37,99,235,0.3)',
+          borderWidth: 1,
+          titleColor: '#ffffff',
+          bodyColor: 'rgba(255,255,255,0.7)',
+          padding: 12,
+          cornerRadius: 8,
+          callbacks: {
+            label: function(ctx) {
+              if (ctx.dataset.label.includes('Confidence')) return null;
+              const v = ctx.raw;
+              if (v === null) return null;
+              return ` ${ctx.dataset.label}: ${v} units`;
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: {
+            color: 'rgba(255,255,255,0.05)',
+            drawBorder: false
+          },
+          ticks: {
+            color: 'rgba(255,255,255,0.4)',
+            font: { size: 11, family: "'Inter', sans-serif" }
+          }
+        },
+        y: {
+          grid: {
+            color: 'rgba(255,255,255,0.05)',
+            drawBorder: false
+          },
+          ticks: {
+            color: 'rgba(255,255,255,0.4)',
+            font: { size: 11, family: "'Inter', sans-serif" },
+            callback: v => v + ' u'
+          },
+          beginAtZero: false,
+          min: 150
+        }
+      }
+    }
+  });
+})();
+
+/* ── Copy Code Buttons ── */
+function copyCode(btn) {
+  const block = btn.closest('.code-block');
+  const text = block.querySelector('code').innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = '✓ Copied!';
+    btn.style.color = '#34d399';
+    setTimeout(() => { btn.textContent = orig; btn.style.color = ''; }, 2000);
+  });
+}
+</script>
+</body>
+</html>

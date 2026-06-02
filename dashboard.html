@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Dashboard | InvenTrack Pro — Enterprise IMS</title>
+  <meta name="description" content="Interactive admin dashboard for the Oracle APEX Enterprise Inventory Management System. View KPIs, charts, alerts and forecasts.">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+
+<!-- ── Navbar ── -->
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">
+      <div class="nav-logo-icon">IMS</div>
+      <div class="nav-logo-text">
+        <div class="nav-logo-title">InvenTrack Pro</div>
+        <div class="nav-logo-sub">Oracle APEX · DBMS</div>
+      </div>
+    </a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="dashboard.html" class="active">Dashboard</a>
+      <a href="modules.html">Modules</a>
+      <a href="schema.html">Schema</a>
+      <a href="sql-scripts.html">SQL Scripts</a>
+      <a href="api-docs.html">API Docs</a>
+      <a href="forecasting.html">Forecasting</a>
+      <a href="installation.html">Install Guide</a>
+    </div>
+    <div class="nav-cta">
+      <a href="schema.html" class="btn btn-ghost btn-sm">Browse DB</a>
+      <a href="dashboard.html" class="btn btn-primary btn-sm">Live Demo →</a>
+    </div>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">🏠 Home</a>
+  <a href="dashboard.html">📊 Dashboard</a>
+  <a href="modules.html">🧩 Modules</a>
+  <a href="schema.html">🗄️ Schema</a>
+  <a href="sql-scripts.html">📝 SQL Scripts</a>
+  <a href="api-docs.html">🔌 API Docs</a>
+  <a href="forecasting.html">🤖 Forecasting</a>
+  <a href="installation.html">⚙️ Install Guide</a>
+</div>
+
+<!-- ── Dashboard Layout ── -->
+<div class="dash-layout">
+
+  <!-- Sidebar -->
+  <aside class="dash-sidebar" id="dashSidebar">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar" id="sidebarAvatar">AD</div>
+      <div class="sidebar-user-info">
+        <div class="sidebar-user-name" id="sidebarName">Admin User</div>
+        <div class="sidebar-user-role" id="sidebarRole">Administrator</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-title">Main</div>
+      <a href="#" class="sidebar-link active" onclick="return false">
+        <span class="sidebar-icon">📊</span> Dashboard
+      </a>
+      <a href="#" class="sidebar-link" onclick="return false">
+        <span class="sidebar-icon">📦</span> Products
+      </a>
+      <a href="#" class="sidebar-link" onclick="return false">
+        <span class="sidebar-icon">🏭</span> Warehouses
+      </a>
+      <a href="#" class="sidebar-link" onclick="return false">
+        <span class="sidebar-icon">🛒</span> Orders
+        <span class="sidebar-badge">12</span>
+      </a>
+
+      <div class="sidebar-section-title">Procurement</div>
+      <a href="#" class="sidebar-link" onclick="return false">
+        <span class="sidebar-icon">📋</span> Purchase Orders
+        <span class="sidebar-badge">5</span>
+      </a>
+      <a href="#" class="sidebar-link" onclick="return false">
+        <span class="sidebar-icon">🤝</span> Suppliers
+      </a>
+      <a href="#" class="sidebar-link" onclick="return false">
+        <span class="sidebar-icon">🚚</span> Shipments
+      </a>
+
+      <div class="sidebar-section-title">Inventory</div>
+      <a href="#" class="sidebar-link" onclick="return false">
+        <span class="sidebar-icon">📥</span> Stock In
+      </a>
+      <a href="#" class="sidebar-link" onclick="return false">
+        <span class="sidebar-icon">📤</span> Stock Out
+      </a>
+      <a href="#" class="sidebar-link" onclick="return false">
+        <span class="sidebar-icon">⚠️</span> Alerts
+        <span class="sidebar-badge">23</span>
+      </a>
+      <a href="forecasting.html" class="sidebar-link">
+        <span class="sidebar-icon">🤖</span> Forecasting
+      </a>
+
+      <div class="sidebar-section-title">Administration</div>
+      <a href="#" class="sidebar-link" onclick="return false">
+        <span class="sidebar-icon">👥</span> Users
+      </a>
+      <a href="#" class="sidebar-link" onclick="return false">
+        <span class="sidebar-icon">🛡️</span> Roles
+      </a>
+      <a href="schema.html" class="sidebar-link">
+        <span class="sidebar-icon">🗄️</span> Database
+      </a>
+      <a href="#" class="sidebar-link" onclick="return false">
+        <span class="sidebar-icon">📝</span> Audit Logs
+      </a>
+
+      <div class="sidebar-section-title">Analytics</div>
+      <a href="#" class="sidebar-link" onclick="return false">
+        <span class="sidebar-icon">📈</span> Reports
+      </a>
+      <a href="#" class="sidebar-link" onclick="return false">
+        <span class="sidebar-icon">💰</span> Revenue
+      </a>
+
+      <div class="sidebar-section-title">Settings</div>
+      <a href="#" class="sidebar-link" onclick="return false">
+        <span class="sidebar-icon">⚙️</span> Configuration
+      </a>
+      <a href="index.html" class="sidebar-link">
+        <span class="sidebar-icon">🚪</span> Logout
+      </a>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="dash-main">
+    <!-- Top Bar -->
+    <div class="dash-topbar">
+      <div style="display:flex;align-items:center;gap:1rem">
+        <button id="sidebarToggle" class="topbar-icon-btn" aria-label="Toggle Sidebar" style="display:none">☰</button>
+        <div>
+          <div class="dash-page-title">Admin Dashboard</div>
+          <div style="font-size:0.75rem;color:var(--gray-400)">📅 Monday, June 2, 2025 · Last updated: 2 min ago</div>
+        </div>
+      </div>
+      <div class="dash-topbar-right">
+        <!-- Role Switcher -->
+        <div class="role-switcher" title="Switch Role to Preview RBAC">
+          <button class="role-btn active" data-role="admin">Admin</button>
+          <button class="role-btn" data-role="warehouse">WM</button>
+          <button class="role-btn" data-role="supplier">Supplier</button>
+          <button class="role-btn" data-role="exec">Exec</button>
+          <button class="role-btn" data-role="customer">Customer</button>
+        </div>
+        <button class="topbar-icon-btn" title="Notifications" data-tooltip="23 Active Alerts">
+          🔔
+          <span class="topbar-notif-badge"></span>
+        </button>
+        <button class="topbar-icon-btn" title="Search" data-tooltip="Global Search">🔍</button>
+        <button class="topbar-icon-btn" title="Settings" data-tooltip="Settings">⚙️</button>
+        <div style="width:34px;height:34px;border-radius:50%;background:var(--gradient-primary);display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:800;color:#fff;cursor:pointer">AD</div>
+      </div>
+    </div>
+
+    <!-- Dashboard Content -->
+    <div class="dash-content">
+
+      <!-- KPI Row -->
+      <div class="dash-kpi-row" id="kpiGrid">
+        <!-- Populated by dashboard.js -->
+      </div>
+
+      <!-- Charts Row 1: Sales + Demand -->
+      <div class="charts-grid">
+        <!-- Monthly Sales Chart -->
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <div class="chart-card-title">
+              <div class="icon">📊</div>
+              Monthly Sales & Orders
+            </div>
+            <div class="chart-period-selector">
+              <button class="period-btn" data-period="7d">7D</button>
+              <button class="period-btn" data-period="1m">1M</button>
+              <button class="period-btn active" data-period="1y">1Y</button>
+              <button class="period-btn" data-period="all">All</button>
+            </div>
+          </div>
+          <div class="chart-container" style="height:260px">
+            <canvas id="salesChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Product Demand Doughnut -->
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <div class="chart-card-title">
+              <div class="icon">🎯</div>
+              Demand by Category
+            </div>
+          </div>
+          <div class="chart-container" style="height:260px">
+            <canvas id="demandChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Row 2: Inventory + Forecast -->
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <div class="chart-card-title">
+              <div class="icon">📦</div>
+              Inventory Value Trend (₹L)
+            </div>
+            <div class="chart-period-selector">
+              <button class="period-btn" data-period="1m">1M</button>
+              <button class="period-btn active" data-period="1y">1Y</button>
+            </div>
+          </div>
+          <div class="chart-container" style="height:240px">
+            <canvas id="inventoryChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Forecast Widget -->
+        <div class="forecast-widget">
+          <div class="widget-title">🤖 AI Demand Forecast</div>
+          <div class="forecast-items">
+            <div class="forecast-item">
+              <span class="forecast-item-name">📦 Electronics</span>
+              <span class="forecast-item-val">+18% demand ↑</span>
+            </div>
+            <div class="forecast-item">
+              <span class="forecast-item-name">👕 Clothing</span>
+              <span class="forecast-item-val">+9% demand ↑</span>
+            </div>
+            <div class="forecast-item">
+              <span class="forecast-item-name">🍎 Food & Bev</span>
+              <span class="forecast-item-val">+22% demand ↑</span>
+            </div>
+            <div class="forecast-item">
+              <span class="forecast-item-name">⚙️ Machinery</span>
+              <span class="forecast-item-val">-4% demand ↓</span>
+            </div>
+          </div>
+          <div class="forecast-score" style="margin-top:1.25rem">
+            <div class="score-ring" style="color:#34d399">87<span style="font-size:1.2rem">%</span></div>
+            <div class="score-label">Inventory Health Score</div>
+          </div>
+          <div style="margin-top:1rem;text-align:center">
+            <a href="forecasting.html" class="btn btn-sm btn-outline" style="width:100%;justify-content:center">View Full Forecast →</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Row 3 -->
+      <div class="charts-grid-3">
+        <!-- Warehouse Utilization Radar -->
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <div class="chart-card-title"><div class="icon">🏭</div>Warehouse Utilization</div>
+          </div>
+          <div class="chart-container" style="height:220px">
+            <canvas id="warehouseChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Revenue vs Expenses -->
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <div class="chart-card-title"><div class="icon">💰</div>Revenue vs Expenses</div>
+            <div class="chart-period-selector">
+              <button class="period-btn active" data-period="1y">1Y</button>
+            </div>
+          </div>
+          <div class="chart-container" style="height:220px">
+            <canvas id="revenueChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Supplier Performance -->
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <div class="chart-card-title"><div class="icon">🤝</div>Supplier Delivery Rate</div>
+          </div>
+          <div class="chart-container" style="height:220px">
+            <canvas id="supplierChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Row: Alerts + Activity -->
+      <div class="charts-grid">
+        <!-- Alerts Section -->
+        <div class="alerts-section">
+          <div class="alerts-header">
+            <div class="alerts-title">
+              ⚠️ Active Inventory Alerts
+              <span class="alerts-count">23</span>
+            </div>
+            <a href="#" class="btn btn-sm" style="background:var(--red-50);color:var(--red-700);border:1px solid var(--red-100)">View All</a>
+          </div>
+          <div class="alert-row">
+            <div class="alert-indicator critical"></div>
+            <div class="alert-product">HP Printer Ink (SKU-4521)</div>
+            <div class="alert-message">Stock: 2 units · Reorder Level: 15 · Critical</div>
+            <span class="badge badge-red">LOW STOCK</span>
+            <div class="alert-time">2 min ago</div>
+          </div>
+          <div class="alert-row">
+            <div class="alert-indicator critical"></div>
+            <div class="alert-product">Wireless Keyboard (SKU-2234)</div>
+            <div class="alert-message">Stock: 0 units · Out of stock!</div>
+            <span class="badge badge-red">STOCKOUT</span>
+            <div class="alert-time">15 min ago</div>
+          </div>
+          <div class="alert-row">
+            <div class="alert-indicator warning"></div>
+            <div class="alert-product">Office Chair Model-B (SKU-7823)</div>
+            <div class="alert-message">Stock: 8 units · Reorder Level: 10</div>
+            <span class="badge badge-gold">LOW STOCK</span>
+            <div class="alert-time">1 hr ago</div>
+          </div>
+          <div class="alert-row">
+            <div class="alert-indicator warning"></div>
+            <div class="alert-product">Industrial Gloves XL (SKU-3312)</div>
+            <div class="alert-message">Shipment from GlobalSupply overdue by 3 days</div>
+            <span class="badge badge-gold">DELAYED</span>
+            <div class="alert-time">3 hr ago</div>
+          </div>
+          <div class="alert-row">
+            <div class="alert-indicator info"></div>
+            <div class="alert-product">Cotton T-Shirts (SKU-5556)</div>
+            <div class="alert-message">Stock: 842 units · Target: 200 · Overstock</div>
+            <span class="badge badge-blue">OVERSTOCK</span>
+            <div class="alert-time">Yesterday</div>
+          </div>
+          <div class="alert-row">
+            <div class="alert-indicator info"></div>
+            <div class="alert-product">Expired Food Items — Batch #2024-B</div>
+            <div class="alert-message">12 units past expiry date, WH-Mumbai</div>
+            <span class="badge badge-red">EXPIRY</span>
+            <div class="alert-time">Yesterday</div>
+          </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="activity-feed">
+          <div class="alerts-header">
+            <div class="alerts-title">📋 Recent Activity</div>
+            <a href="#" class="btn btn-sm" style="background:var(--blue-50);color:var(--blue-700);border:1px solid var(--blue-100)">View All</a>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon in">📥</div>
+            <div class="activity-text">
+              <div class="activity-title">Stock-In: 500 units of Samsung Monitor</div>
+              <div class="activity-time">2 min ago · Warehouse: WH-Delhi · By: R. Kumar</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon order">🛒</div>
+            <div class="activity-text">
+              <div class="activity-title">New Order #ORD-20250602-0041 placed</div>
+              <div class="activity-time">8 min ago · Customer: A. Gupta · ₹14,280</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon alert">⚠️</div>
+            <div class="activity-text">
+              <div class="activity-title">LOW STOCK Alert: HP Printer Ink</div>
+              <div class="activity-time">15 min ago · Auto-generated by TRG_LOW_STOCK</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon out">📤</div>
+            <div class="activity-text">
+              <div class="activity-title">Stock-Out: 25 units of Laptop Stand</div>
+              <div class="activity-time">32 min ago · Order #ORD-20250602-0038 · WH-Mumbai</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon order">📋</div>
+            <div class="activity-text">
+              <div class="activity-title">Purchase Order #PO-2025-0412 Approved</div>
+              <div class="activity-time">1 hr ago · Supplier: TechSource Ltd · ₹2.4L</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon in">🚚</div>
+            <div class="activity-text">
+              <div class="activity-title">Shipment #SHP-8823 delivered to WH-Bangalore</div>
+              <div class="activity-time">2 hr ago · Tracking: IND-84920-TRK</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon alert">👤</div>
+            <div class="activity-text">
+              <div class="activity-title">New Supplier Registered: EcoGoods Corp</div>
+              <div class="activity-time">3 hr ago · Pending Approval · By: Admin</div>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon order">📈</div>
+            <div class="activity-text">
+              <div class="activity-title">Demand Forecast Updated (XGBoost model)</div>
+              <div class="activity-time">4 hr ago · FastAPI Service · 24 products updated</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Oracle APEX Module Info Strip -->
+      <div style="background:var(--blue-800);border-radius:var(--radius-lg);padding:1.5rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1.25rem;color:#fff">
+        <div style="text-align:center">
+          <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:1px;opacity:0.5;margin-bottom:0.3rem">APEX Application</div>
+          <div style="font-size:1.1rem;font-weight:800">InvenTrack Pro</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:1px;opacity:0.5;margin-bottom:0.3rem">Total APEX Pages</div>
+          <div style="font-size:1.1rem;font-weight:800">35 Pages</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:1px;opacity:0.5;margin-bottom:0.3rem">Database Tables</div>
+          <div style="font-size:1.1rem;font-weight:800">23 Tables</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:1px;opacity:0.5;margin-bottom:0.3rem">PL/SQL Triggers</div>
+          <div style="font-size:1.1rem;font-weight:800">3 Active</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:1px;opacity:0.5;margin-bottom:0.3rem">Database Views</div>
+          <div style="font-size:1.1rem;font-weight:800">3 Views</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:1px;opacity:0.5;margin-bottom:0.3rem">REST Endpoints</div>
+          <div style="font-size:1.1rem;font-weight:800">12 ORDS APIs</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:1px;opacity:0.5;margin-bottom:0.3rem">ML Models</div>
+          <div style="font-size:1.1rem;font-weight:800">XGBoost + ARIMA</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:1px;opacity:0.5;margin-bottom:0.3rem">User Roles</div>
+          <div style="font-size:1.1rem;font-weight:800">5 Roles (RBAC)</div>
+        </div>
+      </div>
+
+    </div><!-- end dash-content -->
+  </main>
+</div><!-- end dash-layout -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="js/main.js"></script>
+<script src="js/dashboard.js"></script>
+<script>
+  // Show sidebar toggle on mobile
+  if (window.innerWidth <= 1024) {
+    document.getElementById('sidebarToggle').style.display = 'flex';
+  }
+  window.addEventListener('resize', () => {
+    const btn = document.getElementById('sidebarToggle');
+    if (btn) btn.style.display = window.innerWidth <= 1024 ? 'flex' : 'none';
+  });
+</script>
+</body>
+</html>
